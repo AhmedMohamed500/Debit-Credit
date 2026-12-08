@@ -117,23 +117,13 @@ export function FinalLanding({ locale }: { locale: Locale }) {
             </aside>
           </section>
 
-          <section className="lf-panel lf-showcase" id="cv-ats" aria-labelledby="lf-cv-title">
-            <div className="lf-showcase-copy">
-              <h2 id="lf-cv-title">{say("حوّل تدريبك إلى سيرة ذاتية", "Turn your practice into a CV")}</h2>
+          <section className="lf-panel lf-cv" id="cv-ats" aria-labelledby="lf-cv-title">
+            <header className="lf-cv-intro">
+              <h2 id="lf-cv-title"><Target aria-hidden="true" />{say("ابنِ ملفك المهني واستعد لسوق العمل", "Build your profile and prepare for work")}</h2>
               <p>{say("اعرض مهاراتك ومشاريعك التدريبية المؤهلة في سيرة ذاتية إنجليزية بتنسيق مناسب لأنظمة التوظيف (ATS).", "Show your skills and eligible training projects in an English CV with an ATS-friendly layout.")}</p>
-              <div className="lf-cv-links">
-                <Link href={href("/career-profile")}><UserRound aria-hidden="true" />{say("الملف المهني", "Professional profile")}<Arrow aria-hidden="true" /></Link>
-                <Link href={href("/career-profile/skills")}><ShieldCheck aria-hidden="true" />{say("جواز المهارات", "Skill Passport")}<Arrow aria-hidden="true" /></Link>
-                <Link href={href("/career-profile#work")}><ClipboardCheck aria-hidden="true" />{say("المشاريع التدريبية", "Training projects")}<Arrow aria-hidden="true" /></Link>
-              </div>
-              <Link className="lf-cv-action" href={href("/career-profile/cv")}>{say("افتح السيرة الذاتية", "Open your CV")}<Arrow aria-hidden="true" /></Link>
-              <div className="lf-exports">
-                {["pdf", "docx"].map((type) => <AuthCTA key={type} href={href(`/career-profile/cv?download=${type}`)}>{say("تصدير", "Export")} <bdi>{type.toUpperCase()}</bdi></AuthCTA>)}
-                <Link href={href("/career-profile/cv")}>{say("نسخة نصية", "Plain text")} <bdi>TXT</bdi></Link>
-              </div>
-            </div>
+            </header>
             <figure className="lf-cv-preview">
-              <figcaption><FileText aria-hidden="true" />{say("نموذج للسيرة الذاتية", "Sample CV")}</figcaption>
+              <Image src={asset("cv")} alt="" fill sizes="(max-width: 740px) 95vw, (max-width: 1512px) 42vw, 620px" />
               <div className="lf-cv-sample" dir="ltr" lang="en">
                 <strong>Nour Hassan</strong><small>Accounting trainee · Sample CV</small>
                 <b>Education</b><span>Bachelor of Commerce · Accounting</span>
@@ -142,6 +132,20 @@ export function FinalLanding({ locale }: { locale: Locale }) {
                 <b>Technical skills</b><span>Spreadsheet formulas and balance checks</span>
               </div>
             </figure>
+            <div className="lf-cv-tools">
+              <div className="lf-cv-links">
+                <Link href={href("/career-profile")}><UserRound aria-hidden="true" />{say("الملف المهني", "Professional profile")}</Link>
+                <Link href={href("/career-profile/skills")}><ShieldCheck aria-hidden="true" />{say("جواز المهارات", "Skill Passport")}</Link>
+                <Link href={href("/career-profile#work")}><ClipboardCheck aria-hidden="true" />{say("المشاريع التدريبية", "Training projects")}</Link>
+              </div>
+              <div className="lf-cv-actions">
+                <Link className="lf-cv-action" href={href("/career-profile/cv")}>{say("افتح السيرة الذاتية", "Open your CV")}<Arrow aria-hidden="true" /></Link>
+                <div className="lf-exports">
+                  {["pdf", "docx"].map((type) => <AuthCTA key={type} href={href(`/career-profile/cv?download=${type}`)}>{say("تصدير", "Export")} <bdi>{type.toUpperCase()}</bdi></AuthCTA>)}
+                  <Link href={href("/career-profile/cv")}>{say("نسخة نصية", "Plain text")} <bdi>TXT</bdi></Link>
+                </div>
+              </div>
+            </div>
           </section>
 
           <section className="lf-panel lf-showcase" id="employer-discovery" aria-labelledby="lf-employer-title">

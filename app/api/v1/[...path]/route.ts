@@ -62,6 +62,7 @@ import {
   certificateFor,
 } from "@/lib/server/profiles/portfolio";
 import { betaEventSchema, betaFeedbackSchema } from "@/lib/beta/release";
+import { statementCommand, statementsFor, submitStatement } from "@/lib/server/progress/financial-statements";
 import {
   recordBetaEvent,
   saveBetaFeedback,
@@ -152,6 +153,10 @@ async function handle(
         return studentFor(user.id);
       case "POST me/student-unit":
         return submitStudent(user.id, await body(request, studentCommand));
+      case "GET me/financial-statements":
+        return statementsFor(user.id);
+      case "POST me/financial-statements":
+        return submitStatement(user.id, await body(request, statementCommand, 4096));
       case "GET me/profile":
         return ownProfile(user.id);
       case "PUT me/profile":

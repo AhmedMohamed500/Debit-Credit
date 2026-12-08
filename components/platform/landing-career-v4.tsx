@@ -31,7 +31,7 @@ const language = {
     betaPoints: [
       "تدريب على الأساسيات والمستندات والقيود ودفتر الأستاذ",
       "كل المحتوى المتاح حاليًا مجاني للمشاركين المدعوين",
-      "المستوى السادس قيد التطوير ولا ندّعي اكتمال البرنامج",
+      "تدرّب على إعداد القوائم المالية من ميزان مراجعة معدّل",
     ],
     start: "ابدأ أول مهمة محاسبية",
     explore: "اكتشف رحلتك المهنية",
@@ -230,7 +230,7 @@ const language = {
     betaPoints: [
       "Practise foundations, source documents, journals and ledgers",
       "All currently available training is free for invited beta learners",
-      "Level 6 is in development; the full program is not yet complete",
+      "Prepare financial statements from an adjusted trial balance",
     ],
     start: "Start your first accounting mission",
     explore: "Explore your career journey",

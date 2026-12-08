@@ -76,6 +76,15 @@ function bulletForEvidence(item: SkillEvidence): CvBullet | null {
   )
     copy = unitCopy[item.caseId.slice("student-unit1/".length)] ?? null;
   else if (
+    item.caseId === "financial-statements-v1/case" &&
+    item.missionId === "financial-statements-v1" &&
+    inspected.includes("adjusted-trial-balance-v1")
+  )
+    copy = {
+      text: "Prepared and checked a simulated income statement and statement of financial position using one adjusted trial balance.",
+      textAr: "أعددت وراجعت قائمة دخل وقائمة مركز مالي في محاكاة تدريبية باستخدام ميزان مراجعة معدّل واحد.",
+    };
+  else if (
     item.caseId === "mizan-bank-recon-v1" &&
     inspected.includes("bank-statement") &&
     inspected.includes("cash-book")

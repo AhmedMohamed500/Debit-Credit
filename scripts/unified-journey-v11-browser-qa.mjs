@@ -21,9 +21,10 @@ import { initialState } from "../lib/campaign/director.ts";
 import { firstDayDocuments, submitFirstDayDocument } from "../lib/campaign/first-day.ts";
 import { markFirstShiftLedgerReviewed } from "../lib/campaign/first-shift-hub.ts";
 import { stepIds } from "../lib/student/unit.ts";
+import { statementMissionIds, statementMissions } from "../lib/student/financial-statements.ts";
 
 const base = "http://127.0.0.1:3118";
-const output = path.resolve("artifacts/unified-journey-v11");
+const output = path.resolve("artifacts/accounting-career-v2");
 const temporary = path.join(output, "tmp");
 const databaseDir = path.join(output, "database");
 const connection =
@@ -303,7 +304,7 @@ try {
   record("Arabic beta landing identifies the invited beginner audience", await page.getByText(/لطلاب التجارة والخريجين الجدد/).isVisible());
   record("beta landing explains the practical accounting work", await page.getByText("تدريب على الأساسيات والمستندات والقيود ودفتر الأستاذ", { exact: true }).isVisible());
   record("beta landing states what is free", await page.getByText("كل المحتوى المتاح حاليًا مجاني للمشاركين المدعوين", { exact: true }).isVisible());
-  record("beta landing keeps Level 6 honest", await page.getByText("المستوى السادس قيد التطوير ولا ندّعي اكتمال البرنامج", { exact: true }).isVisible());
+  record("beta landing describes financial statements", await page.getByText("تدرّب على إعداد القوائم المالية من ميزان مراجعة معدّل", { exact: true }).isVisible());
   record("beta landing has one primary mission destination", (await landingCta.getAttribute("href")) === "/ar/signup?next=%2Far%2Fjourney");
   record("Arabic beta landing fits 1440px", await layoutFits(page));
   await screenshot(page, "beta-landing-ar-1440");
@@ -358,6 +359,18 @@ try {
   record("partial student level deep link targets journal-service", (await page.locator(".journey-primary-cta").getAttribute("href")) === "/en/game/student?focus=journal-service");
   await screenshot(page, "partial-student-en-1440");
 
+  const attempt = (command) => page.evaluate(async (input) => {
+    const response = await fetch("/api/v1/me/financial-statements", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    return { status: response.status, result: await response.json() };
+  }, command);
+  const answersFor = (id) => Object.fromEntries(statementMissions[id].fields.map((field) => [field.id, field.expected]));
+  const first = statementMissionIds[0];
+  const locked = await attempt({ commandId: randomUUID(), revision: 0, mission: first, answers: answersFor(first) });
+  record("server blocks direct Level 6 submissions before prerequisite work", locked.status === 409 && locked.result.error.code === "STEP_LOCKED");
+
   const shift = completeShiftState();
   await seedServerProgress(
     primaryEmail,
@@ -368,15 +381,75 @@ try {
   await page.evaluate((state) => localStorage.setItem("debit-credit-world-v2", state), JSON.stringify(shift));
   await page.goto(base + "/en/journey");
   await page.getByText("7/8", { exact: true }).waitFor();
-  record("all available work remains 7/8 full-program levels");
-  record("full program progress is 88%, never false 100%", (await page.locator(".journey-total-progress i").getAttribute("style")).includes("88%"));
-  record("Level 6 remains visibly in development", await page.getByText("In development", { exact: true }).isVisible());
+  record("existing learners keep seven completed levels until Level 6 is passed");
+  record("7/8 displays 88% before Level 6 acceptance", (await page.locator(".journey-total-progress i").getAttribute("style")).includes("88%"));
+  record("Level 6 is the next required level for an existing learner", (await page.locator(".journey-primary-cta").getAttribute("href")) === "/en/bootcamp/financial-statements?mission=classify-balances");
+  const section = (locale) => `/${locale}/bootcamp/financial-statements`;
+  await page.locator(".journey-primary-cta").click();
+  await page.getByRole("heading", { name: "Classify account balances" }).waitFor();
+  await screenshot(page, "level-6-classification-desktop");
+  const wrongInput = { commandId: randomUUID(), revision: 0, mission: first, answers: { ...answersFor(first), cash: "liability" } };
+  const wrong = await attempt(wrongInput);
+  record("wrong answers are server-graded and do not advance", wrong.status === 200 && !wrong.result.correct && wrong.result.data.accepted.length === 0);
+  const replay = await attempt(wrongInput);
+  record("command replay keeps attempts and revision unchanged", replay.status === 200 && replay.result.revision === wrong.result.revision && replay.result.data.attempts[first] === 1);
+  const mismatch = await attempt({ ...wrongInput, answers: answersFor(first) });
+  record("same command cannot be replayed with changed answers", mismatch.status === 409 && mismatch.result.error.code === "COMMAND_PAYLOAD_CHANGED");
+  async function submitFromScreen(id, override = {}) {
+    await page.getByRole("heading", { name: statementMissions[id].title.en, exact: true }).waitFor();
+    for (const field of statementMissions[id].fields) {
+      const input = page.locator(`[data-field="${field.id}"]`);
+      const value = override[field.id] ?? field.expected;
+      if (field.options) await input.selectOption(String(value));
+      else await input.fill(String(value));
+    }
+    const saved = page.waitForResponse((response) =>
+      response.url().endsWith("/api/v1/me/financial-statements") && response.request().method() === "POST");
+    await page.getByRole("button", { name: "Submit for grading" }).click();
+    return (await saved).json();
+  }
+  await page.reload();
+  record("wrong screen submission offers feedback and retry", !(await submitFromScreen(first, { cash: "liability" })).correct);
+  await page.getByText(/Some answers need another look/).waitFor();
+  record("correction is accepted through the screen", (await submitFromScreen(first)).correct);
+  await page.reload();
+  await page.getByRole("heading", { name: "Map balances to statement lines" }).waitFor();
+  record("refresh resumes the exact unaccepted Level 6 assignment");
+  for (const id of statementMissionIds.slice(1)) {
+    record(`Level 6 ${id} accepted through the screen`, (await submitFromScreen(id)).correct);
+    await page.getByText(/Saved and accepted/).waitFor();
+    if (id === "build-income-statement") await screenshot(page, "level-6-income-accepted-desktop");
+    if (id !== statementMissionIds.at(-1)) await page.getByRole("button", { name: "Next mission" }).click();
+  }
+  const evidenceCount = await pool.query(
+    `SELECT count(*)::int count FROM skill_evidence e JOIN app_user u ON u.id=e."userId"
+     WHERE u.email=$1 AND e."evidenceKey"='financial-statements-v1/case/financial-statements' AND e.strength='practiced'`,
+    [primaryEmail],
+  );
+  record("full Level 6 acceptance creates one practiced evidence record", evidenceCount.rows[0]?.count === 1);
+  await page.goto(base + "/en/journey");
+  await page.getByText("8/8", { exact: true }).waitFor();
+  record("full program becomes 8/8 only after all five accepted submissions", (await page.locator(".journey-total-progress i").getAttribute("style")).includes("100%"));
+  await page.goto(base + "/en/financial-statements");
+  record("legacy financial statements remains a company snapshot", await page.getByText("Recorded net assets").isVisible());
+  await page.goto(base + "/en/competition");
+  await page.getByRole("heading", { name: "Weekly standings" }).waitFor();
+  record("authenticated competition and its standings still open");
+  await page.goto(base + "/en/leaderboard");
+  await page.waitForURL("**/en/competition");
+  record("legacy leaderboard still redirects to competition");
+  await page.goto(base + "/en/game/first-shift");
+  await page.getByRole("heading", { name: /Your first shift/i }).first().waitFor();
+  record("First Shift route opens the existing briefing");
+  await page.goto(base + "/en/journey");
+  await page.getByText("8/8", { exact: true }).waitFor();
   for (const [number, title, route] of [
     [1, "Accounting Foundations", "/en/bootcamp?mission=business-world"],
     [2, "Source Documents", "/en/game/student?focus=document-control"],
     [3, "Journal Entries", "/en/game/student?focus=journal-service"],
     [4, "General Ledger", "/en/game/student?focus=ledger-cash"],
     [5, "Trial Balance", "/en/game/student?focus=trial-balance"],
+    [6, "Financial Statements", "/en/bootcamp/financial-statements?mission=classify-balances"],
     [7, "Review & Analysis", "/en/game/student?focus=classification-error"],
     [8, "Final Company Simulation", "/en/game/first-shift"],
   ]) {
@@ -417,7 +490,7 @@ try {
   await page.getByRole("heading", { name: /Excel Foundations/ }).waitFor();
   record("Excel Accounting Lab remains a separate route");
   await page.goto(base + "/en/journey");
-  await page.getByText("7/8", { exact: true }).waitFor();
+  await page.getByText("8/8", { exact: true }).waitFor();
   const excelAfter = await page.evaluate(() =>
     fetch("/api/v1/me/excel-foundations", { credentials: "same-origin" }).then((response) => response.json()),
   );
@@ -426,7 +499,7 @@ try {
   for (const theme of ["light", "dark"]) {
     await page.evaluate((value) => localStorage.setItem("debit-credit-theme-v1", value), theme);
     await page.reload();
-    await page.getByText("7/8", { exact: true }).waitFor();
+    await page.getByText("8/8", { exact: true }).waitFor();
     record(`${theme} theme renders the journey`, await page.locator(".journey-shell").isVisible());
     await screenshot(page, `full-en-1440-${theme}`);
   }
@@ -444,6 +517,11 @@ try {
       record(`${locale} journey fits ${viewport.width}px`, await layoutFits(page));
       record(`${locale} direction is correct at ${viewport.width}px`, (await page.locator(".student-journey-page").getAttribute("dir")) === (locale === "ar" ? "rtl" : "ltr"));
       await screenshot(page, `full-${locale}-${viewport.width}`);
+      await page.goto(`${base}${section(locale)}?mission=build-financial-position`);
+      await page.getByRole("heading", { name: statementMissions["build-financial-position"].title[locale] }).waitFor();
+      record(`${locale} Level 6 fits ${viewport.width}px`, await layoutFits(page));
+      record(`${locale} Level 6 direction at ${viewport.width}px`, (await page.locator(".statements-training").getAttribute("dir")) === (locale === "ar" ? "rtl" : "ltr"));
+      if (locale === "ar" && viewport.width === 390) await screenshot(page, "level-6-position-mobile-ar");
     }
 
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -454,6 +532,9 @@ try {
   const secondaryPassword = await signUp(page, secondaryEmail, "en");
   await page.getByText("0/8", { exact: true }).waitFor();
   record("account switch does not leak the previous student's progress", await page.getByText("0/8", { exact: true }).isVisible());
+  await page.goto(base + section("en"));
+  await page.getByRole("heading", { name: "Complete Levels 1–5 to start" }).waitFor();
+  record("the second account cannot access the first account’s Level 6 work");
   await page.goto(base + "/en/account");
   await page.getByLabel("Account menu", { exact: true }).click();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
@@ -465,7 +546,7 @@ try {
     [primaryEmail, JSON.stringify(new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString())],
   );
   await signIn(page, primaryEmail, password);
-  await page.getByText("7/8", { exact: true }).waitFor();
+  await page.getByText("8/8", { exact: true }).waitFor();
   record("returning student restores server progress after account switching");
   await page.waitForTimeout(250);
   const returning = await pool.query(
@@ -482,7 +563,7 @@ try {
   });
   const reducedPage = await reduced.newPage();
   await signIn(reducedPage, primaryEmail, password);
-  await reducedPage.getByText("7/8", { exact: true }).waitFor();
+  await reducedPage.getByText("8/8", { exact: true }).waitFor();
   record("reduced-motion browser renders without horizontal overflow", await layoutFits(reducedPage));
   await reducedPage.keyboard.press("Tab");
   record("keyboard navigation exposes a visible focus target", await reducedPage.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement !== document.body));

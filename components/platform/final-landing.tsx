@@ -88,77 +88,82 @@ export function FinalLanding({ locale }: { locale: Locale }) {
 
         <div className="lf-body">
           <section className="lf-panel lf-learning" id="journey" aria-labelledby="lf-learn-title">
-            <div className="lf-learn-photo"><Image src={asset("learn")} alt={say("متدرب بسماعات يتعلم على حاسوبه", "A learner wearing headphones practises on a laptop")} fill sizes="(max-width: 700px) 94vw, (max-width: 1040px) 30vw, 340px" /></div>
-            <div className="lf-learn-content">
-              <h2 id="lf-learn-title"><Gamepad2 aria-hidden="true" />{say("تعلم بالممارسة وبأسلوب اللعبة", "Learn by doing, with game-style practice")}</h2>
-              <p>{say("مهام واقعية داخل شركات افتراضية، من الأساسيات إلى مشروع متكامل.", "Work through realistic missions in fictional companies, from the basics to an integrated project.")}</p>
-              <ol className="lf-levels">
-                {levelLinks.map(([a, en, path, Icon], i) => (
-                  <li key={path}>
-                    <Link href={href(path)}>
-                      <span className="lf-level-meta"><Icon aria-hidden="true" /><small>{say("المستوى", "Level")} {i + 1}</small></span>
-                      <strong>{say(a, en)}</strong>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
+            <div className="lf-learn-intro">
+              <div className="lf-learn-photo"><Image src={asset("learn")} alt="" fill sizes="(max-width: 600px) 260px, (max-width: 1500px) 53vw, 785px" /></div>
+              <header className="lf-learn-content">
+                <Gamepad2 aria-hidden="true" />
+                <h2 id="lf-learn-title">{say("تعلم المحاسبة بالممارسة", "Learn accounting by doing")}</h2>
+                <p>{say("ابدأ بالأساسيات وسجّل العمليات وراجع حساباتك، لحد ما تطبّق اللي اتعلمته في مشروع شركة افتراضية.", "Start with the basics, record transactions, review your accounts and put it all together in a fictional company project.")}</p>
+              </header>
             </div>
+            <ol className="lf-levels">
+              {levelLinks.map(([a, en, path, Icon], i) => (
+                <li key={path}>
+                  <Link href={href(path)}>
+                    <small className="lf-level-number"><span className="sr-only">{say("المستوى", "Level")} </span>{i + 1}</small>
+                    <strong>{say(a, en)}</strong>
+                    <Icon aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ol>
             <aside className="lf-arena" id="competition">
               <Trophy aria-hidden="true" />
-              <h3>{say("المنافسة المحاسبية", "Accounting Arena")}</h3>
-              <p>{say("اختبر مهاراتك في تحديات اختيارية وتابع ترتيبك.", "Try optional accounting challenges and track your ranking.")}</p>
-              <Link className="lf-gold" href={href("/competition")}>{say("ادخل المنافسة", "Enter competition")}<Arrow aria-hidden="true" /></Link>
+              <div>
+                <h3>{say("المنافسة المحاسبية", "Accounting Arena")}</h3>
+                <p>{say("اختبر مهاراتك في تحديات اختيارية وتابع ترتيبك.", "Try optional accounting challenges and track your ranking.")}</p>
+              </div>
+              <Link href={href("/competition")}>{say("ادخل المنافسة", "Enter competition")}<Arrow aria-hidden="true" /></Link>
             </aside>
           </section>
 
           <section className="lf-panel lf-showcase" id="cv-ats" aria-labelledby="lf-cv-title">
-            <div className="lf-photo lf-cv-photo">
-              <Image src={asset("cv")} alt={say("حاسوب في مكتب يعرض نموذج سيرة ذاتية", "An office laptop displays a sample CV")} fill sizes="(max-width: 580px) 92vw, (max-width: 700px) 540px, (max-width: 1500px) 40vw, 570px" />
-              <div className="lf-cv-sample" dir="ltr" lang="en">
-                <strong>Nour Hassan</strong><small>Accounting trainee · Sample CV</small>
-                <b>Professional Summary</b><span>Commerce graduate with practical accounting training.</span>
-                <b>Education</b><span>Bachelor of Commerce · Accounting</span>
-                <b>Accounting Skills</b><span>Journal entries · Ledger posting · Trial balance</span>
-                <b>Practical Accounting Training</b><span>Prepared financial statements in a company simulation.</span>
-                <b>Technical Skills</b><span>Spreadsheet formulas and balance checks</span>
-              </div>
-            </div>
             <div className="lf-showcase-copy">
-              <h2 id="lf-cv-title"><Target aria-hidden="true" />{say("ابنِ ملفك المهني واستعد لسوق العمل", "Build your profile and prepare for work")}</h2>
-              <p>{say("سيرة ذاتية إنجليزية بتنسيق مبسّط مناسب للقراءة بأنظمة ATS. يُحدَّث محتواها بناءً على أعمالك التدريبية المؤهلة.", "An English CV with a simple, ATS-friendly layout. Its content updates from your eligible training work.")}</p>
-              <div className="lf-benefits">
+              <h2 id="lf-cv-title">{say("حوّل تدريبك إلى سيرة ذاتية", "Turn your practice into a CV")}</h2>
+              <p>{say("اعرض مهاراتك ومشاريعك التدريبية المؤهلة في سيرة ذاتية إنجليزية بتنسيق مناسب لأنظمة التوظيف (ATS).", "Show your skills and eligible training projects in an English CV with an ATS-friendly layout.")}</p>
+              <div className="lf-cv-links">
                 <Link href={href("/career-profile")}><UserRound aria-hidden="true" />{say("الملف المهني", "Professional profile")}<Arrow aria-hidden="true" /></Link>
                 <Link href={href("/career-profile/skills")}><ShieldCheck aria-hidden="true" />{say("جواز المهارات", "Skill Passport")}<Arrow aria-hidden="true" /></Link>
-                <Link href={href("/career-profile#work")}><ClipboardCheck aria-hidden="true" />{say("مشاريع تدريبية مؤهلة", "Eligible training projects")}<Arrow aria-hidden="true" /></Link>
-                <Link href={href("/career-profile/cv")}><FileText aria-hidden="true" />{say("السيرة الذاتية الإنجليزية", "English ATS CV")}<Arrow aria-hidden="true" /></Link>
+                <Link href={href("/career-profile#work")}><ClipboardCheck aria-hidden="true" />{say("المشاريع التدريبية", "Training projects")}<Arrow aria-hidden="true" /></Link>
               </div>
+              <Link className="lf-cv-action" href={href("/career-profile/cv")}>{say("افتح السيرة الذاتية", "Open your CV")}<Arrow aria-hidden="true" /></Link>
               <div className="lf-exports">
                 {["pdf", "docx"].map((type) => <AuthCTA key={type} href={href(`/career-profile/cv?download=${type}`)}>{say("تصدير", "Export")} <bdi>{type.toUpperCase()}</bdi></AuthCTA>)}
                 <Link href={href("/career-profile/cv")}>{say("نسخة نصية", "Plain text")} <bdi>TXT</bdi></Link>
               </div>
             </div>
+            <figure className="lf-cv-preview">
+              <figcaption><FileText aria-hidden="true" />{say("نموذج للسيرة الذاتية", "Sample CV")}</figcaption>
+              <div className="lf-cv-sample" dir="ltr" lang="en">
+                <strong>Nour Hassan</strong><small>Accounting trainee · Sample CV</small>
+                <b>Education</b><span>Bachelor of Commerce · Accounting</span>
+                <b>Accounting skills</b><span>Journal entries · Ledger posting · Trial balance</span>
+                <b>Practical Accounting Training</b><span>Prepared financial statements in a company simulation.</span>
+                <b>Technical skills</b><span>Spreadsheet formulas and balance checks</span>
+              </div>
+            </figure>
           </section>
 
           <section className="lf-panel lf-showcase" id="employer-discovery" aria-labelledby="lf-employer-title">
-            <div className="lf-photo lf-employer-photo">
-              <Image src={asset("employer")} alt={say("زميلان يراجعان مثالًا لبوابة أصحاب العمل على حاسوب", "Two colleagues review an illustrative employer portal on a laptop")} fill sizes="(max-width: 580px) 92vw, (max-width: 700px) 540px, (max-width: 1500px) 40vw, 570px" />
+            <figure className="lf-employer-preview">
+              <div className="lf-employer-photo"><Image src={asset("employer")} alt="" fill sizes="(max-width: 760px) 94vw, (max-width: 1500px) 48vw, 680px" /></div>
               <div className="lf-employer-sample">
                 <b><Search aria-hidden="true" />{say("بوابة أصحاب العمل", "Employer portal")}</b>
                 <small>{say("مرشحون افتراضيون", "Fictional candidates")}</small>
                 {[
                   ["/landing/employer-demo-accountant-v1.png", say("ندى حسن", "Nada Hassan"), say("القيود اليومية", "Journal entries")],
                   ["/landing/employer-accountant-v2.png", say("عمر علي", "Omar Ali"), say("مراجعة المستندات", "Document review")],
-                ].map(([src, name, skill]) => <div key={name}><Image src={src} alt="" width={32} height={32} /><span><strong>{name}</strong><small>{skill}</small></span></div>)}
+                ].map(([src, name, skill]) => <div key={name}><Image src={src} alt="" width={36} height={36} /><span><strong>{name}</strong><small>{skill}</small></span></div>)}
               </div>
-            </div>
+            </figure>
             <div className="lf-showcase-copy">
-              <h2 id="lf-employer-title"><Building2 aria-hidden="true" />{say("للشركات وأصحاب العمل", "For companies and employers")}</h2>
-              <p>{say("اكتشف المواهب المحاسبية الواعدة واطّلع على مهارات المتدربين وأعمالهم التدريبية المؤهلة، وفقًا لموافقات المشاركة والخصوصية.", "Discover accounting talent and review eligible skills and training work under the candidate’s sharing and privacy choices.")}</p>
-              <ul className="lf-benefits">
-                <li><Search aria-hidden="true" />{say("بحث وفلاتر للمرشحين", "Candidate search and filters")}</li>
-                <li><ShieldCheck aria-hidden="true" />{say("مراجعة المهارات والأعمال", "Skills and work review")}</li>
-                <li><UsersRound aria-hidden="true" />{say("قوائم مختصرة", "Shortlists")}</li>
-                <li><FileCheck2 aria-hidden="true" />{say("طلبات تواصل خاصة", "Private contact requests")}</li>
+              <h2 id="lf-employer-title">{say("اعثر على مواهب محاسبية", "Find accounting talent")}</h2>
+              <p>{say("راجع مهارات المرشحين وأمثلة من أعمالهم التدريبية المؤهلة وفقًا لاختياراتهم للمشاركة.", "Review candidates’ skills and examples of their eligible training work based on what they choose to share.")}</p>
+              <ul className="lf-employer-tools">
+                <li><Search aria-hidden="true" />{say("ابحث وفلتر المرشحين", "Search and filter candidates")}</li>
+                <li><ShieldCheck aria-hidden="true" />{say("راجع المهارات والأعمال", "Review skills and work")}</li>
+                <li><UsersRound aria-hidden="true" />{say("احفظ قائمة مختصرة", "Save a shortlist")}</li>
+                <li><FileCheck2 aria-hidden="true" />{say("أرسل طلب تواصل خاص", "Send a private contact request")}</li>
               </ul>
               <AuthCTA className="lf-gold" href={href("/employer/company")}>{say("إنشاء حساب شركة", "Set up a company account")}<Arrow aria-hidden="true" /></AuthCTA>
             </div>

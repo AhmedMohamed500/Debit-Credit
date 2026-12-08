@@ -88,14 +88,17 @@ export function FinalLanding({ locale }: { locale: Locale }) {
 
         <div className="lf-body">
           <section className="lf-panel lf-learning" id="journey" aria-labelledby="lf-learn-title">
-            <div className="lf-learn-photo"><Image src={asset("learn")} alt={say("متدرب بسماعات يتعلم على حاسوبه", "A learner wearing headphones practises on a laptop")} fill sizes="(max-width: 700px) 100vw, 28vw" /></div>
+            <div className="lf-learn-photo"><Image src={asset("learn")} alt={say("متدرب بسماعات يتعلم على حاسوبه", "A learner wearing headphones practises on a laptop")} fill sizes="(max-width: 700px) 94vw, (max-width: 1040px) 30vw, 340px" /></div>
             <div className="lf-learn-content">
               <h2 id="lf-learn-title"><Gamepad2 aria-hidden="true" />{say("تعلم بالممارسة وبأسلوب اللعبة", "Learn by doing, with game-style practice")}</h2>
               <p>{say("مهام واقعية داخل شركات افتراضية، من الأساسيات إلى مشروع متكامل.", "Work through realistic missions in fictional companies, from the basics to an integrated project.")}</p>
               <ol className="lf-levels">
                 {levelLinks.map(([a, en, path, Icon], i) => (
-                  <li key={path} className={`lf-level-tone-${i % 5}`}>
-                    <Link href={href(path)}><Icon aria-hidden="true" /><small>{say("المستوى", "Level")} {i + 1}</small><strong>{say(a, en)}</strong></Link>
+                  <li key={path}>
+                    <Link href={href(path)}>
+                      <span className="lf-level-meta"><Icon aria-hidden="true" /><small>{say("المستوى", "Level")} {i + 1}</small></span>
+                      <strong>{say(a, en)}</strong>
+                    </Link>
                   </li>
                 ))}
               </ol>
@@ -110,7 +113,7 @@ export function FinalLanding({ locale }: { locale: Locale }) {
 
           <section className="lf-panel lf-showcase" id="cv-ats" aria-labelledby="lf-cv-title">
             <div className="lf-photo lf-cv-photo">
-              <Image src={asset("cv")} alt={say("حاسوب في مكتب يعرض نموذج سيرة ذاتية", "An office laptop displays a sample CV")} fill sizes="(max-width: 700px) 100vw, 40vw" />
+              <Image src={asset("cv")} alt={say("حاسوب في مكتب يعرض نموذج سيرة ذاتية", "An office laptop displays a sample CV")} fill sizes="(max-width: 580px) 92vw, (max-width: 700px) 540px, (max-width: 1500px) 40vw, 570px" />
               <div className="lf-cv-sample" dir="ltr" lang="en">
                 <strong>Nour Hassan</strong><small>Accounting trainee · Sample CV</small>
                 <b>Professional Summary</b><span>Commerce graduate with practical accounting training.</span>
@@ -124,10 +127,10 @@ export function FinalLanding({ locale }: { locale: Locale }) {
               <h2 id="lf-cv-title"><Target aria-hidden="true" />{say("ابنِ ملفك المهني واستعد لسوق العمل", "Build your profile and prepare for work")}</h2>
               <p>{say("سيرة ذاتية إنجليزية بتنسيق مبسّط مناسب للقراءة بأنظمة ATS. يُحدَّث محتواها بناءً على أعمالك التدريبية المؤهلة.", "An English CV with a simple, ATS-friendly layout. Its content updates from your eligible training work.")}</p>
               <div className="lf-benefits">
-                <Link href={href("/career-profile")}><UserRound aria-hidden="true" />{say("الملف المهني", "Professional profile")}</Link>
-                <Link href={href("/career-profile/skills")}><ShieldCheck aria-hidden="true" />{say("جواز المهارات", "Skill Passport")}</Link>
-                <Link href={href("/career-profile#work")}><ClipboardCheck aria-hidden="true" />{say("مشاريع تدريبية مؤهلة", "Eligible training projects")}</Link>
-                <Link href={href("/career-profile/cv")}><FileText aria-hidden="true" />{say("السيرة الذاتية الإنجليزية", "English ATS CV")}</Link>
+                <Link href={href("/career-profile")}><UserRound aria-hidden="true" />{say("الملف المهني", "Professional profile")}<Arrow aria-hidden="true" /></Link>
+                <Link href={href("/career-profile/skills")}><ShieldCheck aria-hidden="true" />{say("جواز المهارات", "Skill Passport")}<Arrow aria-hidden="true" /></Link>
+                <Link href={href("/career-profile#work")}><ClipboardCheck aria-hidden="true" />{say("مشاريع تدريبية مؤهلة", "Eligible training projects")}<Arrow aria-hidden="true" /></Link>
+                <Link href={href("/career-profile/cv")}><FileText aria-hidden="true" />{say("السيرة الذاتية الإنجليزية", "English ATS CV")}<Arrow aria-hidden="true" /></Link>
               </div>
               <div className="lf-exports">
                 {["pdf", "docx"].map((type) => <AuthCTA key={type} href={href(`/career-profile/cv?download=${type}`)}>{say("تصدير", "Export")} <bdi>{type.toUpperCase()}</bdi></AuthCTA>)}
@@ -138,7 +141,7 @@ export function FinalLanding({ locale }: { locale: Locale }) {
 
           <section className="lf-panel lf-showcase" id="employer-discovery" aria-labelledby="lf-employer-title">
             <div className="lf-photo lf-employer-photo">
-              <Image src={asset("employer")} alt={say("زميلان يراجعان مثالًا لبوابة أصحاب العمل على حاسوب", "Two colleagues review an illustrative employer portal on a laptop")} fill sizes="(max-width: 700px) 100vw, 40vw" />
+              <Image src={asset("employer")} alt={say("زميلان يراجعان مثالًا لبوابة أصحاب العمل على حاسوب", "Two colleagues review an illustrative employer portal on a laptop")} fill sizes="(max-width: 580px) 92vw, (max-width: 700px) 540px, (max-width: 1500px) 40vw, 570px" />
               <div className="lf-employer-sample">
                 <b><Search aria-hidden="true" />{say("بوابة أصحاب العمل", "Employer portal")}</b>
                 <small>{say("مرشحون افتراضيون", "Fictional candidates")}</small>
@@ -165,7 +168,10 @@ export function FinalLanding({ locale }: { locale: Locale }) {
             <h2 id="lf-features-title">{say("مزايا إضافية تعزز تجربتك", "More ways to build your skills")}</h2>
             <div className="lf-feature-grid">
               {features.map(([Icon, a, en, text, path]) => (
-                <Link key={path} href={href(path)}><Icon aria-hidden="true" /><h3>{say(a, en)}</h3><p>{text}</p></Link>
+                <Link key={path} href={href(path)}>
+                  <span className="lf-feature-icons"><Icon aria-hidden="true" /><Arrow aria-hidden="true" /></span>
+                  <h3>{say(a, en)}</h3><p>{text}</p>
+                </Link>
               ))}
             </div>
           </section>

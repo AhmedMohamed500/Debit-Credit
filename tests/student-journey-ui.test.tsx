@@ -224,7 +224,7 @@ describe("Account-safe student journey guidance", () => {
       }),
     ).toHaveLength(8);
     expect(screen.queryByText("Excel Foundations")).toBeNull();
-    expect(screen.getByText("In development")).toBeVisible();
+    expect(screen.getByRole("button", { name: /6\. Financial Statements/ })).toBeVisible();
     for (const outcome of [
       "Skill Passport",
       "Practical Work",
@@ -251,7 +251,7 @@ describe("Account-safe student journey guidance", () => {
       (
         await screen.findByRole("link", { name: "Continue training" })
       ).getAttribute("href"),
-    ).toBe("/en/game/first-shift");
+    ).toBe("/en/bootcamp/financial-statements?mission=classify-balances");
   });
   it("refreshes next-step guidance after an accepted server task", async () => {
     render(view());
@@ -265,7 +265,7 @@ describe("Account-safe student journey guidance", () => {
         screen
           .getByRole("link", { name: "Continue training" })
           .getAttribute("href"),
-      ).toBe("/en/game/first-shift"),
+      ).toBe("/en/bootcamp/financial-statements?mission=classify-balances"),
     );
   });
   it("does not show previous student's completion during an account switch", async () => {
@@ -315,7 +315,7 @@ describe("Account-safe student journey guidance", () => {
       screen.getByText("Control the source document").closest("li"),
     ).toHaveAttribute("data-done", "false");
   });
-  it("shows 7/8 rather than false full completion when all available work is done", async () => {
+  it("preserves the previously completed levels and offers Level 6 as the next step", async () => {
     let game = initialState();
     for (const document of firstDayDocuments)
       game = submitFirstDayDocument(
@@ -328,11 +328,13 @@ describe("Account-safe student journey guidance", () => {
     setSavedProgress([...stepIds], [...bootcampMissionIds]);
     render(view());
     await screen.findByText("7/8");
-    expect(screen.getByText(/24\/24 server-accepted tasks/)).toBeVisible();
+    expect(screen.getByText(/24\/29 server-accepted tasks/)).toBeVisible();
     expect(
       screen.getByText(/5\/5 local First Shift checkpoints/),
     ).toBeVisible();
-    expect(screen.getByText("In development")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Continue training" })).toHaveAttribute(
+      "href", "/en/bootcamp/financial-statements?mission=classify-balances",
+    );
   });
   it("submits bounded beta feedback without asking for contact details", async () => {
     render(view());

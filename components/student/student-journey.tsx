@@ -56,6 +56,7 @@ import { bootcampMissions } from "@/lib/bootcamp/catalog";
 import type { StudentState } from "@/lib/student/unit";
 import type { BootcampState } from "@/lib/bootcamp/model";
 import type { Locale } from "@/types";
+import { statementMissions, statementsDomain, type StatementMissionId } from "@/lib/student/financial-statements";
 import "@/app/student-journey.css";
 
 type JourneyContext = {
@@ -92,6 +93,7 @@ export function StudentJourneyProvider({
     owner: string;
     accepted: string[];
     foundationCompleted: string[];
+    statementAccepted: string[];
   } | null>(null);
   const [errorOwner, setErrorOwner] = useState<string | null>(null);
   const [advancedRoute, setAdvancedRoute] = useState("/onboarding");
@@ -108,7 +110,10 @@ export function StudentJourneyProvider({
     let alive = true;
     void Promise.all([
       requestJSON<{ data: StudentState }>("me/student-unit"),
-      requestJSON<{ foundations: { data: BootcampState } }>("me/progress"),
+      requestJSON<{
+        foundations: { data: BootcampState };
+        domains?: { domain: string; data: unknown }[];
+      }>("me/progress"),
     ])
       .then(([student, foundations]) => {
         if (!alive) return;
@@ -116,6 +121,9 @@ export function StudentJourneyProvider({
           owner,
           accepted: student.data.accepted,
           foundationCompleted: foundations.foundations.data.completedMissionIds,
+          statementAccepted:
+            (foundations.domains?.find((row) => row.domain === statementsDomain)?.data as
+              { accepted?: string[] } | undefined)?.accepted ?? [],
         });
         setErrorOwner(null);
       })
@@ -142,6 +150,7 @@ export function StudentJourneyProvider({
     personalComplete: identity.personalComplete === true,
     accepted: loaded ? (progress?.accepted ?? []) : [],
     foundationCompleted: loaded ? (progress?.foundationCompleted ?? []) : [],
+    statementAccepted: loaded ? (progress?.statementAccepted ?? []) : [],
     shiftMissionIds,
     advancedRoute,
   });
@@ -378,6 +387,7 @@ export function StudentJourneyHome({ locale }: { locale: Locale }) {
     id,
     label:
       taskLabels[id]?.[locale] ??
+      statementMissions[id as StatementMissionId]?.title[locale] ??
       bootcampMissions.find((mission) => mission.id === id)?.title[locale] ??
       id,
     done: selected.completedMissionIds.includes(id),
@@ -448,8 +458,8 @@ export function StudentJourneyHome({ locale }: { locale: Locale }) {
             </div>
             <p>
               {say(
-                `Available training: ${journey.availableTrainingProgress.completed}/${journey.availableTrainingProgress.total} levels. Level 6 remains in development.`,
-                `التدريب المتاح: ${journey.availableTrainingProgress.completed}/${journey.availableTrainingProgress.total} مستويات. المستوى 6 ما زال قيد التطوير.`,
+                `Available training: ${journey.availableTrainingProgress.completed}/${journey.availableTrainingProgress.total} levels.`,
+                `التدريب المتاح: ${journey.availableTrainingProgress.completed}/${journey.availableTrainingProgress.total} مستويات.`,
               )}
             </p>
             <small>
@@ -627,8 +637,8 @@ export function StudentJourneyHome({ locale }: { locale: Locale }) {
                 {selected.authority === "local-practice" && (
                   <p className="journey-authority-note">
                     {say(
-                      "First Shift is saved simulation progress. It is not a server-certified professional achievement and does not complete the full program.",
-                      "First Shift هو تقدم محاكاة محفوظ، وليس إنجازًا مهنيًا معتمدًا من الخادم ولا يُكمل البرنامج الكامل.",
+                      "First Shift counts as saved simulation practice. The other levels require server-accepted training.",
+                      "تُحسب أول وردية كممارسة محاكاة محفوظة. تتطلب المستويات الأخرى تدريبًا مقبولًا على الخادم.",
                     )}
                   </p>
                 )}

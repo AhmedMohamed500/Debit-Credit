@@ -1,6 +1,7 @@
 import type { Locale } from "@/types";
 import { bootcampMissionIds } from "@/lib/bootcamp/catalog";
 import { stepIds } from "./unit";
+import { canonicalStatementIds, statementMissionIds } from "./financial-statements";
 
 type JourneyTitle = Record<Locale, string>;
 type LevelStatus = "done" | "current" | "locked" | "development";
@@ -86,13 +87,13 @@ const levelDefinitions = [
   },
   {
     id: "statements",
-    authority: "development",
+    authority: "server",
     title: { ar: "القوائم المالية", en: "Financial Statements" },
     description: {
-      ar: "محتوى القوائم المالية قيد التطوير ولن يمنح إنجازًا أو شهادة قبل وجود تدريس وتقييم فعليين.",
-      en: "Financial-statement training is in development and awards no completion or certificate until real teaching and grading exist.",
+      ar: "استخدم ميزان المراجعة المعدّل لإعداد قائمة الدخل والمركز المالي، ثم راجع الأخطاء وصححها.",
+      en: "Use an adjusted trial balance to prepare the income statement and financial position, then review and correct errors.",
     },
-    missionIds: [],
+    missionIds: statementMissionIds,
   },
   {
     id: "review",
@@ -131,6 +132,7 @@ export function studentJourney({
   excelCompletedSteps = 0,
   foundationCompleted = [],
   accepted,
+  statementAccepted = [],
   shiftMissionIds = [],
   advancedRoute = "/onboarding",
 }: {
@@ -140,11 +142,13 @@ export function studentJourney({
   excelCompletedSteps?: number;
   foundationCompleted?: string[];
   accepted: string[];
+  statementAccepted?: string[];
   shiftMissionIds?: string[];
   advancedRoute?: string;
 }) {
   const acceptedSet = new Set(accepted.filter((id) => stepIds.includes(id)));
   const foundationSet = new Set(foundationCompleted);
+  const statementsSet = new Set<string>(canonicalStatementIds(statementAccepted));
   const shiftSet = new Set(
     shiftMissionIds.filter((id) => id.startsWith("first-shift/")),
   );
@@ -166,7 +170,9 @@ export function studentJourney({
       const source =
         level.authority === "local-practice"
           ? shiftSet
-          : index === 0
+          : level.id === "statements"
+            ? statementsSet
+            : index === 0
             ? foundationSet
             : acceptedSet;
       const completedMissionIds = level.missionIds.filter((id) =>
@@ -229,7 +235,9 @@ export function studentJourney({
         kind: "learning",
         number: index + 1,
         route:
-          index === 0
+          level.id === "statements"
+            ? `${path("/bootcamp/financial-statements")}?mission=${nextMissionId ?? statementMissionIds[0]}`
+            : index === 0
             ? `${path("/bootcamp")}?mission=${encodeURIComponent(nextMissionId ?? level.missionIds[0]!)}`
             : index === 7
               ? path("/game/first-shift")
@@ -262,7 +270,7 @@ export function studentJourney({
     (id) => foundationSet.has(id),
   ).length;
   const hasEvidence =
-    count > 0 || authoritativeFoundationCount > 0 || excelCompletedSteps > 0;
+    count > 0 || authoritativeFoundationCount > 0 || statementsSet.size > 0 || excelCompletedSteps > 0;
   const hasPracticalWork = count > 0;
   const outcomes: LearningOutcome[] = [
     {
@@ -329,8 +337,8 @@ export function studentJourney({
     (level) => level.implemented && level.done,
   );
   const authoritativeMissionProgress = {
-    earned: authoritativeFoundationCount + count,
-    total: foundationJourneyMissionIds.length + stepIds.length,
+    earned: authoritativeFoundationCount + count + statementsSet.size,
+    total: foundationJourneyMissionIds.length + stepIds.length + statementMissionIds.length,
   };
   const localPracticeProgress = {
     earned: shiftSet.size,

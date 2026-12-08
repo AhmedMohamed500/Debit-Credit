@@ -106,7 +106,7 @@ describe("platform UI", () => {
         .map((link) => link.getAttribute("href")),
     ).toContain(`/ar/signup?next=${encodeURIComponent("/ar/journey")}`);
     expect(screen.getByText("كل المحتوى المتاح حاليًا مجاني للمشاركين المدعوين")).toBeVisible();
-    expect(screen.getByText("المستوى السادس قيد التطوير ولا ندّعي اكتمال البرنامج")).toBeVisible();
+    expect(screen.getByText("تدرّب على إعداد القوائم المالية من ميزان مراجعة معدّل")).toBeVisible();
     expect(screen.getByRole("heading", { name: "خريطة رحلتك المهنية" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "ميزان للتجارة" })).toHaveAttribute("href", "/ar/game");
     expect(screen.getByRole("link", { name: "الإقفال الشهري" })).toHaveAttribute("href", "/ar/game/month-end");

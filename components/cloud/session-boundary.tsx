@@ -40,7 +40,7 @@ export function CloudSessionBoundary({
     publicProfile = /^\/(ar|en)\/portfolio\//.test(pathname),
     pricingPath = /^\/(ar|en)\/pricing\/?$/.test(pathname),
     standaloneLearningPath =
-      /^\/(ar|en)\/bootcamp\/excel-foundations\/?$/.test(
+      /^\/(ar|en)\/bootcamp\/(excel-foundations|financial-statements)\/?$/.test(
         pathname,
       ),
     accountSettingsPath = pathname === `/${locale}/account`,

@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { AuthCTA } from "@/components/cloud/auth-cta";
 import {
-  BriefcaseBusiness,
   CircleUserRound,
+  FileSpreadsheet,
   Gamepad2,
+  Globe2,
   Home,
   Menu,
-  CreditCard,
   Route,
   Settings,
   ShieldCheck,
@@ -53,11 +53,11 @@ export function PlatformNav({
   const items: [string, LucideIcon, string, string][] = marketing
     ? [
         [`/${locale}`, Home, "الرئيسية", "Home"],
-        [`/${locale}/pricing`, CreditCard, "التسعير", "Pricing"],
-        ["#how", Workflow, "كيف يعمل؟", "How it works"],
-        ["#audience", BriefcaseBusiness, "لمن المنصة؟", "For you"],
-        ["#journey", Route, "رحلتك المهنية", "Career journey"],
-        ["#competition", Trophy, "المنافسة", "Competition"],
+        ["#features", Workflow, "المميزات", "Features"],
+        ["#journey", Route, "الرحلة التدريبية", "Training journey"],
+        [`/${locale}/bootcamp/excel-foundations`, FileSpreadsheet, "Excel Lab", "Excel Lab"],
+        [`/${locale}/competition`, Trophy, "المنافسة", "Competition"],
+        [`/${locale}/career-profile`, CircleUserRound, "الملف المهني", "Career profile"],
       ]
     : main.map(([route, Icon, a, e]) => [`/${locale}${route}`, Icon, a, e]);
   return (
@@ -69,7 +69,14 @@ export function PlatformNav({
           <small>by Money Coder</small>
         </span>
       </Link>
-      <nav className={open ? "open" : ""}>
+      <nav className={open ? "open" : ""} id={marketing ? "landing-navigation" : undefined}
+        aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}
+        onKeyDown={marketing ? (event) => {
+          if (event.key === "Escape" && open) {
+            setOpen(false);
+            document.getElementById("landing-menu-toggle")?.focus();
+          }
+        } : undefined}>
         {items.map(([href, Icon, a, e]) => (
           <Link
             key={`${String(href)}-${e}`}
@@ -77,32 +84,37 @@ export function PlatformNav({
             href={String(href)}
             onClick={() => setOpen(false)}
           >
-            <Icon />
+            {!marketing && <Icon />}
             {ar ? a : e}
           </Link>
         ))}
-        <ThemeToggle compact />
+        {!marketing && <ThemeToggle compact />}
         <Link
           className="platform-lang"
           href={`/${ar ? "en" : "ar"}${marketing ? "" : path.replace(/^\/(ar|en)/, "")}`}
         >
+          {marketing && <Globe2 aria-hidden="true" />}
           {ar ? "EN" : "ع"}
         </Link>
         {marketing ? (
           <>
             <Link className="marketing-login" href={`/${locale}/login`}>
-              {ar ? "دخول" : "Sign in"}
+              <CircleUserRound aria-hidden="true" />
+              {ar ? "تسجيل الدخول" : "Sign in"}
             </Link>
             <AuthCTA className="marketing-start" href={`/${locale}/journey`}>
               {ar
-                ? "ابدأ أول مهمة محاسبية"
-                : "Start your first accounting mission"}
+                ? "ابدأ الآن"
+                : "Get started"}
             </AuthCTA>
           </>
         ) : null}
       </nav>
       <button
         className="platform-menu"
+        id={marketing ? "landing-menu-toggle" : undefined}
+        aria-controls={marketing ? "landing-navigation" : undefined}
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
         aria-label={open ? (ar ? "إغلاق" : "Close") : ar ? "القائمة" : "Menu"}
       >

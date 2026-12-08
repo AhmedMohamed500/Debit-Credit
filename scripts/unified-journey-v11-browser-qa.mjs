@@ -24,7 +24,7 @@ import { stepIds } from "../lib/student/unit.ts";
 import { statementMissionIds, statementMissions } from "../lib/student/financial-statements.ts";
 
 const base = "http://127.0.0.1:3118";
-const output = path.resolve("artifacts/accounting-career-v2");
+const output = path.resolve("artifacts/landing-final-v2");
 const temporary = path.join(output, "tmp");
 const databaseDir = path.join(output, "database");
 const connection =
@@ -298,21 +298,67 @@ try {
   page.on("dialog", (dialog) => dialog.accept());
   const primaryEmail = "journey-primary@v11.test";
   const secondaryEmail = "journey-secondary@v11.test";
-  await page.goto(base + "/ar");
-  await page.getByRole("heading", { name: "ابدأ المحاسبة بالتطبيق، خطوة بخطوة" }).waitFor();
-  const landingCta = page.getByRole("link", { name: "ابدأ أول مهمة محاسبية" }).first();
-  record("Arabic beta landing identifies the invited beginner audience", await page.getByText(/لطلاب التجارة والخريجين الجدد/).isVisible());
-  record("beta landing explains the practical accounting work", await page.getByText("تدريب على الأساسيات والمستندات والقيود ودفتر الأستاذ", { exact: true }).isVisible());
-  record("beta landing states what is free", await page.getByText("كل المحتوى المتاح حاليًا مجاني للمشاركين المدعوين", { exact: true }).isVisible());
-  record("beta landing describes financial statements", await page.getByText("تدرّب على إعداد القوائم المالية من ميزان مراجعة معدّل", { exact: true }).isVisible());
-  record("beta landing has one primary mission destination", (await landingCta.getAttribute("href")) === "/ar/signup?next=%2Far%2Fjourney");
-  record("Arabic beta landing fits 1440px", await layoutFits(page));
-  await screenshot(page, "beta-landing-ar-1440");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(base + "/ar");
-  await page.getByRole("heading", { name: "ابدأ المحاسبة بالتطبيق، خطوة بخطوة" }).waitFor();
-  record("Arabic beta landing fits 390px", await layoutFits(page));
-  await screenshot(page, "beta-landing-ar-390");
+  const landingWidths = [320, 390, 430, 768, 1024, 1280, 1440, 1920];
+  for (const locale of ["ar", "en"]) {
+    for (const width of landingWidths) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(base + "/" + locale);
+      await page.locator(".lf-hero h1").waitFor();
+      record(`${locale} landing fits ${width}px`, await layoutFits(page));
+      record(`${locale} landing direction at ${width}px`,
+        (await page.locator(".landing-final").getAttribute("dir")) === (locale === "ar" ? "rtl" : "ltr"));
+      record(`${locale} landing menu mode at ${width}px`,
+        (await page.locator(".marketing-nav .platform-menu").isVisible()) === (width <= 870));
+      if (width === 390 || width === 1440) {
+        await page.locator(".lf-feature-grid").scrollIntoViewIfNeeded();
+        await page.evaluate(async () => {
+          await Promise.all([...document.querySelectorAll(".landing-final img")].map((img) => img.decode()));
+          window.scrollTo({ top: 0, behavior: "instant" });
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        record(`${locale} landing artwork decodes at ${width}px`);
+        await screenshot(page, `landing-final-${locale}-${width}`);
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(base + "/" + locale);
+    const menu = page.locator(".marketing-nav .platform-menu");
+    await menu.click();
+    record(`${locale} mobile menu opens`, (await menu.getAttribute("aria-expanded")) === "true");
+    const nav = page.locator("#landing-navigation");
+    await nav.locator('a[href="#features"]').click();
+    await page.waitForURL((url) => url.hash === "#features");
+    record(`${locale} anchor navigation closes the mobile menu`,
+      page.url().endsWith("#features") && (await menu.getAttribute("aria-expanded")) === "false");
+    await menu.click();
+    const alternate = locale === "ar" ? "en" : "ar";
+    await nav.locator(".platform-lang").click();
+    await page.waitForURL(base + "/" + alternate);
+    record(`${locale} locale switch opens the alternate landing page`);
+    await page.goto(base + "/" + locale);
+    const openInPlace = page.locator(".lf-outline");
+    await openInPlace.click();
+    record(`${locale} explore CTA opens the journey section`, page.url().endsWith("#journey"));
+    const links = await page.locator(".landing-final a").evaluateAll((anchors) => [...new Set(anchors.map((a) => a.getAttribute("href")))]);
+    for (const link of links) {
+      if (link.startsWith("#")) {
+        record(`${locale} anchor ${link} exists`, (await page.locator(link).count()) === 1);
+        continue;
+      }
+      assert.ok(link.startsWith("/"), `Expected existing internal destination: ${link}`);
+      const result = await context.request.get(base + link, { maxRedirects: 5 });
+      record(`${locale} landing link ${link} resolves`, result.status() === 200);
+    }
+    record(`${locale} landing shows eight levels and authentic V2 counts`,
+      (await page.locator(".lf-levels a").count()) === 8 &&
+      (await page.locator(".lf-stats strong").allTextContents()).slice(1).join() === "8,29,5");
+    record(`${locale} landing metadata includes the approved Open Graph asset`,
+      (await page.locator('meta[property="og:image"]').getAttribute("content"))?.endsWith("/landing/final-v2/hero.webp"));
+    await page.locator(".lf-hero .lf-gold").click();
+    await page.waitForURL(`**/${locale}/signup?next=**`);
+    record(`${locale} primary CTA goes through signup preserving journey`,
+      new URL(page.url()).searchParams.get("next") === `/${locale}/journey`);
+  }
   await page.setViewportSize({ width: 1440, height: 900 });
   const password = await signUp(page, primaryEmail, "en");
   await page.locator(".student-journey-page").waitFor();

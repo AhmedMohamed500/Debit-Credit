@@ -1,0 +1,50 @@
+# Season 01 landing page delivery report
+
+## Release and scope
+
+- Starting SHA: `c11311f5baa071d9a13ea89a0cae98762f35e8d2`.
+- Final implementation SHA: [`4c76fe1bb2b86ab5a12d5486319322f3b7cfa61e`](https://github.com/AhmedMohamed500/Debit-Credit/commit/4c76fe1bb2b86ab5a12d5486319322f3b7cfa61e). The report and screenshots are in a follow-up documentation commit.
+- Development branch: `codex/final-landing-v2`. [Draft PR #54](https://github.com/AhmedMohamed500/Debit-Credit/pull/54).
+- Verified release stack: [#49](https://github.com/AhmedMohamed500/Debit-Credit/pull/49) → [#50](https://github.com/AhmedMohamed500/Debit-Credit/pull/50) → [#51](https://github.com/AhmedMohamed500/Debit-Credit/pull/51) → [#52](https://github.com/AhmedMohamed500/Debit-Credit/pull/52) → [#53](https://github.com/AhmedMohamed500/Debit-Credit/pull/53) → [#54](https://github.com/AhmedMohamed500/Debit-Credit/pull/54).
+- The release implements the season presentation on the bilingual landing page. The existing training, accounting, CV, competition and employer services supply data and routes. Seasons 02–07 are proposals in the [seasonal development roadmap](SEASONAL-DEVELOPMENT-ROADMAP.md).
+
+## Section-by-section visual comparison
+
+| Area | Implementation |
+| --- | --- |
+| Navigation, hero and overview | Reused the approved night-office hero with both learners and the accounting city. Aligned the hero CTAs and six-item overview strip with the reference and added the company anchor to the existing localized navigation. Illustrative progress remains labeled. |
+| Gaming and journey | The work banner shows a laptop and source documents opposite a glass office with five HTML workflow steps in the middle. The illustrated daytime map shows eight real links aligned to eight buildings with gold paths. Phones scroll the map horizontally and show a scrolling hint. |
+| Training grid | First Shift, investigation, statements, foundational Excel, Account City and Academy use live links, headings and checklists. Statement figures come from the existing Mizan Trading case. The Excel preview is an HTML extract using balances from the same fictional case. |
+| Competition and evidence | Competition remains optional, with a photographic office preview and a real route. The four-step evidence diagram explains the eligibility gate before professional work appears in the CV. |
+| CV and companies | Reused the approved photographic compositions and HTML content mapped to the laptop displays. The desktop sections sit next to each other. The company feature descriptions are summarized as compact labels in this composition, and the standalone portal retains the full functionality. |
+| Audience, roadmap and season | Five distinct images with audience labels. The current-season card recounts available work. The future panel presents three growth concepts and six proposed seasons without interactive placeholders or release dates. |
+| FAQ and closing | Eight native FAQ disclosures, Cairo sunset artwork, a localized journey CTA, and working footer links. The privacy link uses the existing competition privacy settings. |
+
+The reference compresses all sections into a poster. The page keeps readable controls and increases card heights where needed. The desktop and mobile art uses the same approved hero and new scene assets. The photo scenes follow the reference composition and differ in exact camera framing. The second visual pass replaced the First Shift, Account City and competition artwork to match the photographic reference more closely, tightened the company cards, and added a mobile map hint.
+
+## Changed files and artwork
+
+- [Landing shell and reused professional sections](../components/platform/final-landing.tsx), [new seasonal sections](../components/platform/season-landing.tsx), [landing entry](../components/platform/marketing-landing.tsx) and [navigation](../components/platform/platform-nav.tsx).
+- [Existing landing stylesheet](../app/landing-final-v2.css) and [season stylesheet](../app/season-landing.css).
+- [Season artwork](../public/landing/season-01/) was produced with the built-in ImageGen tool using the approved reference. The prompts isolated a Cairo accountant desk and glass office, eight evenly spaced miniature buildings linked by a gold path, a magnifying glass and source documents, office reference books, a trainee at sunset over Cairo, an accountant in First Shift, a miniature bank and two accountants at a meeting table. All assets were optimized as WebP. Existing hero, career and employer art was reused.
+- [Platform tests](../tests/platform-ui.test.tsx), [isolated browser runner](../scripts/unified-journey-v11-browser-qa.mjs), this report, [screenshots](season-01-landing-screenshots/) and the [season roadmap](SEASONAL-DEVELOPMENT-ROADMAP.md).
+
+## Test count investigation
+
+The V2 Phase 1 report at `aeae271` recorded 739 tests. The subsequent landing rewrite changed `tests/platform-ui.test.tsx`: five tests of the old landing were replaced by three tests of the approved bilingual landing and its navigation/export behavior. That accounts for the net drop to 737. Season 01 retains those current checks, adapts the card selector to the approved six-card grid, and adds tests for the Mizan figures and module routes, and for future-season labeling and the FAQ. The original V2 implementation tests remain in the suite.
+
+## Full-page screenshots
+
+| Locale | Desktop, 1440 px | Mobile, 390 px |
+| --- | --- | --- |
+| Arabic | [Full page](season-01-landing-screenshots/season-01-ar-1440.webp) | [Full page](season-01-landing-screenshots/season-01-ar-390.webp) |
+| English | [Full page](season-01-landing-screenshots/season-01-en-1440.webp) | [Full page](season-01-landing-screenshots/season-01-en-390.webp) |
+
+## Verification and release decision
+
+- `npm run check` passed ESLint, TypeScript, 739 Vitest tests across 88 files and the optimized Next.js 16.5.1 build.
+- `node --import tsx scripts/unified-journey-v11-browser-qa.mjs` passed 237 checks with zero uncaught browser errors and zero production writes. It covered AR/EN at 320, 390, 430, 768, 1024, 1280, 1440 and 1920 px, image decoding, mobile navigation, keyboard FAQ, route and authentication checks, student progress, Excel, competition, CV downloads and isolated company registration.
+- Four full-page images were captured from the optimized local build at 390 and 1440 px. The eight new WebP photographs total approximately 788 KiB.
+- Preview URLs: [Arabic](https://debit-credit-git-codex-5b6a1f-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar) and [English](https://debit-credit-git-codex-5b6a1f-ahmed-mohameds-projects-c51bc2cc.vercel.app/en). Access requires the existing Vercel authorization.
+- No added paid infrastructure or services. Production stays on its current release. Tests use an isolated local database.
+- **GO for protected Preview review.** External beta access remains a separate release gate. The stacked PRs still require review and external preview access has to be authorized and verified.

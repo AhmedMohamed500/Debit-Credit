@@ -96,7 +96,6 @@ export function FinalLanding({ locale }: { locale: Locale }) {
           <AccountingWork locale={locale} />
           <section className="season-journey" id="journey" aria-labelledby="lf-learn-title">
             <h2 id="lf-learn-title"><BookOpen aria-hidden="true" />{say("رحلة المحاسبة — 8 مستويات تدريبية متكاملة", "The accounting journey — 8 training levels")}</h2>
-            <p className="season-map-hint">{say("مرّر الخريطة لعرض باقي المستويات.", "Scroll the map to see all eight levels.")}</p>
             <div className="season-journey-map">
               <Image src="/landing/season-01/journey.webp" alt="" fill sizes="(max-width: 1500px) 100vw, 1480px" />
               <ol className="lf-levels">

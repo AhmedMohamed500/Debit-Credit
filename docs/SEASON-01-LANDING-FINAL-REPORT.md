@@ -3,7 +3,7 @@
 ## Release and scope
 
 - Starting SHA: `c11311f5baa071d9a13ea89a0cae98762f35e8d2`.
-- Final implementation SHA: [`4c76fe1bb2b86ab5a12d5486319322f3b7cfa61e`](https://github.com/AhmedMohamed500/Debit-Credit/commit/4c76fe1bb2b86ab5a12d5486319322f3b7cfa61e). The report and screenshots are in a follow-up documentation commit.
+- Initial Season 01 implementation: [`4c76fe1bb2b86ab5a12d5486319322f3b7cfa61e`](https://github.com/AhmedMohamed500/Debit-Credit/commit/4c76fe1bb2b86ab5a12d5486319322f3b7cfa61e).
 - Development branch: `codex/final-landing-v2`. [Draft PR #54](https://github.com/AhmedMohamed500/Debit-Credit/pull/54).
 - Verified release stack: [#49](https://github.com/AhmedMohamed500/Debit-Credit/pull/49) → [#50](https://github.com/AhmedMohamed500/Debit-Credit/pull/50) → [#51](https://github.com/AhmedMohamed500/Debit-Credit/pull/51) → [#52](https://github.com/AhmedMohamed500/Debit-Credit/pull/52) → [#53](https://github.com/AhmedMohamed500/Debit-Credit/pull/53) → [#54](https://github.com/AhmedMohamed500/Debit-Credit/pull/54).
 - The release implements the season presentation on the bilingual landing page. The existing training, accounting, CV, competition and employer services supply data and routes. Seasons 02–07 are proposals in the [seasonal development roadmap](SEASONAL-DEVELOPMENT-ROADMAP.md).
@@ -13,14 +13,14 @@
 | Area | Implementation |
 | --- | --- |
 | Navigation, hero and overview | Reused the approved night-office hero with both learners and the accounting city. Aligned the hero CTAs and six-item overview strip with the reference and added the company anchor to the existing localized navigation. Illustrative progress remains labeled. |
-| Gaming and journey | The work banner shows a laptop and source documents opposite a glass office with five HTML workflow steps in the middle. The illustrated daytime map shows eight real links aligned to eight buildings with gold paths. Phones scroll the map horizontally and show a scrolling hint. |
-| Training grid | First Shift, investigation, statements, foundational Excel, Account City and Academy use live links, headings and checklists. Statement figures come from the existing Mizan Trading case. The Excel preview is an HTML extract using balances from the same fictional case. |
+| Gaming and journey | The work banner shows a laptop and source documents opposite a glass office with five HTML workflow steps in the middle. On desktop the eight links sit above the corresponding buildings. On narrow screens all eight links appear in two rows above the same illustration. |
+| Training grid | First Shift, investigation and statements are grouped as simulated accounting responsibilities. Foundational Excel, Account City and Academy have a separate row of tools and references. Statement figures come from the existing Mizan Trading case. |
 | Competition and evidence | Competition remains optional, with a photographic office preview and a real route. The four-step evidence diagram explains the eligibility gate before professional work appears in the CV. |
-| CV and companies | Reused the approved photographic compositions and HTML content mapped to the laptop displays. The desktop sections sit next to each other. The company feature descriptions are summarized as compact labels in this composition, and the standalone portal retains the full functionality. |
-| Audience, roadmap and season | Five distinct images with audience labels. The current-season card recounts available work. The future panel presents three growth concepts and six proposed seasons without interactive placeholders or release dates. |
+| CV and companies | Each section has a dedicated full-width row, with its existing photo, mapped laptop sample, and actions. The employer feature descriptions are visible in a two-by-two grid. |
+| Audience, roadmap and season | Audience portraits have their own row. The current-season card sits alongside the future roadmap on desktop, and precedes it when stacked. The FAQ occupies a separate full-width row. |
 | FAQ and closing | Eight native FAQ disclosures, Cairo sunset artwork, a localized journey CTA, and working footer links. The privacy link uses the existing competition privacy settings. |
 
-The reference compresses all sections into a poster. The page keeps readable controls and increases card heights where needed. The desktop and mobile art uses the same approved hero and new scene assets. The photo scenes follow the reference composition and differ in exact camera framing. The second visual pass replaced the First Shift, Account City and competition artwork to match the photographic reference more closely, tightened the company cards, and added a mobile map hint.
+The reference compresses all sections into a poster. The revised grouping responds to feedback about crowded elements and the balance of the previous layout. Training cards use aligned actions and larger gutters. The career and employer sections use separate rows, and the mobile journey exposes every level immediately. The photo scenes follow the reference composition and differ in exact camera framing.
 
 ## Changed files and artwork
 
@@ -44,7 +44,8 @@ The V2 Phase 1 report at `aeae271` recorded 739 tests. The subsequent landing re
 
 - `npm run check` passed ESLint, TypeScript, 739 Vitest tests across 88 files and the optimized Next.js 16.5.1 build.
 - `node --import tsx scripts/unified-journey-v11-browser-qa.mjs` passed 237 checks with zero uncaught browser errors and zero production writes. It covered AR/EN at 320, 390, 430, 768, 1024, 1280, 1440 and 1920 px, image decoding, mobile navigation, keyboard FAQ, route and authentication checks, student progress, Excel, competition, CV downloads and isolated company registration.
-- Four full-page images were captured from the optimized local build at 390 and 1440 px. The eight new WebP photographs total approximately 788 KiB.
+- The revised layout was checked in Chromium in both languages at all eight widths. Every level link stayed within the viewport with at least 44 px of height. The checks also verified separate exercise and resource rows, separate CV and employer rows, and all five audience portraits.
+- Four full-page images of the revised local page were captured at 390 and 1440 px. The eight Season 01 WebP photographs total approximately 788 KiB.
 - Preview URLs: [Arabic](https://debit-credit-git-codex-5b6a1f-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar) and [English](https://debit-credit-git-codex-5b6a1f-ahmed-mohameds-projects-c51bc2cc.vercel.app/en). Access requires the existing Vercel authorization.
 - No added paid infrastructure or services. Production stays on its current release. Tests use an isolated local database.
 - **GO for protected Preview review.** External beta access remains a separate release gate. The stacked PRs still require review and external preview access has to be authorized and verified.

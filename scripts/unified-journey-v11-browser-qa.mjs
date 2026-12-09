@@ -310,7 +310,7 @@ try {
       record(`${locale} landing menu mode at ${width}px`,
         (await page.locator(".marketing-nav .platform-menu").isVisible()) === (width <= 870));
       if (width === 390 || width === 1440) {
-        await page.locator(".lf-feature-grid").scrollIntoViewIfNeeded();
+        await page.locator(".season-training-grid").first().scrollIntoViewIfNeeded();
         await page.evaluate(async () => {
           await Promise.all([...document.querySelectorAll(".landing-final img")].map((img) => {
             img.loading = "eager";

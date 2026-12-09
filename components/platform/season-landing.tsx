@@ -70,12 +70,20 @@ export function SeasonTraining({ locale }: { locale: Locale }) {
   );
   return (
     <>
-      <div className="season-training-grid lf-feature-grid">
-        {renderCard(first)}
-        {renderCard(investigation)}
-        <StatementsPreview locale={locale} />
-        {modules.map(renderCard)}
-      </div>
+      <section className="season-training" aria-labelledby="season-practice-title">
+        <h2 id="season-practice-title">{say("مهام تحاكي شغل المحاسب", "Practise the work of an accountant")}</h2>
+        <div className="season-training-grid">
+          {renderCard(first)}
+          {renderCard(investigation)}
+          <StatementsPreview locale={locale} />
+        </div>
+      </section>
+      <section className="season-training" aria-labelledby="season-resources-title">
+        <h2 id="season-resources-title">{say("أدوات ومراجع تساعدك في التدريب", "Tools and references for your training")}</h2>
+        <div className="season-training-grid">
+          {modules.map(renderCard)}
+        </div>
+      </section>
       <div className="season-outcomes">
         <aside className="lf-arena" id="competition" aria-labelledby="season-arena-title">
           <Image src={`${scenes}/arena.webp`} alt="" fill sizes="(max-width: 680px) 90vw, 600px" />
@@ -176,11 +184,22 @@ export function SeasonClosing({ locale, levels, missions }: { locale: Locale; le
   ];
   return (
     <>
-      <div className="season-future-row">
+      <div className="season-discovery">
         <section className="season-audience" aria-labelledby="season-audience-title">
           <h2 id="season-audience-title">{say("لمن هذه المنصة؟", "Who is it for?")}</h2>
           <ul>{audiences.map(([image, a, en]) => <li key={en}><Image src={`/landing/${image}`} alt="" width={90} height={90} /><b>{say(a, en)}</b></li>)}</ul>
         </section>
+        <aside className="season-current" aria-labelledby="current-season-title">
+          <Image src="/game/first-shift-city-v2.png" alt="" fill sizes="180px" />
+          <h2 id="current-season-title">{say("الموسم الأول — البداية", "Season 01 — The Beginning")}</h2>
+          {ar && <b lang="en" dir="ltr">SEASON 01 — THE BEGINNING</b>}
+          <ul>
+            <li><Check aria-hidden="true" />{say(`${levels} مستويات تدريبية و${missions} مهمة بتقييم على الخادم`, `${levels} levels and ${missions} server-assessed missions`)}</li>
+            <li><Check aria-hidden="true" />{say("خمس محطات ممارسة في First Shift", "Five First Shift practice checkpoints")}</li>
+            <li><Check aria-hidden="true" />{say("معمل Excel التأسيسي ومدينة الحسابات والأكاديمية", "Foundational Excel Lab, Account City and Academy")}</li>
+            <li><Check aria-hidden="true" />{say("المنافسة، الملف المهني، السيرة وبوابة الشركات", "Competition, profile, CV and employer portal")}</li>
+          </ul>
+        </aside>
         <section className="season-future" aria-labelledby="season-future-title">
           <div>
             <p lang="en" dir="ltr">THE WORLD KEEPS GROWING</p>
@@ -197,23 +216,10 @@ export function SeasonClosing({ locale, levels, missions }: { locale: Locale; le
             <ol>{future.map(([number, a, en]) => <li key={number}><bdi>{number}</bdi>{say(a, en)}</li>)}</ol>
           </div>
         </section>
-      </div>
-      <div className="season-info">
         <section className="season-faq" aria-labelledby="season-faq-title">
           <h2 id="season-faq-title"><CircleHelp aria-hidden="true" />{say("الأسئلة الشائعة", "Frequently asked questions")}</h2>
           <div>{faq.map(([a, en, answerAr, answerEn]) => <details key={en}><summary>{say(a, en)}</summary><p>{say(answerAr, answerEn)}</p></details>)}</div>
         </section>
-        <aside className="season-current" aria-labelledby="current-season-title">
-          <Image src="/game/first-shift-city-v2.png" alt="" fill sizes="180px" />
-          <h2 id="current-season-title">{say("الموسم الأول — البداية", "Season 01 — The Beginning")}</h2>
-          {ar && <b lang="en" dir="ltr">SEASON 01 — THE BEGINNING</b>}
-          <ul>
-            <li><Check aria-hidden="true" />{say(`${levels} مستويات تدريبية و${missions} مهمة بتقييم على الخادم`, `${levels} levels and ${missions} server-assessed missions`)}</li>
-            <li><Check aria-hidden="true" />{say("خمس محطات ممارسة في First Shift", "Five First Shift practice checkpoints")}</li>
-            <li><Check aria-hidden="true" />{say("معمل Excel التأسيسي ومدينة الحسابات والأكاديمية", "Foundational Excel Lab, Account City and Academy")}</li>
-            <li><Check aria-hidden="true" />{say("المنافسة، الملف المهني، السيرة وبوابة الشركات", "Competition, profile, CV and employer portal")}</li>
-          </ul>
-        </aside>
       </div>
       <section className="season-final" aria-labelledby="season-final-title">
         <Image src={`${scenes}/closing.webp`} alt="" fill sizes="(max-width: 1500px) 96vw, 1480px" />

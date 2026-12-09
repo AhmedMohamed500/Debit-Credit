@@ -59,18 +59,19 @@ export function SeasonTraining({ locale }: { locale: Locale }) {
   const [first, investigation, ...modules] = cards;
   const renderCard = ({ title, icon: Icon, image, route, cta, points }: typeof cards[number]) => (
     <article className={`season-training-card${image ? " season-training-photo" : " season-excel"}`} key={route}>
-      {image && <Image src={image} alt="" fill sizes="(max-width: 680px) 90vw, 500px" />}
+      {image ? (
+        <div className="season-card-media"><Image src={image} alt="" fill sizes="(max-width: 620px) 94vw, (max-width: 860px) 48vw, 475px" /></div>
+      ) : <ExcelPreview locale={locale} />}
       <div className="season-training-copy">
         <h3><Icon aria-hidden="true" />{say(...title)}</h3>
-        <ul>{points.map(([a, en]) => <li key={en}><Check aria-hidden="true" />{say(a, en)}</li>)}</ul>
+        <ul>{points.map(([a, en]) => <li key={en}>{say(a, en)}</li>)}</ul>
         <Link href={href(route)}>{say(...cta)}<Arrow aria-hidden="true" /></Link>
       </div>
-      {!image && <ExcelPreview locale={locale} />}
     </article>
   );
   return (
     <>
-      <section className="season-training" aria-labelledby="season-practice-title">
+      <section className="season-training season-practice" aria-labelledby="season-practice-title">
         <h2 id="season-practice-title">{say("مهام تحاكي شغل المحاسب", "Practise the work of an accountant")}</h2>
         <div className="season-training-grid">
           {renderCard(first)}
@@ -78,7 +79,7 @@ export function SeasonTraining({ locale }: { locale: Locale }) {
           <StatementsPreview locale={locale} />
         </div>
       </section>
-      <section className="season-training" aria-labelledby="season-resources-title">
+      <section className="season-training season-resources" aria-labelledby="season-resources-title">
         <h2 id="season-resources-title">{say("أدوات ومراجع تساعدك في التدريب", "Tools and references for your training")}</h2>
         <div className="season-training-grid">
           {modules.map(renderCard)}

@@ -14,13 +14,13 @@
 | --- | --- |
 | Navigation, hero and overview | Reused the approved night-office hero with both learners and the accounting city. Aligned the hero CTAs and six-item overview strip with the reference and added the company anchor to the existing localized navigation. Illustrative progress remains labeled. |
 | Gaming and journey | The work banner shows a laptop and source documents opposite a glass office with five HTML workflow steps in the middle. On desktop the eight links sit above the corresponding buildings. On narrow screens all eight links appear in two rows above the same illustration. |
-| Training grid | First Shift, investigation and statements are grouped as simulated accounting responsibilities. Foundational Excel, Account City and Academy have a separate row of tools and references. The photographic cards place their artwork above a light reading surface, and secondary actions are text links. The statements card uses a navy background and figures from the existing Mizan Trading case. |
+| Training grid | First Shift, investigation and statements are grouped as simulated accounting responsibilities. Foundational Excel, Account City and Academy have a separate row of tools and references. The compact navy panels pair the image or workbook extract with a dedicated text column. They stack the media on the smallest screens. The statements figures come from the existing Mizan Trading case. |
 | Competition and evidence | Competition remains optional, with a photographic office preview and a real route. The four-step evidence diagram explains the eligibility gate before professional work appears in the CV. |
 | CV and companies | Each section has a dedicated full-width row, with its existing photo, mapped laptop sample, and actions. The employer feature descriptions are visible in a two-by-two grid. |
 | Audience, roadmap and season | Audience portraits have their own row. The current-season card sits alongside the future roadmap on desktop, and precedes it when stacked. The FAQ occupies a separate full-width row. |
 | FAQ and closing | Eight native FAQ disclosures, Cairo sunset artwork, a localized journey CTA, and working footer links. The privacy link uses the existing competition privacy settings. |
 
-The reference compresses all sections into a poster. The revised layout uses larger gutters, clearer section headings, images separated from card text, and quieter borders. The FAQ uses simple dividers. The career and employer sections use separate rows, and the mobile journey exposes every level immediately. The photo scenes follow the reference composition and differ in exact camera framing.
+The reference compresses all sections into a poster. The revised layout follows its navy-and-gold training panels and keeps the text and artwork together on typical desktop and mobile widths. The FAQ uses simple dividers. The career and employer sections use separate rows with full-bleed photography where space permits. The mobile journey exposes every level immediately.
 
 ## Changed files and artwork
 
@@ -44,7 +44,7 @@ The V2 Phase 1 report at `aeae271` recorded 739 tests. The subsequent landing re
 
 - `npm run check` passed ESLint, TypeScript, 739 Vitest tests across 88 files and the optimized Next.js 16.5.1 build.
 - `node --import tsx scripts/unified-journey-v11-browser-qa.mjs` passed 237 checks with zero uncaught browser errors and zero production writes. It covered AR/EN at 320, 390, 430, 768, 1024, 1280, 1440 and 1920 px, image decoding, mobile navigation, keyboard FAQ, route and authentication checks, student progress, Excel, competition, CV downloads and isolated company registration.
-- Targeted Chromium checks in both languages at all eight widths verified that each training photo sits above its copy, tables stay inside their cards, links have at least 44 px of height, and the page has no horizontal overflow. Prior layout checks verified all eight level links, the separate CV and employer rows, and all five audience portraits.
+- Targeted Chromium checks in both languages at all eight widths verified the side-by-side training panels and smallest-screen stacking. Tables stay inside their cards, links have at least 44 px of height, and the page has no horizontal overflow.
 - Four full-page images of the revised local page were captured at 390 and 1440 px. The eight Season 01 WebP photographs total approximately 788 KiB.
 - Preview URLs: [Arabic](https://debit-credit-git-codex-5b6a1f-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar) and [English](https://debit-credit-git-codex-5b6a1f-ahmed-mohameds-projects-c51bc2cc.vercel.app/en). Access requires the existing Vercel authorization.
 - No added paid infrastructure or services. Production stays on its current release. Tests use an isolated local database.

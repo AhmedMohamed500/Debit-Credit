@@ -1,6 +1,6 @@
 .landing-final .lf-gold svg { fill: none; }
 .landing-final .lf-body > :is(section, div) { scroll-margin-top: 12px; }
-.landing-final .lf-body { --season-gap: clamp(22px, 2.8vw, 42px); }
+.landing-final .lf-body { --season-gap: clamp(16px, 1.7vw, 26px); }
 .season-work, .season-journey-map, .season-final {
   overflow: hidden; position: relative; isolation: isolate;
   border-radius: 14px;
@@ -18,7 +18,7 @@
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
 }
 .season-work::after { background: linear-gradient(90deg, transparent 18%, #edf5fbf5 33% 67%, transparent 82%); }
-.season-work h2 { margin: 0; color: #132d43; text-shadow: 0 1px 3px #f4faff; }
+.season-work h2 { margin: 0; color: #132d43; text-shadow: 0 1px 3px #f4faff; text-wrap: balance; }
 .season-work p { margin: 5px 0 12px; color: #112b42; font-weight: 750; font-size: clamp(.9rem, 1.2vw, 1.06rem); }
 .season-flow {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(12px, 2vw, 32px);
@@ -62,71 +62,74 @@
 }
 .season-training, .season-outcomes, .season-career, .season-discovery { margin-bottom: var(--season-gap); }
 .landing-final .season-training > h2 {
-  display: flex; align-items: center; gap: 10px; margin: 0 0 14px;
-  font-size: clamp(1.3rem, 2.15vw, 2rem); letter-spacing: -.015em;
+  display: flex; align-items: center; gap: 11px; margin: 0 0 10px;
+  font-size: clamp(1.14rem, 1.78vw, 1.62rem);
 }
-.season-training > h2::before { content: ""; width: 4px; height: 1em; border-radius: 3px; background: #b37a21; flex: none; }
+.season-training > h2::after { content: ""; height: 1px; background: #9db5c8; flex: 1; }
 .season-training-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .season-training-card {
-  --card-inset: clamp(14px, 1.45vw, 23px);
-  display: flex; flex-direction: column; overflow: hidden; min-width: 0;
-  border: 1px solid #c8d9e7; border-radius: 16px; background: #f8fbff; color: #122b42;
-  box-shadow: 0 5px 15px #15375312;
+  --card-inset: clamp(11px, 1vw, 16px);
+  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  overflow: hidden; min-height: 188px; min-width: 0;
+  border: 1px solid #7692a8; border-radius: 12px; background: #0e2c44; color: #f4f8fc;
 }
-.season-card-media, .season-excel-preview { position: relative; height: clamp(130px, 13vw, 195px); }
-.season-card-media img { object-fit: cover; object-position: center 47%; }
-.season-card-media img[src*="first-shift"] { object-position: center 22%; }
-.season-card-media img[src*="account-city"] { object-position: center 40%; }
+.season-card-media, .season-excel-preview { position: relative; grid-column: 2; grid-row: 1; min-width: 0; }
+.season-card-media img { object-fit: cover; object-position: center 49%; }
+.season-card-media img[src*="first-shift"] { object-position: 48% 39%; }
+.season-card-media::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, #0e2c44, #0e2c4400 28%);
+}
+.landing-final[dir="rtl"] .season-card-media::after { background: linear-gradient(270deg, #0e2c44, #0e2c4400 28%); }
 .lf-arena > img { object-position: center 39%; }
 .season-training-copy {
-  flex: 1; display: flex; flex-direction: column; align-items: flex-start;
+  grid-column: 1; grid-row: 1; display: flex; flex-direction: column; align-items: flex-start;
   padding: var(--card-inset);
 }
 .season-training-card h3, .season-outcomes h2 {
-  display: flex; gap: .48em; align-items: center; margin: 0 0 9px;
-  font-size: clamp(1.12rem, 1.52vw, 1.41rem); line-height: 1.3; font-weight: 850;
+  display: flex; gap: .4em; align-items: flex-start; margin: 0 0 7px;
+  font-size: clamp(1rem, 1.35vw, 1.27rem); line-height: 1.3; font-weight: 850;
 }
-.season-training-card h3 svg { color: #875811; }
-.season-outcomes h2 svg { color: #ffd678; }
+.season-training-card h3 svg, .season-outcomes h2 svg { color: #ffd678; }
 .season-training-copy ul, .season-current ul { padding: 0; margin: 0; list-style: none; }
-.season-training-copy ul { width: 100%; margin-bottom: 14px; }
+.season-training-copy ul { width: 100%; margin-bottom: 7px; }
 .season-training-copy li, .season-current li { display: flex; align-items: flex-start; gap: 8px; margin-block: 4px; }
-.season-training-copy li { color: #354e64; font-size: clamp(.88rem, 1vw, 1rem); font-weight: 600; }
-.season-training-copy li::before { content: ""; width: 5px; height: 5px; margin-top: .65em; border-radius: 50%; background: #aa7220; flex: none; }
+.season-training-copy li { color: #e1ebf4; font-size: clamp(.81rem, .98vw, .94rem); font-weight: 600; line-height: 1.32; }
+.season-training-copy li::before { content: ""; width: 5px; height: 5px; margin-top: .58em; border-radius: 50%; background: #78dcbc; flex: none; }
 .season-current li { font-size: .9rem; font-weight: 650; }
 .season-current li svg { margin-top: 2px; color: #0d332b; background: #8ceccc; border-radius: 50%; padding: 2px; }
 .season-training-card a {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
-  padding: 5px 0; margin-top: auto; color: #17486c; font-weight: 850; font-size: .95rem;
+  max-width: 100%; padding: 4px 0; margin-top: auto; color: #ffda88; font-weight: 800; font-size: .9rem; line-height: 1.27;
 }
 .season-training-card a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.season-practice .season-training-card:first-child a {
-  padding-inline: 14px; border: 1px solid #d2a255; border-radius: 9px;
+.season-training-card a[href$="/game/first-shift"], .season-training-card a[href$="/bootcamp/excel-foundations"] {
+  padding-inline: 10px; border: 1px solid #d2a255; border-radius: 9px;
   background: #f7d995; color: #2d200c;
 }
+.season-training-card a:focus-visible { outline-color: #ffd678; }
 .season-outcomes .lf-arena a {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; padding: 4px 10px;
   border-radius: 999px; color: #152134; background: linear-gradient(#ffe4a0,#e6ae38);
   font-size: .86rem; font-weight: 850; line-height: 1.25;
 }
 .season-outcomes .lf-arena a:hover { background: #fff0c7; }
-.season-statements { justify-content: center; padding: var(--card-inset); background: #0e2c44; color: #f5f8fc; }
-.season-statements h3 svg { color: #ffd678; }
-.season-statements > p { margin: 0 0 12px; font-size: .9rem; color: #d1e2ef; }
-.season-statements > a { align-self: flex-start; margin-top: 4px; color: #ffd678; }
-.season-statements a:focus-visible { outline-color: #ffd678; }
-.season-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-items: start; margin-bottom: 10px; }
-.season-tables table, .season-excel table { width: 100%; color: #101d30; background: #f5faff; font-size: clamp(.71rem, .91vw, .88rem); border-collapse: collapse; }
-.season-tables caption, .season-excel caption { background: #e9c479; color: #302107; padding: 7px 5px; font-weight: 850; border-radius: 6px 6px 0 0; }
-.season-tables th, .season-tables td, .season-excel th, .season-excel td { padding: 6px 5px; text-align: start; border-bottom: 1px solid #c6d8e7; line-height: 1.28; }
+.season-statements { display: flex; flex-direction: column; padding: var(--card-inset); }
+.season-statements > p { margin: 0 0 8px; font-size: .83rem; color: #d1e2ef; }
+.season-statements > a { align-self: flex-start; }
+.season-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-items: start; margin-bottom: 6px; }
+.season-tables table, .season-excel table { width: 100%; color: #101d30; background: #f5faff; font-size: clamp(.71rem, .89vw, .86rem); border-collapse: collapse; }
+.season-tables caption, .season-excel caption { background: #e9c479; color: #302107; padding: 5px 4px; font-weight: 850; border-radius: 6px 6px 0 0; }
+.season-tables th, .season-tables td, .season-excel th, .season-excel td { padding: 4px; text-align: start; border-bottom: 1px solid #c6d8e7; line-height: 1.26; }
 .season-tables td { font-weight: 800; white-space: nowrap; }
-.season-excel-preview { display: grid; align-content: center; background: #e4f1ea; padding: 12px var(--card-inset); }
-.season-excel table { background: #eef9f1; }
+.season-excel-preview { display: grid; align-content: center; padding: 8px; background: #0a2438; }
+.season-excel table { table-layout: fixed; background: #eef9f1; font-size: clamp(.66rem, .79vw, .8rem); }
+.season-excel th:first-child { width: 45%; }
+.season-excel th, .season-excel td { overflow-wrap: anywhere; }
 .season-excel caption { background: #146845; color: white; }
 .season-excel th, .season-excel td { border-color: #9cbea6; }
-.season-resources .season-training-card { background: #fff; }
 
-.season-outcomes { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); }
+.season-outcomes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .season-outcomes .lf-arena { color: white; background: #09243b; }
 .season-outcomes .lf-arena, .season-evidence, .season-audience, .season-future, .season-faq, .season-current {
   position: relative; isolation: isolate; overflow: hidden; border: 1px solid #b7ccdc; border-radius: 14px; padding: clamp(12px, 1.25vw, 20px);
@@ -141,20 +144,19 @@
 .season-evidence .season-flow > li > svg:first-child { color: #956017; }
 
 .season-career .lf-professional {
-  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); grid-template-rows: minmax(min-content, 1fr) minmax(min-content, 1.25fr);
-  padding-inline-start: clamp(10px, 1.7vw, 25px);
+  grid-template-columns: minmax(0, 41fr) minmax(0, 59fr); grid-template-rows: 1fr 1.2fr;
   border: 1px solid #a1bbce; border-radius: 14px; margin: 0;
 }
-.season-career .lf-professional-scene { margin-block: clamp(10px, 1.7vw, 25px); border-radius: 10px; overflow: hidden; }
+.season-career .lf-professional-scene { margin: 0; overflow: hidden; }
 .season-career .lf-professional-scene > img { mask-image: none; }
 .season-career .lf-professional-intro, .season-career .lf-professional-tools {
   padding-inline-start: clamp(16px, 2.7vw, 40px);
 }
 .season-career .lf-professional-intro h2 { font-size: clamp(1.36rem, 2.13vw, 2rem); }
-.season-career .lf-cv-links a { min-height: 56px; border-color: #d8e4ee; box-shadow: none; background: #f8fbff; }
+.season-career .lf-cv-links a { min-height: 52px; border-color: #d8e4ee; box-shadow: none; background: #f8fbff; }
 .season-career .lf-cv-links a:hover { border-color: #a97932; }
 .season-career .lf-cv-links a > svg { width: 1.5em; height: 1.5em; }
-.season-career .lf-professional-actions { align-items: flex-start; margin-top: 14px; }
+.season-career .lf-professional-actions { align-items: flex-start; margin-top: 11px; }
 .season-career .lf-professional-action { min-height: 49px; font-size: clamp(1rem, 1.6vw, 1.45rem); }
 .season-career .lf-employer-tools li { min-height: 0; border-color: #637e92; box-shadow: none; }
 
@@ -215,6 +217,10 @@
 .season-footer a { color: #f1f6fc; }
 .season-footer p { margin: 0; color: #e1edf6; }
 
+@media (max-width: 1100px) {
+  .season-training-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .season-training-grid > article:last-child { grid-column: 1 / -1; }
+}
 @media (max-width: 860px) {
   .season-work { padding-inline: 14%; }
   .season-journey-map { display: flex; flex-direction: column; }
@@ -225,12 +231,9 @@
   .lf-levels { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px; }
   .lf-levels a { height: 100%; padding: 4px; border: 1px solid #c3d5e5; border-radius: 9px; background: #f6faff; }
   .lf-levels strong { box-shadow: none; border: 0; background: transparent; font-size: .8rem; }
-  .season-training-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .season-training-grid > article:last-child { grid-column: 1 / -1; }
   .season-discovery { grid-template-columns: 1fr; }
   .season-discovery > :is(.season-current, .season-future) { grid-column: auto; grid-row: auto; }
-  .season-career .lf-professional { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding-inline-start: 0; }
-  .season-career .lf-professional-scene { margin: 0; border-radius: 0; }
+  .season-career .lf-professional { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
   .season-career .lf-professional-intro, .season-career .lf-professional-tools { padding-inline: var(--section-gutter); }
   .season-career .lf-professional-actions { align-items: center; }
 }
@@ -244,7 +247,7 @@
   .season-evidence .season-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .season-training-grid, .season-outcomes { grid-template-columns: 1fr; }
   .season-training-grid > article { grid-column: 1 / -1; }
-  .season-card-media, .season-excel-preview { height: clamp(125px, 39vw, 190px); }
+  .season-training-card { min-height: 0; }
   .season-training-card h3 { font-size: 1.1rem; }
   .season-future { grid-template-columns: 1fr; }
   .season-audience ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -255,4 +258,10 @@
   .season-final > img { width: 100% !important; height: 165px !important; object-position: center 36%; }
   .season-final::after, .landing-final[dir="rtl"] .season-final::after { background: linear-gradient(180deg, transparent 54px, #061b2d 163px); }
   .season-final > div { max-width: none; }
+}
+@media (max-width: 365px) {
+  .season-training-card { grid-template-columns: minmax(0, 1fr); }
+  .season-card-media, .season-excel-preview { grid-column: 1; grid-row: 1; min-height: 116px; }
+  .season-card-media::after, .landing-final[dir="rtl"] .season-card-media::after { background: linear-gradient(0deg, #0e2c44, transparent 30%); }
+  .season-training-copy { grid-row: 2; }
 }

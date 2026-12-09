@@ -60,7 +60,7 @@ export function SeasonTraining({ locale }: { locale: Locale }) {
   const renderCard = ({ title, icon: Icon, image, route, cta, points }: typeof cards[number]) => (
     <article className={`season-training-card${image ? " season-training-photo" : " season-excel"}`} key={route}>
       {image ? (
-        <div className="season-card-media"><Image src={image} alt="" fill sizes="(max-width: 620px) 94vw, (max-width: 860px) 48vw, 475px" /></div>
+        <div className="season-card-media"><Image src={image} alt="" fill sizes="(max-width: 400px) 92vw, (max-width: 620px) 38vw, 245px" /></div>
       ) : <ExcelPreview locale={locale} />}
       <div className="season-training-copy">
         <h3><Icon aria-hidden="true" />{say(...title)}</h3>
@@ -71,7 +71,7 @@ export function SeasonTraining({ locale }: { locale: Locale }) {
   );
   return (
     <>
-      <section className="season-training season-practice" aria-labelledby="season-practice-title">
+      <section className="season-training" aria-labelledby="season-practice-title">
         <h2 id="season-practice-title">{say("مهام تحاكي شغل المحاسب", "Practise the work of an accountant")}</h2>
         <div className="season-training-grid">
           {renderCard(first)}
@@ -79,7 +79,7 @@ export function SeasonTraining({ locale }: { locale: Locale }) {
           <StatementsPreview locale={locale} />
         </div>
       </section>
-      <section className="season-training season-resources" aria-labelledby="season-resources-title">
+      <section className="season-training" aria-labelledby="season-resources-title">
         <h2 id="season-resources-title">{say("أدوات ومراجع تساعدك في التدريب", "Tools and references for your training")}</h2>
         <div className="season-training-grid">
           {modules.map(renderCard)}
@@ -108,6 +108,7 @@ export function SeasonTraining({ locale }: { locale: Locale }) {
 
 function StatementsPreview({ locale }: { locale: Locale }) {
   const ar = locale === "ar";
+  const Arrow = ar ? ArrowLeft : ArrowRight;
   const balances = projectStatements(adjustedBalances);
   const money = new Intl.NumberFormat(ar ? "ar-EG" : "en-EG", { style:"currency", currency:"EGP", maximumFractionDigits:0 });
   const income = [
@@ -135,7 +136,7 @@ function StatementsPreview({ locale }: { locale: Locale }) {
           </tbody></table>
         ))}
       </div>
-      <Link href={`/${locale}/bootcamp/financial-statements?mission=classify-balances`}>{ar ? "افتح تدريب القوائم المالية" : "Open financial statements training"}</Link>
+      <Link href={`/${locale}/bootcamp/financial-statements?mission=classify-balances`}>{ar ? "افتح تدريب القوائم المالية" : "Open financial statements training"}<Arrow aria-hidden="true" /></Link>
     </article>
   );
 }

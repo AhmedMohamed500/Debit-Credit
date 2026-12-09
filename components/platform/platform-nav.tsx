@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { AuthCTA } from "@/components/cloud/auth-cta";
 import {
+  Building2,
   CircleUserRound,
   FileSpreadsheet,
   Gamepad2,
@@ -55,9 +56,10 @@ export function PlatformNav({
         [`/${locale}`, Home, "الرئيسية", "Home"],
         ["#features", Workflow, "المميزات", "Features"],
         ["#journey", Route, "الرحلة التدريبية", "Training journey"],
-        [`/${locale}/bootcamp/excel-foundations`, FileSpreadsheet, "Excel Lab", "Excel Lab"],
         [`/${locale}/competition`, Trophy, "المنافسة", "Competition"],
+        [`/${locale}/bootcamp/excel-foundations`, FileSpreadsheet, "Excel Lab", "Excel Lab"],
         [`/${locale}/career-profile`, CircleUserRound, "الملف المهني", "Career profile"],
+        ["#employer-discovery", Building2, "للشركات", "For companies"],
       ]
     : main.map(([route, Icon, a, e]) => [`/${locale}${route}`, Icon, a, e]);
   return (
@@ -104,8 +106,8 @@ export function PlatformNav({
             </Link>
             <AuthCTA className="marketing-start" href={`/${locale}/journey`}>
               {ar
-                ? "ابدأ الآن"
-                : "Get started"}
+                ? "ابدأ رحلتك"
+                : "Start your journey"}
             </AuthCTA>
           </>
         ) : null}

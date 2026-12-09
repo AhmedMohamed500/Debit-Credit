@@ -312,7 +312,10 @@ try {
       if (width === 390 || width === 1440) {
         await page.locator(".lf-feature-grid").scrollIntoViewIfNeeded();
         await page.evaluate(async () => {
-          await Promise.all([...document.querySelectorAll(".landing-final img")].map((img) => img.decode()));
+          await Promise.all([...document.querySelectorAll(".landing-final img")].map((img) => {
+            img.loading = "eager";
+            return img.decode();
+          }));
           window.scrollTo({ top: 0, behavior: "instant" });
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         });
@@ -351,7 +354,12 @@ try {
     }
     record(`${locale} landing shows eight levels and authentic V2 counts`,
       (await page.locator(".lf-levels a").count()) === 8 &&
-      (await page.locator(".lf-stats strong").allTextContents()).slice(1).join() === "8,29,5");
+      (await page.locator(".lf-stats strong").allTextContents()).slice(0, 3).join() === "8,29,5");
+    const firstFaq = page.locator(".season-faq details").first();
+    await firstFaq.locator("summary").press("Enter");
+    record(`${locale} FAQ opens with keyboard and reveals its answer`, await firstFaq.locator("p").isVisible());
+    await firstFaq.locator("summary").press("Space");
+    record(`${locale} FAQ closes with keyboard`, !(await firstFaq.locator("p").isVisible()));
     record(`${locale} landing metadata includes the approved Open Graph asset`,
       (await page.locator('meta[property="og:image"]').getAttribute("content"))?.endsWith("/landing/final-v2/hero.webp"));
     await page.locator(".lf-hero .lf-gold").click();

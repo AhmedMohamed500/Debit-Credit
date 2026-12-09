@@ -25,7 +25,7 @@ describe("platform UI", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(locale === "ar" ? "رحلة محاسبية تفاعلية" : "An interactive accounting journey");
     expect(decodeURIComponent(container.querySelector(".lf-hero-art")?.getAttribute("src") ?? "")).toContain("/landing/final-v2/hero.webp");
     expect(container.querySelectorAll(".lf-levels a")).toHaveLength(8);
-    expect(container.querySelectorAll(".lf-feature-grid a")).toHaveLength(5);
+    expect(container.querySelectorAll(".season-training-grid a")).toHaveLength(6);
     expect(container.querySelector(".lf-levels a[href*='financial-statements']")).toHaveAttribute("href", `/${locale}/bootcamp/financial-statements?mission=classify-balances`);
     expect(container.querySelector(".lf-arena a")).toHaveAttribute("href", `/${locale}/competition`);
     expect(container.querySelector(".lf-hero .lf-gold")).toHaveAttribute("href", `/${locale}/signup?next=${encodeURIComponent(`/${locale}/journey`)}`);
@@ -35,6 +35,21 @@ describe("platform UI", () => {
     expect(container.querySelector(".lf-cv-sample")).toHaveTextContent("Practical Accounting Training");
     expect(container.querySelector(".lf-employer-sample")?.textContent).not.toContain("%");
     expect(container.querySelector("#employer-discovery .lf-gold")).toHaveAttribute("href", `/${locale}/signup?next=${encodeURIComponent(`/${locale}/employer/company`)}`);
+  });
+  it("uses the published training case and retains working module entry points", () => {
+    const { container } = render(<MarketingLanding locale="en" />);
+    expect(container.querySelector(".season-statements")).toHaveTextContent("190,000");
+    expect(container.querySelector(".season-statements")).toHaveTextContent("300,000");
+    expect(screen.getByRole("link", { name: "Explore Excel Lab" })).toHaveAttribute("href", "/en/bootcamp/excel-foundations");
+    expect(screen.getByRole("link", { name: "Explore First Shift" })).toHaveAttribute("href", "/en/game/first-shift");
+  });
+  it("keeps future seasons informational and provides eight native FAQ disclosures", () => {
+    const { container } = render(<MarketingLanding locale="en" />);
+    expect(container.querySelector(".season-current")).toHaveTextContent("Season 01 — The Beginning");
+    expect(container.querySelectorAll(".season-roadmap li")).toHaveLength(6);
+    expect(container.querySelectorAll(".season-future a, .season-future button")).toHaveLength(0);
+    expect(container.querySelectorAll(".season-faq details")).toHaveLength(8);
+    expect(screen.getByText("Is training free?").closest("details")).toHaveTextContent("free for invited participants");
   });
   it("opens and closes the landing navigation and keeps exports on the existing CV flow", () => {
     render(<MarketingLanding locale="en" />);

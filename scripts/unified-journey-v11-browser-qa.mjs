@@ -630,8 +630,25 @@ try {
   await page.getByRole("button", { name: "Download plain text", exact: true }).click();
   record("signed-in learner downloads a CV as txt", (await plainText).suggestedFilename().endsWith(".txt"));
   await page.goto(`${base}/en/employer/company`);
-  await page.locator(".company-editor").waitFor();
+  const companyForm = page.locator(".company-editor");
+  await companyForm.waitFor();
   record("signed-in visitor can reach the existing company account form");
+  const companyName = "Journey QA Accounting";
+  await companyForm.getByLabel("Company name", { exact: true }).fill(companyName);
+  await companyForm.getByLabel("Recruiter name", { exact: true }).fill("Fixture Recruiter");
+  await companyForm.getByLabel("Industry", { exact: true }).fill("Accounting");
+  await companyForm.getByLabel("Location", { exact: true }).fill("Cairo");
+  await companyForm.getByRole("button", { name: "Save company profile" }).click();
+  await companyForm.getByRole("status").filter({ hasText: "Company profile saved." }).waitFor();
+  record("employer registration saves fictional company data");
+
+  await page.reload();
+  await companyForm.getByRole("link", { name: "Open candidate discovery" }).waitFor();
+  record("saved company persists across reload", await companyForm.getByLabel("Company name", { exact: true }).inputValue() === companyName);
+  await companyForm.getByRole("link", { name: "Open candidate discovery" }).click();
+  await page.waitForURL("**/en/employer/candidates");
+  await page.locator(".talent-search-form").waitFor();
+  record("registered company opens its candidate discovery workspace");
 
   const reduced = await browser.newContext({
     viewport: { width: 390, height: 844 },

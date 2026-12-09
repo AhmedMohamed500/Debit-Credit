@@ -30,7 +30,7 @@ During the visual review, a second pass corrected the employer screen projection
 - [Scoped landing stylesheet](../app/landing-final-v2.css) styles the sections and maps the HTML samples onto the photographs’ screen corners.
 - [Career photo](../public/landing/final-v2/career-reference.webp) and [employer photo](../public/landing/final-v2/employer-reference.webp) total about 251 KiB. Their 1374 × 1145 WebP assets were made with the built-in ImageGen tool from the two approved references.
 - The image prompts isolated the left photographic scene and blanked the physical laptop display for HTML. The career prompt specified the angled silver laptop, branded mug, plant, accounting books and daylight. The employer prompt specified the two Egyptian colleagues, their positions, evening office windows and large foreground laptop.
-- [Isolated browser QA](../scripts/unified-journey-v11-browser-qa.mjs) checks click-through for both localized PDF/DOCX intents and the employer CTA. It also checks real account CV downloads and access to the company form.
+- [Isolated browser QA](../scripts/unified-journey-v11-browser-qa.mjs) checks click-through for both localized PDF/DOCX intents and the employer CTA. It also checks real account CV downloads and company registration, including persistence and navigation to candidate discovery.
 
 ## Functional routes
 
@@ -48,7 +48,7 @@ During the visual review, a second pass corrected the employer screen projection
 ## QA and deployment
 
 - `npm run check` passed ESLint, TypeScript, 737 tests across 88 files, and the optimized Next.js build.
-- `node --import tsx scripts/unified-journey-v11-browser-qa.mjs` passed 226 checks with zero uncaught browser errors and no production writes. Signed-in PDF, DOCX and TXT files downloaded successfully. The company form was opened without submitting a company registration. The browser workflow used isolated PostgreSQL.
+- `node --import tsx scripts/unified-journey-v11-browser-qa.mjs` passed 229 checks with zero uncaught browser errors and no production writes. Signed-in PDF, DOCX and TXT files downloaded successfully. A fictional company was registered through the form, persisted across a reload, and opened its candidate discovery workspace. The browser workflow used isolated PostgreSQL.
 - Targeted Chromium checks cover both sections in Arabic and English at 320, 390, 430, 768, 860, 861, 1024, 1440 and 1920 px. Checks cover layout order, image decoding, screen content containment, horizontal overflow and 44-pixel minimum link heights.
 - [Vercel implementation deployment](https://vercel.com/ahmed-mohameds-projects-c51bc2cc/debit-credit/8HYtVwvEK8XNXymANcn5SRREnNrt). The [Arabic Preview](https://debit-credit-git-codex-5b6a1f-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar#cv-ats) and [English Preview](https://debit-credit-git-codex-5b6a1f-ahmed-mohameds-projects-c51bc2cc.vercel.app/en#cv-ats) returned the Vercel protection redirect for unauthenticated requests. Visual and functional checks used the isolated local app, since the hosted route content requires authorized sign-in.
 - Additional paid services and purchases: zero. Vercel usage remains on the existing project. No production deployment, database writes, schema changes or PR merges were part of this release.

@@ -603,6 +603,36 @@ try {
   record("returning learner milestone is derived after a meaningful gap", Boolean(returning.rows[0]?.data?.events?.returningLearner));
   assert.ok(secondaryPassword);
 
+  const guestContext = await browser.newContext();
+  const guestPage = await guestContext.newPage();
+  for (const locale of ["ar", "en"]) {
+    for (const [selector, destination] of [
+      ['#cv-ats a[href*="download%3Dpdf"]', `/${locale}/career-profile/cv?download=pdf`],
+      ['#cv-ats a[href*="download%3Ddocx"]', `/${locale}/career-profile/cv?download=docx`],
+      ["#employer-discovery .lf-professional-action", `/${locale}/employer/company`],
+    ]) {
+      await guestPage.goto(`${base}/${locale}`);
+      await guestPage.locator(selector).click();
+      await guestPage.waitForURL(`**/${locale}/signup?next=**`);
+      record(`${locale} guest action preserves ${destination}`,
+        new URL(guestPage.url()).searchParams.get("next") === destination);
+    }
+  }
+  await guestContext.close();
+
+  for (const format of ["pdf", "docx"]) {
+    const download = page.waitForEvent("download", { timeout: 20000 });
+    await page.goto(`${base}/en/career-profile/cv?download=${format}`);
+    await page.waitForURL((url) => url.pathname === "/en/career-profile/cv" && !url.searchParams.has("download"));
+    record(`signed-in learner downloads a CV as ${format}`, (await download).suggestedFilename().endsWith(`.${format}`));
+  }
+  const plainText = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download plain text", exact: true }).click();
+  record("signed-in learner downloads a CV as txt", (await plainText).suggestedFilename().endsWith(".txt"));
+  await page.goto(`${base}/en/employer/company`);
+  await page.locator(".company-editor").waitFor();
+  record("signed-in visitor can reach the existing company account form");
+
   const reduced = await browser.newContext({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",

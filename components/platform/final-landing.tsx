@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowRight, BookOpen, Building2, ChartNoAxesCombined, Check,
-  CirclePlay, ClipboardCheck, FileCheck2, FileSpreadsheet, FileText, Gamepad2,
-  GraduationCap, Landmark, Medal, Play, Route, Scale, Search, ShieldCheck,
+  Bookmark, BriefcaseBusiness, CirclePlay, ClipboardCheck, ExternalLink, FileCheck2, FileDown, FileSpreadsheet, FileText, FolderOpen, Gamepad2,
+  GraduationCap, Landmark, Layers3, Mail, Medal, Play, Route, Scale, Search,
   Target, Trophy, UserRound, UsersRound,
 } from "lucide-react";
 import { AuthCTA } from "@/components/cloud/auth-cta";
@@ -41,6 +41,16 @@ export function FinalLanding({ locale }: { locale: Locale }) {
     [Trophy, "المنافسات والتحديات", "Accounting challenges", say("نافس اختياريًا وتابع النتائج والترتيب حسب قواعد الخادم.", "Enter optional challenges and review server-ranked results."), "/competition"],
     [ClipboardCheck, "أول وردية", "First Shift", say("افحص المستندات وسجّل العمليات وراجع اليومية والأستاذ في شركة افتراضية.", "Review documents, record transactions and check the journal and ledger in a fictional company."), "/game/first-shift"],
     [Medal, "مهاراتك وإنجازاتك", "Skills and achievements", say("راجع مهاراتك وإنجازاتك والأعمال التدريبية التي تدعمها الأدلة.", "Review skills, milestones and practice work supported by eligible evidence."), "/career-profile/skills"],
+  ] as const;
+  const employerFeatures = [
+    [Search, say("البحث والفلترة", "Search and filters"), say("اعثر على المرشحين المناسبين بسهولة.", "Find candidates who meet your criteria.")],
+    [Layers3, say("مراجعة المهارات والأعمال", "Skills and work review"), say("اطّلع على المهارات وأمثلة من الأعمال التدريبية المؤهلة.", "Review skills and eligible work samples.")],
+    [Bookmark, say("القوائم المختصرة", "Shortlists"), say("احفظ المرشحين للمراجعة لاحقًا.", "Save candidates to review later.")],
+    [Mail, say("طلبات التواصل الخاصة", "Private contact requests"), say("أرسل طلبات التواصل للمرشحين وفقًا لاختيارات المشاركة والخصوصية.", "Request contact within candidates’ privacy settings.")],
+  ] as const;
+  const exampleCandidates = [
+    ["/landing/employer-demo-accountant-v1.png", say("أحمد حسن", "Ahmed Hassan"), say("القيود اليومية · دفتر الأستاذ", "Journal entries · General ledger"), say("تسجيل عمليات شركة افتراضية", "Record transactions in a simulation")],
+    ["/landing/employer-accountant-v2.png", say("عمر خالد", "Omar Khaled"), say("مراجعة المستندات · ميزان المراجعة", "Document review · Trial balance"), say("مراجعة مستندات وقيود تدريبية", "Review simulated documents and entries")],
   ] as const;
 
   return (
@@ -117,59 +127,77 @@ export function FinalLanding({ locale }: { locale: Locale }) {
             </aside>
           </section>
 
-          <section className="lf-panel lf-cv" id="cv-ats" aria-labelledby="lf-cv-title">
-            <header className="lf-cv-intro">
+          <section className="lf-professional lf-cv" id="cv-ats" aria-labelledby="lf-cv-title">
+            <header className="lf-professional-intro">
               <h2 id="lf-cv-title"><Target aria-hidden="true" />{say("ابنِ ملفك المهني واستعد لسوق العمل", "Build your profile and prepare for work")}</h2>
-              <p>{say("اعرض مهاراتك ومشاريعك التدريبية المؤهلة في سيرة ذاتية إنجليزية بتنسيق مناسب لأنظمة التوظيف (ATS).", "Show your skills and eligible training projects in an English CV with an ATS-friendly layout.")}</p>
+              <p>{say("اعرض مهاراتك والمشاريع التدريبية المؤهلة في سيرة ذاتية إنجليزية بتنسيق مناسب لأنظمة التوظيف (ATS)، يعكس تطورك وتدريبك العملي داخل المنصة.", "Show your skills and eligible training projects in an ATS-friendly English CV that reflects your progress and practical training on the platform.")}</p>
             </header>
-            <figure className="lf-cv-preview">
-              <Image src={asset("cv")} alt="" fill sizes="(max-width: 740px) 95vw, (max-width: 1512px) 42vw, 620px" />
-              <div className="lf-cv-sample" dir="ltr" lang="en">
-                <strong>Nour Hassan</strong><small>Accounting trainee · Sample CV</small>
-                <b>Education</b><span>Bachelor of Commerce · Accounting</span>
-                <b>Accounting skills</b><span>Journal entries · Ledger posting · Trial balance</span>
-                <b>Practical Accounting Training</b><span>Prepared financial statements in a company simulation.</span>
-                <b>Technical skills</b><span>Spreadsheet formulas and balance checks</span>
+            <figure className="lf-professional-scene">
+              <Image src={asset("career-reference")} alt="" fill sizes="(max-width: 860px) 96vw, (max-width: 1472px) 52vw, 749px" />
+              <div className="lf-cv-screen lf-laptop-screen" dir="ltr" lang="en">
+                <span className="lf-sample-label">Sample CV</span>
+                <div className="lf-cv-sample" dir="ltr">
+                  <strong>Ahmed Hassan</strong><small>Accounting Trainee</small>
+                  <b>Professional Summary</b><span>Commerce graduate developing practical bookkeeping and reporting skills through company simulations.</span>
+                  <b>Education</b><span>Bachelor of Commerce · Accounting</span>
+                  <b>Accounting Skills</b><span>Journal Entries · General Ledger · Trial Balance · Document Review</span>
+                  <b>Practical Accounting Training</b><span>Prepared an Income Statement and Statement of Financial Position in a fictional company.</span>
+                  <b>Technical Skills</b><span>Excel Accounting Foundations · formulas and balance checks</span>
+                </div>
               </div>
             </figure>
-            <div className="lf-cv-tools">
+            <div className="lf-professional-tools">
               <div className="lf-cv-links">
-                <Link href={href("/career-profile")}><UserRound aria-hidden="true" />{say("الملف المهني", "Professional profile")}</Link>
-                <Link href={href("/career-profile/skills")}><ShieldCheck aria-hidden="true" />{say("جواز المهارات", "Skill Passport")}</Link>
-                <Link href={href("/career-profile#work")}><ClipboardCheck aria-hidden="true" />{say("المشاريع التدريبية", "Training projects")}</Link>
+                <Link href={href("/career-profile")}><FolderOpen aria-hidden="true" /><span>{say("الملف المهني", "Professional Profile")}<Arrow aria-hidden="true" /></span></Link>
+                <Link href={href("/career-profile/skills")}><Layers3 aria-hidden="true" /><span>{say("جواز المهارات", "Skill Passport")}<Arrow aria-hidden="true" /></span></Link>
+                <Link href={href("/career-profile#work")}><ClipboardCheck aria-hidden="true" /><span>{say("المشاريع التدريبية", "Training Projects")}<Arrow aria-hidden="true" /></span></Link>
               </div>
-              <div className="lf-cv-actions">
-                <Link className="lf-cv-action" href={href("/career-profile/cv")}>{say("افتح السيرة الذاتية", "Open your CV")}<Arrow aria-hidden="true" /></Link>
-                <div className="lf-exports">
-                  {["pdf", "docx"].map((type) => <AuthCTA key={type} href={href(`/career-profile/cv?download=${type}`)}>{say("تصدير", "Export")} <bdi>{type.toUpperCase()}</bdi></AuthCTA>)}
-                  <Link href={href("/career-profile/cv")}>{say("نسخة نصية", "Plain text")} <bdi>TXT</bdi></Link>
+              <div className="lf-professional-actions">
+                <Link className="lf-gold lf-professional-action" href={href("/career-profile/cv")}><ExternalLink aria-hidden="true" />{say("افتح السيرة الذاتية", "Open your CV")}</Link>
+                <div className="lf-exports" role="group" aria-labelledby="lf-cv-export-title">
+                  <p id="lf-cv-export-title">{say("تصدير السيرة الذاتية بعد تحديثها", "Export your CV after updating it")}</p>
+                  <div>
+                    <AuthCTA href={href("/career-profile/cv?download=pdf")} aria-label={say("تصدير PDF", "Export PDF")}><FileDown aria-hidden="true" /><bdi>PDF</bdi></AuthCTA>
+                    <AuthCTA href={href("/career-profile/cv?download=docx")} aria-label={say("تصدير DOCX", "Export DOCX")}><FileText aria-hidden="true" /><bdi>DOCX</bdi></AuthCTA>
+                    <Link href={href("/career-profile/cv")} aria-label={say("نسخة نصية TXT", "Plain text TXT")}><FileText aria-hidden="true" /><bdi>TXT</bdi></Link>
+                  </div>
                 </div>
               </div>
             </div>
           </section>
 
-          <section className="lf-panel lf-showcase" id="employer-discovery" aria-labelledby="lf-employer-title">
-            <figure className="lf-employer-preview">
-              <div className="lf-employer-photo"><Image src={asset("employer")} alt="" fill sizes="(max-width: 760px) 94vw, (max-width: 1500px) 48vw, 680px" /></div>
-              <div className="lf-employer-sample">
-                <b><Search aria-hidden="true" />{say("بوابة أصحاب العمل", "Employer portal")}</b>
-                <small>{say("مرشحون افتراضيون", "Fictional candidates")}</small>
-                {[
-                  ["/landing/employer-demo-accountant-v1.png", say("ندى حسن", "Nada Hassan"), say("القيود اليومية", "Journal entries")],
-                  ["/landing/employer-accountant-v2.png", say("عمر علي", "Omar Ali"), say("مراجعة المستندات", "Document review")],
-                ].map(([src, name, skill]) => <div key={name}><Image src={src} alt="" width={36} height={36} /><span><strong>{name}</strong><small>{skill}</small></span></div>)}
+          <section className="lf-professional lf-employer" id="employer-discovery" aria-labelledby="lf-employer-title">
+            <header className="lf-professional-intro">
+              <h2 id="lf-employer-title"><Building2 aria-hidden="true" />{say("للشركات وأصحاب العمل", "For companies and employers")}</h2>
+              <p>{say("راجع مهارات المرشحين وأمثلة من أعمالهم التدريبية المؤهلة، وفقًا لاختيارات كل مرشح للمشاركة والخصوصية.", "Review candidates’ skills and examples of their eligible training work, according to each candidate’s sharing and privacy choices.")}</p>
+            </header>
+            <figure className="lf-professional-scene">
+              <Image src={asset("employer-reference")} alt={say("زميلان يراجعان المرشحين على حاسوب محمول", "Two colleagues review candidates on a laptop")} fill sizes="(max-width: 860px) 96vw, (max-width: 1472px) 52vw, 749px" />
+              <div className="lf-employer-sample lf-laptop-screen">
+                <div className="lf-portal-header"><BriefcaseBusiness aria-hidden="true" /><strong>{say("بوابة أصحاب العمل", "Employer Portal")}</strong></div>
+                <div className="lf-portal-sidebar">
+                  {employerFeatures.map(([Icon, title]) => <span key={title}><Icon aria-hidden="true" />{title}</span>)}
+                </div>
+                <div className="lf-portal-results">
+                  <b>{say("مرشحون افتراضيون", "Fictional candidates")}</b>
+                  <span className="lf-portal-search"><Search aria-hidden="true" />{say("البحث بالاسم أو المهارة", "Search by name or skill")}</span>
+                  <ul>
+                    {exampleCandidates.map(([src, name, skill, work]) => (
+                      <li key={name}><Image src={src} alt="" width={32} height={32} /><span><strong>{name}</strong><small>{skill}</small><small>{work}</small></span></li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </figure>
-            <div className="lf-showcase-copy">
-              <h2 id="lf-employer-title">{say("اعثر على مواهب محاسبية", "Find accounting talent")}</h2>
-              <p>{say("راجع مهارات المرشحين وأمثلة من أعمالهم التدريبية المؤهلة وفقًا لاختياراتهم للمشاركة.", "Review candidates’ skills and examples of their eligible training work based on what they choose to share.")}</p>
+            <div className="lf-professional-tools">
               <ul className="lf-employer-tools">
-                <li><Search aria-hidden="true" />{say("ابحث وفلتر المرشحين", "Search and filter candidates")}</li>
-                <li><ShieldCheck aria-hidden="true" />{say("راجع المهارات والأعمال", "Review skills and work")}</li>
-                <li><UsersRound aria-hidden="true" />{say("احفظ قائمة مختصرة", "Save a shortlist")}</li>
-                <li><FileCheck2 aria-hidden="true" />{say("أرسل طلب تواصل خاص", "Send a private contact request")}</li>
+                {employerFeatures.map(([Icon, title, description]) => (
+                  <li key={title}><Icon aria-hidden="true" /><div><h3>{title}</h3><p>{description}</p></div></li>
+                ))}
               </ul>
-              <AuthCTA className="lf-gold" href={href("/employer/company")}>{say("إنشاء حساب شركة", "Set up a company account")}<Arrow aria-hidden="true" /></AuthCTA>
+              <div className="lf-professional-actions">
+                <AuthCTA className="lf-gold lf-professional-action" href={href("/employer/company")}><UsersRound aria-hidden="true" />{say("إنشاء حساب شركة", "Create company account")}<Arrow aria-hidden="true" /></AuthCTA>
+              </div>
             </div>
           </section>
 

@@ -1,6 +1,6 @@
 # Season 01 release gates — Accounting Assurance V2
 
-**Public Production: NO-GO.** Qualified human approval of the exact public curriculum remains mandatory and outstanding. Statutory and other held treatments have no approval for release. The production alias remains on its existing release. The V2 unit of delivery is a protected Preview stacked on PR #55.
+**Public Production: NO-GO.** Qualified human approval of the exact public curriculum remains mandatory and outstanding. Statutory and other held treatments await approval. The production alias remains on its existing release. The V2 unit of delivery is [Draft PR #56](https://github.com/AhmedMohamed500/Debit-Credit/pull/56), stacked on PR #55.
 
 ## Owner handoff
 
@@ -10,4 +10,4 @@
 
 Rollback reassigns Production to the prior approved deployment. No V2 database schema change or application data migration is required. No paid service or dependency was added. Preview deployment protection remains enabled.
 
-[Public Arabic](https://debit-credit-nine.vercel.app/ar) · [Public English](https://debit-credit-nine.vercel.app/en) · [V1 base PR](https://github.com/AhmedMohamed500/Debit-Credit/pull/55) · [Open Access QA](OPEN-ACCESS-END-TO-END-QA.md)
+[Protected Arabic Preview](https://debit-credit-git-codex-194e3d-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar) · [Protected English Preview](https://debit-credit-git-codex-194e3d-ahmed-mohameds-projects-c51bc2cc.vercel.app/en) · [Public Arabic](https://debit-credit-nine.vercel.app/ar) · [Public English](https://debit-credit-nine.vercel.app/en) · [Open Access QA](OPEN-ACCESS-END-TO-END-QA.md)

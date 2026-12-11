@@ -152,6 +152,15 @@ try {
     guide.split("### 2203")[1].split("###")[0].includes("Treatment under review"));
 
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(base + "/en/journey");
+  const levelLinks = await page.locator("#free-practice ol a").evaluateAll((links) =>
+    links.map((link) => ({ title: link.textContent.trim(), url: link.href })));
+  assert.equal(levelLinks.length, 8);
+  for (const { title, url } of levelLinks) {
+    const response = await page.goto(url);
+    check(`Guest level opens: ${title}`, response?.ok() && !new URL(page.url()).pathname.endsWith("/login"));
+  }
+
   await page.goto(base + "/en/game/bank-reconciliation");
   for (const [statement, ledger] of [["BNK-301", "GL-108"], ["BNK-305", "GL-112"]]) {
     await page.getByRole("button", { name: new RegExp(statement) }).click();
@@ -167,6 +176,46 @@ try {
   await page.getByRole("button", { name: "Review reconciliation" }).click();
   await page.getByRole("heading", { name: "MISSION COMPLETE" }).waitFor();
   check("Guest matches evidence, posts adjustments and completes bank reconciliation", true);
+
+  await page.goto(base + "/en/career-league/placement");
+  const nextCase = page.getByRole("button", { name: "Next case", exact: true });
+  for (let index = 0; index < 9; index++) {
+    await page.locator(".career-diagnostic-case").getByRole("button").first().click();
+    if (index < 8) await nextCase.click();
+  }
+  await page.getByRole("button", { name: "Reveal my diagnostic" }).click();
+  await page.locator(".career-report-banner").getByText(/100%/).waitFor();
+  check("Guest completes the placement assessment", true);
+
+  await page.goto(base + "/en/career-league/promotion");
+  check("Promotion eligibility remains enforced for career progression",
+    await page.getByRole("button", { name: "Complete First Shift first" }).isDisabled());
+  const promotionRecords = () => page.evaluate(() => [
+    localStorage.getItem("debit-credit-career-league-v1"),
+    localStorage.getItem("debit-credit-skill-evidence-v1"),
+  ]);
+  const beforePractice = await promotionRecords();
+  await page.goto(base + "/en/career-league/corporate-bridge?practice=free");
+  await page.getByRole("link", { name: "Start file" }).first().click();
+  await page.getByRole("button", { name: "Open assessment file" }).click();
+  for (const evidenceButton of await page.locator(".evidence-rack button").all())
+    await evidenceButton.click();
+  await page.getByRole("button", { name: "Hold the difference and request supported correction" }).click();
+  await page.getByRole("button", { name: "Record the supported receipt and reduce receivables" }).click();
+  for (const [label, treatment] of [
+    ["Deposit in transit", "bank-add"], ["Outstanding supplier cheques", "bank-subtract"],
+    ["Bank service fee", "book-subtract"], ["Interest income", "book-add"],
+    ["Customer transfer TRX-9017", "book-add"],
+  ]) await page.getByLabel(label, { exact: true }).selectOption(treatment);
+  await page.getByRole("button", { name: "Document items, prepare book entries, and submit for review" }).click();
+  await page.getByRole("button", { name: "Submit assessment file" }).click();
+  await page.getByText("Practice result only. You can try again.").waitFor();
+  check("Guest completes Corporate Bridge promotion practice with a balanced reconciliation",
+    await page.getByText(/8\/8 correct decisions · 100% score · reconciliation balanced/).isVisible());
+  assert.deepEqual(await promotionRecords(), beforePractice);
+  await page.getByRole("button", { name: "Try again" }).click();
+  check("Promotion practice can be retried and creates no career or skill record",
+    await page.getByRole("button", { name: "Submit assessment file" }).isDisabled());
 
   await page.goto(base + "/en/bootcamp/excel-foundations");
   const save = page.getByRole("button", { name: "Save draft", exact: true });

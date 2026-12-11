@@ -2,6 +2,7 @@ export type Bilingual = { en: string; ar: string };
 export const words = (en: string, ar: string): Bilingual => ({ en, ar });
 
 export const references = {
+  framework: { label: "IFRS Conceptual Framework · accrual basis", url: "https://www.ifrs.org/issued-standards/list-of-standards/conceptual-framework/" },
   inventory: { label: "IAS 2 · EAS 2", url: "https://www.ifrs.org/issued-standards/list-of-standards/ias-2-inventories/" },
   errors: { label: "IAS 8 ¶36, 42–43, 49 · EAS 5 ¶42–43", url: "https://www.ifrs.org/content/dam/ifrs/publications/pdf-standards/english/2022/issued/part-a/ias-8-accounting-policies-changes-in-accounting-estimates-and-errors.pdf" },
   ppe: { label: "IAS 16 ¶7, 15–16, 51, 53, 55", url: "https://www.ifrs.org/content/dam/ifrs/publications/pdf-standards/english/2022/issued/part-a/ias-16-property-plant-and-equipment.pdf" },
@@ -18,6 +19,7 @@ const pending = new Set([
   "1144", "1150", "1151", "1152", "1470", "2131", "2132", "2133", "2134",
   "2201", "2202", "2203", "2204", "2213", "2330", "2360", "5221", "5800", "5810", "5820",
   "4190", "4910", "4920", "4340", "5620", "1430", "1129", "5640", "5700",
+  "4192", "2370", "5660",
 ]);
 export const accountTreatmentPending = (code: string) => pending.has(code);
 export const treatmentPending = words(
@@ -26,6 +28,16 @@ export const treatmentPending = words(
 );
 
 export const treatments: Record<string, { source: Source; recognition: Bilingual; control: Bilingual }> = {
+  "1141": {
+    source: "framework",
+    recognition: words("An enforceable paid insurance policy creates an asset for unused coverage. Measure the remaining right from the allocation of the premium to coverage still available.", "وثيقة التأمين المدفوعة والسارية تنشئ أصلًا عن التغطية غير المستهلكة. قِس الحق المتبقي من نصيب التغطية المتاحة في القسط."),
+    control: words("Tie the schedule to policy dates, cancellations and endorsements. Debit insurance expense and credit the prepaid asset as coverage is consumed. Use straight-line allocation only when it reflects the coverage pattern.", "اربط جدول التسوية بتواريخ الوثيقة والإلغاءات والملاحق. حمّل مصروف التأمين وخفّض الأصل عند استهلاك التغطية، واستخدم التوزيع المتساوي لو بيعكس نمط التغطية."),
+  },
+  "2210": {
+    source: "framework",
+    recognition: words("A completed service may create an ordinary accrual even before invoicing. Recognize the supported unpaid amount in the period the service was consumed.", "الخدمة المكتملة ممكن تنشئ استحقاقًا عاديًا قبل الفاتورة. أثبت المبلغ المؤيد غير المدفوع في الفترة اللي استُهلكت فيها الخدمة."),
+    control: words("Use completion evidence and contract pricing. Reconcile later invoices against existing accruals. Review separately when there is material uncertainty about the amount or timing.", "استخدم مستند الإنجاز والسعر التعاقدي. طابق الفواتير اللاحقة مع الاستحقاق القائم. راجع بشكل مستقل أي عدم تأكد جوهري في المبلغ أو التوقيت."),
+  },
   "5000": {
     source: "inventory",
     recognition: words("In a periodic system, use the Purchases control account for goods bought for resale. Determine cost of sales at period end from opening inventory, net acquisition costs and verified closing inventory.", "في الجرد الدوري، سجّل البضاعة المشتراة لإعادة البيع في حساب المشتريات. احسب تكلفة المبيعات آخر الفترة من مخزون أول المدة وصافي تكلفة الاقتناء ومخزون آخر المدة المؤيد بالجرد."),

@@ -4,7 +4,7 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 
 const base = "http://127.0.0.1:3126";
-const output = "artifacts/accounting-assurance-v2";
+const output = process.env.OPEN_ACCESS_QA_OUTPUT ?? "artifacts/accounting-assurance-v2";
 const evidence = [];
 const errors = [];
 await mkdir(output, { recursive: true });

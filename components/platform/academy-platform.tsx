@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpenCheck, Calculator, CheckCircle2, FileTex
 import type { Locale } from "@/types";
 import { PlatformNav } from "./platform-nav";
 import { AccountingWorkbench } from "@/components/academy/accounting-workbench";
+import { AccountLifecycle } from "@/components/academy/account-lifecycle";
 import { workbenchCases } from "@/lib/accounting/workbench";
 import "@/app/account-city-practice.css";
 
@@ -61,6 +62,10 @@ export function AcademyPlatform({ locale }: { locale: Locale }) {
       <section className="academy-foundation academy-decision-lab" id="decision-lab">
         <h2>{say("Accounting decision lab", "معمل القيود والقرار")}</h2>
         <AccountingWorkbench cases={workbenchCases} locale={locale} scope="academy" />
+      </section>
+      <section className="academy-foundation" id="account-lifecycle">
+        <h2>{say("Account lifecycle simulator", "محاكي دورة الحساب")}</h2>
+        <AccountLifecycle locale={locale} />
       </section>
       <section className="academy-foundation">
         <div>

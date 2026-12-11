@@ -12,8 +12,8 @@ import type { Account, Words } from "@/lib/campaign/model";
 import type { Locale } from "@/types";
 import { ProfilePhoto } from "@/components/career/profile-photo";
 
-export function GameApp({ locale, view = "office" }: { locale: Locale; view?: "office" | "campaign" | "arena" | "profile" | "employer" }) {
-  return view === "office" ? <FirstDayScreen locale={locale} /> : <LegacyGameApp locale={locale} view={view} />;
+export function GameApp({ locale, view = "office" }: { locale: Locale; view?: "office" | "campaign-desk" | "campaign" | "arena" | "profile" | "employer" }) {
+  return view === "office" ? <FirstDayScreen locale={locale} /> : <LegacyGameApp locale={locale} view={view === "campaign-desk" ? "office" : view} />;
 }
 function LegacyGameApp({ locale, view }: { locale: Locale; view: "office" | "campaign" | "arena" | "profile" | "employer" }) {
   const { state: s, ready, change } = useGame();
@@ -63,7 +63,7 @@ function LegacyGameApp({ locale, view }: { locale: Locale; view: "office" | "cam
     if (!s.active && next) change((st) => startMission(st, next.id));
   };
   const nav = [
-    ["", Briefcase, say("Office", "المكتب")],
+    ["campaign/desk", Briefcase, say("Office", "المكتب")],
     ["campaign", Flag, say("Campaign", "الحكاية")],
     ["arena", Swords, say("Arena", "الساحة")],
     ["profile", ShieldCheck, say("Profile", "ملفي")],
@@ -81,7 +81,7 @@ function LegacyGameApp({ locale, view }: { locale: Locale; view: "office" | "cam
         <Link className="language-switch" href={`/${locale}/account-guide`} target="_blank" rel="noopener noreferrer">
           {say("Nature of Accounts", "طبيعة الحسابات")}
         </Link>
-        <Link className="language-switch" href={`/${ar ? "en" : "ar"}${view === "office" ? "" : `/${view === "employer" ? "companies" : view}`}`}>
+        <Link className="language-switch" href={`/${ar ? "en" : "ar"}${view === "office" ? "/campaign/desk" : `/${view === "employer" ? "companies" : view}`}`}>
           {ar ? "EN" : "عربي"}
         </Link>
       </header>
@@ -378,7 +378,7 @@ function LegacyGameApp({ locale, view }: { locale: Locale; view: "office" | "cam
                                 <small>{r ? `${r.bestScore}% · ${"★".repeat(r.stars)} · ${say("first", "الأولى")} ${r.firstScore}%` : open ? say("Ready at your desk", "جاهزة على مكتبك") : say("Previous case mastery ≥70% required", "مطلوب إتقان المواجهة السابقة ≥٧٠٪")}</small>
                               </div>
                               {open ? (
-                                <Link href={`/${locale}`} onClick={() => change((st) => startMission(st, m.id))}>
+                                <Link href={`/${locale}/campaign/desk`} onClick={() => change((st) => startMission(st, m.id))}>
                                   {s.active ? say("Resume", "كمّل") : r ? say("Replay", "إعادة") : say("Play", "العب")}
                                   <ChevronRight />
                                 </Link>
@@ -511,7 +511,7 @@ function LegacyGameApp({ locale, view }: { locale: Locale; view: "office" | "cam
       </main>
       <nav className="office-nav" aria-label={say("Game navigation", "تنقل اللعبة")}>
         {nav.map(([path, Icon, label]) => (
-          <Link key={path} href={`/${locale}${path ? `/${path}` : ""}`} aria-current={(view === "office" && !path) || view === path ? "page" : undefined}>
+          <Link key={path} href={`/${locale}/${path}`} aria-current={(view === "office" && path === "campaign/desk") || view === path ? "page" : undefined}>
             <Icon />
             <span>{label}</span>
           </Link>

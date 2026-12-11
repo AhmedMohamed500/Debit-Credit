@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { accountByCode } from "@/lib/accounting/account-city-pilot";
 import { references } from "@/lib/accounting/account-content-assurance";
-import { gradeWorkbench, ledgerImpact, type AccountingCase, type Decision, type Line } from "@/lib/accounting/workbench";
+import { gradeWorkbench, ledgerImpact, needsJournal, type AccountingCase, type Decision, type Line } from "@/lib/accounting/workbench";
 import { emptyMastery, masteryKey, masteryStatus, recordMastery, type Mastery } from "@/lib/accounting/mastery";
 import { readPractice, writePractice } from "@/lib/student/guest-practice";
 import type { Locale } from "@/types";
 
 const blank = (): Line => ({ code: "", side: "debit", amount: 0 });
-const decisions = ["post", "hold", "correct", "review-estimate"] as const;
+const decisions = ["post", "hold", "correct", "review-estimate", "reject", "escalate"] as const;
 const statuses = {
   new: ["Not practiced", "لم تبدأ"], learning: ["Learning", "بتتعلّم"],
   practiced: ["Practiced successfully", "تدريب ناجح"], review: ["Ready for review", "حان وقت المراجعة"],
@@ -27,7 +27,9 @@ export function AccountingWorkbench({ cases, locale, scope }: { cases: Accountin
   </section>;
 }
 
-function CaseFile({ scenario, locale, scope }: { scenario: AccountingCase; locale: Locale; scope: string }) {
+export function CaseFile({ scenario, locale, scope, onAccepted }: {
+  scenario: AccountingCase; locale: Locale; scope: string; onAccepted?: () => void;
+}) {
   const ar = locale === "ar";
   const say = (en: string, arabic: string) => ar ? arabic : en;
   const [opened, setOpened] = useState(false);
@@ -40,6 +42,8 @@ function CaseFile({ scenario, locale, scope }: { scenario: AccountingCase; local
   const [due, setDue] = useState(0);
   const [why, setWhy] = useState("");
   const [whyChecked, setWhyChecked] = useState(false);
+  const [reverse, setReverse] = useState("");
+  const [reverseChecked, setReverseChecked] = useState(false);
   const key = `${masteryKey}/${scope}`;
   useEffect(() => {
     const handle = requestAnimationFrame(() => {
@@ -52,6 +56,7 @@ function CaseFile({ scenario, locale, scope }: { scenario: AccountingCase; local
   const labels = [
     say("Post supported entry", "رحّل القيد المؤيد"), say("Hold and request clarification", "أوقف واطلب توضيحًا"),
     say("Correct the opening books", "صحّح افتتاح الدفاتر"), say("Apply a revised estimate", "طبّق تقديرًا معدّلًا"),
+    say("Reject the duplicate posting", "ارفض ترحيل النسخة المكررة"), say("Escalate for investigation", "صعّد للتحقيق"),
   ];
   const reasonOptions = [
     ["date", say("Use the earliest document date as the posting date in every case.", "استخدم أول تاريخ مستند كموعد الترحيل في كل الحالات.")],
@@ -61,9 +66,10 @@ function CaseFile({ scenario, locale, scope }: { scenario: AccountingCase; local
   const firstOption = scenario.id.length % reasonOptions.length;
   const orderedReasons = [...reasonOptions.slice(firstOption), ...reasonOptions.slice(0, firstOption)];
   const explained = whyChecked && why === "supported";
-  const accounts = [...new Set([...scenario.entries.map(({ code }) => code), "1110", "2100", "1200", "3150", "4100", "4200", "2123", "5010"])].sort();
+  const accounts = [...new Set([...scenario.entries, ...(scenario.alternatives ?? []).flat()].map(({ code }) => code)
+    .concat("1110", "2100", "1200", "3150", "4100", "4200", "2123", "5010"))].sort();
   const name = (code: string) => ar ? accountByCode.get(code)?.nameAr : accountByCode.get(code)?.nameEn;
-  const impacts = ledgerImpact(scenario.opening ?? [], scenario.entries);
+  const impacts = ledgerImpact(scenario.opening ?? [], explained && needsJournal(decision) ? rows : []);
   const format = new Intl.NumberFormat(ar ? "ar-EG" : "en-EG");
   const number = (value: number) => format.format(value);
   const signed = (value: number) => value === 0 ? "—" : `${number(Math.abs(value))} ${value > 0 ? say("Dr", "مدين") : say("Cr", "دائن")}`;
@@ -73,7 +79,7 @@ function CaseFile({ scenario, locale, scope }: { scenario: AccountingCase; local
   }
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const answer = decision === "hold" ? [] : rows;
+    const answer = needsJournal(decision) ? rows : [];
     const grade = gradeWorkbench(scenario, decision, answer);
     setAttempted(true);
     setResult(grade);
@@ -115,9 +121,9 @@ function CaseFile({ scenario, locale, scope }: { scenario: AccountingCase; local
         <option value="">{say("Choose a decision", "اختر القرار")}</option>
         {decisions.map((item, index) => <option key={item} value={item}>{labels[index]}</option>)}
       </select></label>
-      {decision && decision !== "hold" && <fieldset className="ac-journal-lines"><legend>{say("Journal entry", "قيد اليومية")}</legend>
+      {needsJournal(decision) && <fieldset className="ac-journal-lines"><legend>{say("Journal entry", "قيد اليومية")}</legend>
         {rows.map((item, index) => <div key={index}>
-          <label>{say("Account", "الحساب")} {index + 1}<select required value={item.code} onChange={(event) => update(index, { code: event.target.value })}>
+          <label>{say("Account", "الحساب")} {index + 1}<select aria-label={`${say("Account", "الحساب")} ${index + 1}`} required value={item.code} onChange={(event) => update(index, { code: event.target.value })}>
             <option value="">{say("Choose account", "اختر الحساب")}</option>
             {accounts.map((code) => <option key={code} value={code}>{name(code)}</option>)}
           </select></label>
@@ -140,8 +146,10 @@ function CaseFile({ scenario, locale, scope }: { scenario: AccountingCase; local
       </select></label>
       <button type="button" disabled={!why || whyChecked} onClick={(event) => {
         setWhyChecked(true);
-        if (why === "supported") save("correct", !hint &&
-          !readPractice<Mastery>(key, emptyMastery).errors[scenario.id], event.timeStamp);
+        if (why === "supported") {
+          save("correct", !hint && !readPractice<Mastery>(key, emptyMastery).errors[scenario.id], event.timeStamp);
+          onAccepted?.();
+        }
         else save("reason", false, event.timeStamp);
       }}>{say("Check my explanation", "راجع تفسيري")}</button>
       {whyChecked && <p role="status">{explained ? scenario.reason[locale] : say("Identify the fact that changes recognition or measurement.", "حدّد الواقعة اللي بتغيّر الاعتراف أو القياس.")}</p>}
@@ -158,6 +166,19 @@ function CaseFile({ scenario, locale, scope }: { scenario: AccountingCase; local
             ["revenue", say("Revenue", "الإيراد")], ["expenses", say("Expenses", "المصروفات")],
           ] as const).map(([id, label]) => <div key={id}><dt>{label}</dt><dd>{number(impacts.totals[id])}</dd></div>)}</dl>}
       </>}
+      {explained && scenario.reverse && <details>
+        <summary>{say("Reverse journal challenge", "تحدّي القيد العكسي")}</summary>
+        <label>{say("Which business event does this entry describe?", "القيد يصف أنهي واقعة؟")}
+          <select value={reverse} onChange={(event) => { setReverse(event.target.value); setReverseChecked(false); }}>
+            <option value="">{say("Choose an event", "اختر الواقعة")}</option>
+            {scenario.reverse.choices.map((answer, index) => <option key={answer.en} value={index}>{answer[locale]}</option>)}
+          </select>
+        </label>
+        <button type="button" disabled={!reverse} onClick={() => setReverseChecked(true)}>{say("Check the event", "راجع الواقعة")}</button>
+        {reverseChecked && <p role="status">{Number(reverse) === scenario.reverse.correct ?
+          say("The event matches the journal.", "الواقعة تطابق القيد.") :
+          say("Trace the movement between the two receivable accounts.", "تتبّع الحركة بين حسابَي الذمم المدينة.")}</p>}
+      </details>}
     </>}
     <a href={references[scenario.source].url}>{references[scenario.source].label}</a>
   </>;

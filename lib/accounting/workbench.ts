@@ -1,11 +1,14 @@
 import { accountByCode } from "./account-city-pilot";
 import { words, type Bilingual, type Source } from "./account-content-assurance";
+import { extraDecisionCases } from "./decision-cases";
 
 export type Line = { code: string; side: "debit" | "credit"; amount: number };
-export type Decision = "post" | "hold" | "correct" | "review-estimate";
+export type Decision = "post" | "hold" | "correct" | "review-estimate" | "reject" | "escalate";
 export type AccountingCase = {
   id: string;
   accounts: string[];
+  focus?: string[];
+  reverse?: { choices: Bilingual[]; correct: number };
   title: Bilingual;
   evidence: Bilingual;
   missing: Bilingual;
@@ -13,12 +16,13 @@ export type AccountingCase = {
   choice: Decision;
   source: Source;
   entries: Line[];
+  alternatives?: Line[][];
   opening?: Line[];
 };
 
 const debit = (code: string, amount: number): Line => ({ code, amount, side: "debit" });
 const credit = (code: string, amount: number): Line => ({ code, amount, side: "credit" });
-export const workbenchCases: AccountingCase[] = [
+export const originalWorkbenchCases: AccountingCase[] = [
   {
     id: "landed-cost", accounts: ["1200", "2100", "5020", "5030"],
     title: words("Receive an imported batch", "استلام شحنة مستوردة"),
@@ -150,13 +154,27 @@ export const workbenchCases: AccountingCase[] = [
     entries: [debit("5200", 20000), debit("5221", 2000), credit("2211", 17500), credit("2203", 1000), credit("2204", 3500)],
   },
 ];
+export const workbenchCases = [...originalWorkbenchCases, ...extraDecisionCases];
 
 export function casesForAccount(code: string) {
   return workbenchCases.filter((item) => item.accounts.includes(code));
 }
 
 function entryKey(line: Line) {
-  return `${line.code}:${line.side}:${line.amount}`;
+  return `${line.code}:${line.side}`;
+}
+
+export function needsJournal(choice: Decision | "") {
+  return choice === "post" || choice === "correct" || choice === "review-estimate";
+}
+
+function totalsBySide(lines: Line[]) {
+  const amounts = new Map<string, number>();
+  for (const line of lines) {
+    const key = entryKey(line);
+    amounts.set(key, (amounts.get(key) ?? 0) + line.amount);
+  }
+  return amounts;
 }
 
 export function gradeWorkbench(scenario: AccountingCase, choice: Decision | "", entries: Line[]) {
@@ -167,9 +185,12 @@ export function gradeWorkbench(scenario: AccountingCase, choice: Decision | "", 
     return "amount";
   const balance = entries.reduce((sum, entry) => sum + (entry.side === "debit" ? entry.amount : -entry.amount), 0);
   if (balance !== 0) return "unbalanced";
-  const expected = scenario.entries.map(entryKey).sort();
-  return entries.length === expected.length && entries.map(entryKey).sort().every((entry, index) => entry === expected[index])
-    ? "correct" : "treatment";
+  const actual = totalsBySide(entries);
+  const matches = [scenario.entries, ...(scenario.alternatives ?? [])].some((lines) => {
+    const expected = totalsBySide(lines);
+    return actual.size === expected.size && [...actual].every(([key, amount]) => expected.get(key) === amount);
+  });
+  return matches ? "correct" : "treatment";
 }
 
 const purchases = new Set(["5000", "5001", "5020", "5030"]);
@@ -188,7 +209,7 @@ export function ledgerImpact(opening: Line[], entries: Line[]) {
         const category = code === "1390" ? "assets" : account.category;
         if (purchases.has(code)) totals.purchases += signed;
         else if (category !== "contra") totals[category] += code === "1390" ? -normalized : normalized;
-        if (["1100", "1101", "1110"].includes(code)) totals.cash += signed;
+        if (["1100", "1101", "1110", "1111"].includes(code)) totals.cash += signed;
       }
       row.closing += signed;
       posted.set(code, row);

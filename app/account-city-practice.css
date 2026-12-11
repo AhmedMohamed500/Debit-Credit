@@ -24,3 +24,15 @@
 .ac-ledger-scroll { max-width: 100%; overflow-x: auto; }
 .ac-ledger-scroll td { white-space: nowrap; }
 .academy-decision-lab { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.ac-lifecycle-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  padding-inline-start: 0;
+  list-style: none;
+}
+.ac-lifecycle-timeline button[aria-current="step"] {
+  border-color: #a66b0c;
+  background: #fff0c9;
+  color: #192a3b;
+}

@@ -136,7 +136,9 @@ export function CvView({ locale, profile, passport, evidence, prefs, updatePrefs
   // Never offer a server download containing blocks that this browser omitted
   // from the two-page preview. Normal compact selection is shared by both.
   const exportReady = Boolean(ready && pages.length && layout?.omitted === 0 && data?.profile.fullName.trim() && data?.profile.email.trim() && !needsEnglish && !error);
-  const personalHref = `/${locale}/student-profile?next=${encodeURIComponent(`/${locale}/career-profile/cv`)}`;
+  const personalHref = owner
+    ? `/${locale}/student-profile?next=${encodeURIComponent(`/${locale}/career-profile/cv`)}`
+    : `/${locale}/career-profile/edit`;
 
   async function download(format: Format) {
     if (!exportReady || busy) return;
@@ -155,9 +157,22 @@ export function CvView({ locale, profile, passport, evidence, prefs, updatePrefs
         blob = await response.blob();
         if (cloudUser() !== owner) throw new Error("ACCOUNT_CHANGED");
         filename = response.headers.get("content-disposition")?.match(/filename="([a-z0-9-]+\.(?:pdf|docx|txt))"/i)?.[1] ?? filename;
-      } else {
-        if (format !== "txt") throw new Error("ACCOUNT_REQUIRED");
+      } else if (format === "txt") {
         blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      } else {
+        const blocks = pages.flat();
+        const response = await fetch("/api/v1/guest/cv/export", {
+          method: "POST", credentials: "omit", cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            format,
+            header: blocks.find((block) => block.header)?.lines.filter(Boolean),
+            sections: blocks.filter((block) => !block.header && block.heading && block.lines.length)
+              .map(({ heading, lines }) => ({ heading, lines })),
+          }),
+        });
+        if (!response.ok) throw new Error("EXPORT_FAILED");
+        blob = await response.blob();
       }
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
@@ -172,7 +187,7 @@ export function CvView({ locale, profile, passport, evidence, prefs, updatePrefs
     } finally { setBusy(null); }
   }
   useEffect(() => {
-    if (!owner || !exportReady || busy) return;
+    if (!exportReady || busy) return;
     const url = new URL(window.location.href);
     const requested = url.searchParams.get("download");
     if (requested !== "pdf" && requested !== "docx") return;
@@ -239,14 +254,14 @@ export function CvView({ locale, profile, passport, evidence, prefs, updatePrefs
           </section>}
           <div className="ats-studio-breakdown">{data.readiness.dimensions.map((dimension) => <div key={dimension.id}><div><b>{locale === "ar" ? arabicDimension[dimension.id] : dimension.label}</b><span>{dimension.points}/{dimension.max}</span></div><meter min={0} max={dimension.max} value={dimension.points} />{dimension.points < dimension.max && dimension.fixHref && <Link href={`/${locale}${dimension.fixHref}`}>{say("Improve this", "حسّن النقطة دي")}</Link>}</div>)}</div>
           <div className="ats-studio-download cv-controls">
-            <button type="button" disabled={!owner || !exportReady || Boolean(busy)} onClick={() => void download("pdf")}><FileDown size={18} />{busy === "pdf" ? say("Preparing…", "جارٍ التجهيز…") : say("Download PDF", "تحميل PDF")}</button>
-            <button type="button" disabled={!owner || !exportReady || Boolean(busy)} onClick={() => void download("docx")}><FileText size={18} />{busy === "docx" ? say("Preparing…", "جارٍ التجهيز…") : say("Download Word", "تحميل Word")}</button>
+            <button type="button" disabled={!exportReady || Boolean(busy)} onClick={() => void download("pdf")}><FileDown size={18} />{busy === "pdf" ? say("Preparing…", "جارٍ التجهيز…") : say("Download PDF", "تحميل PDF")}</button>
+            <button type="button" disabled={!exportReady || Boolean(busy)} onClick={() => void download("docx")}><FileText size={18} />{busy === "docx" ? say("Preparing…", "جارٍ التجهيز…") : say("Download Word", "تحميل Word")}</button>
             <button type="button" disabled={!exportReady || Boolean(busy)} onClick={() => void download("txt")}><FileText size={16} />{say("Download plain text", "تحميل نسخة نصية")}</button>
             <button type="button" disabled={!exportReady} onClick={() => window.print()}><Printer size={16} />{say("Print / Save as PDF", "طباعة / حفظ كـPDF")}</button>
             {owner && <button type="button" onClick={() => { setSaved(null); setRefresh((value) => value + 1); }}><RefreshCw size={16} />{say("Refresh saved sources", "تحديث البيانات المحفوظة")}</button>}
           </div>
           {downloadError && <p role="alert">{downloadError}</p>}
-          {!owner && <p>{say("Sign in to download private PDF and Word files.", "سجّل دخولك لتنزيل PDF وWord من بيانات حسابك.")}</p>}
+          {!owner && <p>{say("Your profile stays in this browser. PDF and Word generation process only the displayed CV for this download.", "ملفك محفوظ على المتصفح. إنشاء PDF وWord يعالج السيرة المعروضة لهذا التنزيل فقط.")}</p>}
         </aside>
       </div>
     </>}

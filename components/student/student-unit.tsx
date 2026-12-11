@@ -7,6 +7,8 @@ import { Check } from "lucide-react";
 import { StudentSourceFile } from "./student-source-file";
 import { StudentWorksheet } from "./student-worksheet";
 import { requestJSON, CloudFailure } from "@/lib/cloud/runtime";
+import { useCloudIdentity } from "@/components/cloud/session-boundary";
+import { readGuestStudent, submitGuestStudent } from "@/lib/student/guest-practice";
 import { BrowserSkillEvidenceRepository } from "@/lib/career/repository";
 import type { SkillEvidence } from "@/lib/career/model";
 import {
@@ -24,19 +26,25 @@ import "@/app/student.css";
 import "@/app/student-game.css";
 type Progress = { data: StudentState; revision: number };
 export function StudentUnit({ locale }: { locale: "ar" | "en" }) {
+  const owner = useCloudIdentity()?.user.id;
+  return <StudentDesk key={owner ?? "guest"} locale={locale} guest={!owner} />;
+}
+
+function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean }) {
   const ar = locale === "ar",
     say = (en: string, a: string) => (ar ? a : en);
   const searchParams = useSearchParams();
   const requestedFocus = searchParams?.get("focus");
   const focus =
     requestedFocus && stepIds.includes(requestedFocus) ? requestedFocus : null;
+  const free = guest && searchParams?.get("practice") === "free";
   const [progress, setProgress] = useState<Progress | null>(null),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false);
   async function load() {
     try {
-      setProgress(await requestJSON<Progress>("me/student-unit"));
+      setProgress(guest ? { data: readGuestStudent(), revision: 0 } : await requestJSON<Progress>("me/student-unit"));
       setError("");
     } catch {
       setError(
@@ -49,7 +57,10 @@ export function StudentUnit({ locale }: { locale: "ar" | "en" }) {
   }
   useEffect(() => {
     let alive = true;
-    void requestJSON<Progress>("me/student-unit")
+    const pending = guest
+      ? Promise.resolve({ data: readGuestStudent(), revision: 0 })
+      : requestJSON<Progress>("me/student-unit");
+    void pending
       .then((result) => {
         if (alive) setProgress(result);
       })
@@ -64,17 +75,17 @@ export function StudentUnit({ locale }: { locale: "ar" | "en" }) {
     return () => {
       alive = false;
     };
-  }, [ar]);
+  }, [ar, guest]);
   useEffect(() => {
     if (!progress || !focus) return;
     document
       .getElementById("student-current-task")
       ?.scrollIntoView({ block: "start" });
   }, [focus, progress]);
-  const step = progress ? nextStudentStep(progress.data.accepted) : undefined;
+  const step = progress ? (free && focus ? focus : nextStudentStep(progress.data.accepted)) : undefined;
   const transaction = transactions.find((row) => `journal-${row.id}` === step);
   const accepted = acceptedStudentStepIds(progress?.data.accepted ?? []),
-    balances = studentLedger(accepted);
+    balances = studentLedger(free && step ? stepIds.slice(0, stepIds.indexOf(step)) : accepted);
   function downloadWorksheet() {
     // Export only the learner's accepted postings. No personal data in this file.
     const lines = [
@@ -125,13 +136,14 @@ export function StudentUnit({ locale }: { locale: "ar" | "en" }) {
           <div>
             <b>Mizan Trading &amp; Services</b>
             <small>
-              {say(
+              {guest ? say("Guest practice · saved on this browser", "تدريب زائر · يُحفظ في هذا المتصفح") : say(
                 "Student training file · Accepted work saved to your account",
                 "ملف تدريب الطالب · العمل المقبول محفوظ بحسابك",
               )}
             </small>
           </div>
           <nav>
+            {guest && <Link href={`/${locale}/journey#free-practice`}>{say("Choose another practice", "اختر تدريبًا آخر")}</Link>}
             <Link
               href={`/${locale}/account-guide`}
               target="_blank"
@@ -140,7 +152,7 @@ export function StudentUnit({ locale }: { locale: "ar" | "en" }) {
               {say("Account guide", "دليل الحسابات")}
             </Link>
             <Link href={`/${locale}/career-profile/cv`}>English CV</Link>
-            <Link href={`/${locale}`}>
+            <Link href={`/${locale}/journey`}>
               {say("Back to my journey", "العودة إلى رحلتي")}
             </Link>
           </nav>
@@ -210,10 +222,10 @@ export function StudentUnit({ locale }: { locale: "ar" | "en" }) {
                 <div className="student-progress">
                   <span>
                     {accepted.length} / {stepIds.length}{" "}
-                    {say("accepted tasks", "تاسك مقبول")}
+                    {guest ? say("practice tasks", "مهام تدريب") : say("accepted tasks", "تاسك مقبول")}
                   </span>
                   <Link href={`/${locale}/career-profile/cv`}>
-                    {say("CV updates automatically", "الـCV يتحدّث تلقائيًا")}
+                    {guest ? say("Open local CV", "افتح سيرتك المحلية") : say("CV updates automatically", "الـCV يتحدّث تلقائيًا")}
                   </Link>
                   <Link href={`/${locale}/career-profile/skills`}>
                     {say("Skill evidence", "أدلة المهارات")}
@@ -233,7 +245,7 @@ export function StudentUnit({ locale }: { locale: "ar" | "en" }) {
                 {notice && <p role="status">{notice}</p>}
                 {progress && focus && (
                   <p className="student-focus-notice" role="status">
-                    {accepted.includes(focus)
+                    {free ? say("Free practice uses a prepared training file.", "التدريب الحر يستخدم ملفًا تدريبيًا مُجهّزًا.") : accepted.includes(focus)
                       ? say(
                           "The selected task is already accepted. The desk is showing your current work.",
                           "المهمة المحددة مقبولة بالفعل. المكتب يعرض شغلك الحالي.",
@@ -302,17 +314,14 @@ export function StudentUnit({ locale }: { locale: "ar" | "en" }) {
                         setError("");
                         setNotice("");
                         try {
-                          const result = await requestJSON<
+                          const command = { revision: progress.revision, step, answer };
+                          const result = guest ? submitGuestStudent(command, progress.data, Boolean(free)) : await requestJSON<
                             Progress & {
                               correct: boolean;
                               evidence: SkillEvidence[];
                             }
-                          >("me/student-unit", "POST", {
-                            revision: progress.revision,
-                            step,
-                            answer,
-                          });
-                          new BrowserSkillEvidenceRepository().merge(
+                          >("me/student-unit", "POST", command);
+                          if (!guest) new BrowserSkillEvidenceRepository().merge(
                             result.evidence,
                           );
                           setProgress(result);
@@ -320,7 +329,11 @@ export function StudentUnit({ locale }: { locale: "ar" | "en" }) {
                             new Event("student-progress-changed"),
                           );
                           setNotice(
-                            result.correct
+                            guest && "persisted" in result && !result.persisted
+                              ? say("Browser storage is unavailable. This session remains playable.", "التخزين غير متاح. تقدر تكمل التدريب خلال الجلسة.")
+                              : result.correct && guest
+                              ? say("Correct. Guest practice completed.", "إجابة صحيحة. اكتمل التدريب المحلي.")
+                              : result.correct
                               ? say(
                                   "Accepted and saved. Your accounting CV has updated automatically.",
                                   "إجابة مقبولة ومحفوظة. سيرتك المحاسبية اتحدّثت تلقائيًا.",

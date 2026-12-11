@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useCloudIdentity } from "@/components/cloud/session-boundary";
 import {
   useEffect,
   useMemo,
@@ -47,16 +48,19 @@ import {
 } from "@/lib/cloud/runtime";
 const serverState = createBootcampState();
 export function AccountingBootcamp({ locale }: { locale: Locale }) {
+  const searchParams = useSearchParams();
+  const identity = useCloudIdentity();
+  const free = !identity && searchParams.get("practice") === "free";
   const ar = locale === "ar",
     say = (en: string, arabic: string) => (ar ? arabic : en),
     Arrow = ar ? ArrowLeft : ArrowRight,
-    repo = useMemo(() => new BrowserBootcampRepository(), []),
+    repo = useMemo(() => new BrowserBootcampRepository(free ? "practice" : "guided"), [free]),
     state = useSyncExternalStore(
       repo.subscribe,
       repo.snapshot,
       () => serverState,
     );
-  const searchParams = useSearchParams();
+  const practiceMode = free ? "practice" : "guided";
   const betaStartRecorded = useRef(false);
   const [screen, setScreen] = useState<"map" | "mission" | "result">("map"),
     [feedback, setFeedback] = useState<{
@@ -73,8 +77,8 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
       ? foundationEntries.find((e) => e.id === task.entryId)
       : null;
   useEffect(() => {
-    syncFoundationRewards(state);
-  }, [state]);
+    if (!free) syncFoundationRewards(state);
+  }, [free, state]);
   useEffect(() => {
     if (
       screen !== "mission" ||
@@ -91,15 +95,15 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     if (
       !requested ||
       !getBootcampMission(requested) ||
-      !isBootcampMissionUnlocked(state, requested)
+      (!free && !isBootcampMissionUnlocked(state, requested))
     )
       return;
     if (state.currentMissionId !== requested)
       repo.save({ ...state, currentMissionId: requested });
     setScreen("mission");
-  }, [repo, searchParams, state]);
+  }, [free, repo, searchParams, state]);
   const open = (id: BootcampMissionId) => {
-    if (!isBootcampMissionUnlocked(state, id)) return;
+    if (!free && !isBootcampMissionUnlocked(state, id)) return;
     repo.save({ ...state, currentMissionId: id });
     setScreen("mission");
     setFeedback(null);
@@ -118,7 +122,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
         );
         result = { state: online.data, correct: online.correct };
       } else
-        result = submitFoundationTask(state, mission.id, task.id, response);
+        result = submitFoundationTask(state, mission.id, task.id, response, practiceMode);
       repo.save(result.state);
     } catch {
       setFeedback({
@@ -146,7 +150,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     try {
       next = cloudUser()
         ? (await submitCloudFoundation(mission.id, "@complete", [])).data
-        : completeBootcampMission(state, mission.id);
+        : completeBootcampMission(state, mission.id, undefined, practiceMode);
     } catch {
       setFeedback({
         correct: false,
@@ -159,12 +163,12 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     }
     if (next === state) return;
     repo.save(next);
-    syncFoundationRewards(next);
+    if (!free) syncFoundationRewards(next);
     if (mission.id === "business-world" && cloudUser())
       void recordCloudBetaEvent("first_mission_completed").catch(() => {});
     window.dispatchEvent(new Event("student-progress-changed"));
     setFeedback(null);
-    setScreen(mission.id === "mizan-boss" ? "result" : "map");
+    setScreen(!free && mission.id === "mizan-boss" ? "result" : "map");
     window.scrollTo(0, 0);
   };
   const continueTask = () => {
@@ -260,7 +264,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
           <Link href={`/${ar ? "en" : "ar"}/bootcamp`}>{ar ? "EN" : "AR"}</Link>
         </header>
         {screen === "map" ? (
-          <FoundationWorldMap locale={locale} state={state} onOpen={open} />
+          <FoundationWorldMap locale={locale} state={state} onOpen={open} free={free} />
         ) : screen === "result" ? (
           <section className="fdn-result">
             <div className="fdn-result-celebration">

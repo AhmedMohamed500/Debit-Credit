@@ -39,6 +39,7 @@ import { useCloudIdentity } from "@/components/cloud/session-boundary";
 import {
   assessStep,
   createExcelProgress,
+  readExcelProgress,
   editableCells,
   evaluateCell,
   finalWorkbook,
@@ -48,6 +49,9 @@ import {
   type ExcelStep,
   type Workbook,
 } from "@/lib/excel-foundations/engine";
+import { readPractice, writePractice } from "@/lib/student/guest-practice";
+
+const guestExcelKey = "debit-credit-guest-excel-v1";
 import type { Locale } from "@/types";
 
 const steps = [1, 2, 3, 4, 5] as const;
@@ -93,8 +97,6 @@ const labels = {
     previous: "الدرس السابق",
     saved: "حُفظ تقدمك",
     complete: "أُنجزت المرحلة",
-    guest:
-      "يمكنك التجربة الآن. سجّل الدخول لحفظ التقدم والحصول على تقييم معتمد داخل المنصة.",
     signin: "تسجيل الدخول",
     save: "حفظ المسودة",
     replay: "إعادة ضبط الورقة",
@@ -151,8 +153,6 @@ const labels = {
     previous: "Previous lesson",
     saved: "Progress saved",
     complete: "Stage completed",
-    guest:
-      "You can try it now. Sign in to save progress and receive a verified in-platform assessment.",
     signin: "Sign in",
     save: "Save draft",
     replay: "Reset worksheet",
@@ -308,7 +308,7 @@ export function ExcelFoundations({ locale }: { locale: Locale }) {
   const [notes, setNotes] = useState("");
   const [learningRank, setLearningRank] = useState<number | null>(null);
   const current = Math.min(5, progress.completedSteps.length + 1) as ExcelStep;
-  const isCurrent = step === current && !progress.completedSteps.includes(5);
+  const isCurrent = !signedIn || (step === current && !progress.completedSteps.includes(5));
   const canPractice = !busy;
   const previewing = step > current;
   const scenario = scenarios[progress.variant] ?? scenarios[0];
@@ -333,8 +333,13 @@ export function ExcelFoundations({ locale }: { locale: Locale }) {
         credentials: "same-origin",
         cache: "no-store",
       });
-      if (response.status === 401) {
+      if (response.status === 401 || (!identity && response.status === 503)) {
+        const saved = readExcelProgress(readPractice<unknown>(guestExcelKey, null));
         setSignedIn(false);
+        setProgress(saved);
+        setCells(saved.draft);
+        setAnswers(saved.answers);
+        setStep(Math.min(5, saved.completedSteps.length + 1) as ExcelStep);
         return;
       }
       if (!response.ok) throw Error("server");
@@ -350,7 +355,7 @@ export function ExcelFoundations({ locale }: { locale: Locale }) {
     } finally {
       setLoading(false);
     }
-  }, [t.offline]);
+  }, [identity, t.offline]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -466,19 +471,24 @@ export function ExcelFoundations({ locale }: { locale: Locale }) {
       setLastAssessment(local);
     }
     if (!signedIn) {
-      if (type === "submit" && local.passed) {
-        const next = {
-          ...progress,
-          completedSteps: [...progress.completedSteps, step],
-          draft: step === 4 ? finalWorkbook(progress.variant) : cells,
-          answers: {},
-        } as ExcelProgress;
-        setProgress(next);
+      const advances = type === "submit" && local.passed && step === current && !progress.completedSteps.includes(step);
+      const next = {
+        ...progress,
+        completedSteps: advances ? [...progress.completedSteps, step] : progress.completedSteps,
+        draft: advances && step === 4 ? finalWorkbook(progress.variant) : step === current ? cells : progress.draft,
+        answers: advances ? {} : step === current ? answers : progress.answers,
+      };
+      const saved = writePractice(guestExcelKey, next);
+      setProgress(next);
+      if (advances) {
         setStep(Math.min(5, step + 1) as ExcelStep);
         setCells(next.draft);
         setAnswers({});
-        setMessage(step === 5 ? `${t.complete}. ${t.guest}` : t.guest);
-      } else setMessage(type === "submit" ? t.error : t.guest);
+      }
+      const localNotice = saved
+        ? locale === "ar" ? "التقدم محفوظ في هذا المتصفح." : "Progress saved in this browser."
+        : locale === "ar" ? "المتصفح لا يسمح بحفظ التقدم." : "Browser storage is unavailable.";
+      setMessage(type === "submit" ? `${local.passed ? t.complete : t.error} ${localNotice}` : localNotice);
       setBusy(false);
       return;
     }

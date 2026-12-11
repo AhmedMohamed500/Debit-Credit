@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { PlatformNav } from "@/components/platform/platform-nav";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
 import { CloudFailure, requestJSON } from "@/lib/cloud/runtime";
+import { readGuestStatements, submitGuestStatements } from "@/lib/student/guest-practice";
 import {
   adjustedBalances, nextStatementMission, statementMissionIds, statementMissions,
   type StatementMissionId,
@@ -29,7 +30,8 @@ export function FinancialStatementsTraining({ locale }: { locale: Locale }) {
   return (
     <>
       <PlatformNav locale={locale} />
-      <StatementDesk key={owner ?? "guest"} locale={locale} owner={owner} requested={requested} />
+      <StatementDesk key={owner ?? "guest"} locale={locale} owner={owner} requested={requested}
+        free={!owner && search.get("practice") === "free"} />
     </>
   );
 }
@@ -38,10 +40,12 @@ function StatementDesk({
   locale,
   owner,
   requested,
+  free,
 }: {
   locale: Locale;
   owner?: string;
   requested?: StatementMissionId;
+  free: boolean;
 }) {
   const ar = locale === "ar";
   const say = (en: string, arabic: string) => ar ? arabic : en;
@@ -59,18 +63,19 @@ function StatementDesk({
   const load = useCallback(async (signal?: { canceled: boolean }) => {
     setError(null);
     try {
-      const result = await requestJSON<StatementProgress>(endpoint);
+      const result = owner
+        ? await requestJSON<StatementProgress>(endpoint)
+        : { data: { accepted: readGuestStatements() }, revision: 0, eligible: true };
       if (signal?.canceled) return;
       const next = nextStatementMission(result.data.accepted);
       setProgress(result);
-      setActive(next ?? (requested && result.data.accepted.includes(requested) ? requested : null));
+      setActive((free ? requested : undefined) ?? next ?? (requested && result.data.accepted.includes(requested) ? requested : null));
     } catch {
       if (!signal?.canceled) setError("load");
     }
-  }, [requested]);
+  }, [free, owner, requested]);
 
   useEffect(() => {
-    if (!owner) return;
     const signal = { canceled: false };
     void load(signal);
     return () => { signal.canceled = true; };
@@ -78,7 +83,7 @@ function StatementDesk({
 
   const next = progress && nextStatementMission(progress.data.accepted);
   const mission = active ? statementMissions[active] : null;
-  const done = Boolean(active && progress?.data.accepted.includes(active));
+  const done = Boolean(!free && active && progress?.data.accepted.includes(active));
 
   function open(id: StatementMissionId | null) {
     setDraft({});
@@ -105,12 +110,14 @@ function StatementDesk({
     setError(null);
     setFeedback(null);
     try {
-      const result = await requestJSON<StatementProgress & Feedback>(endpoint, "POST", {
+      const result = !owner ? submitGuestStatements(active, answers, progress.data.accepted, progress.revision)
+        : await requestJSON<StatementProgress & Feedback>(endpoint, "POST", {
         commandId: pending.current.id, revision: progress.revision, mission: active, answers,
       });
       pending.current = null;
       setProgress(result);
       setFeedback({ correct: result.correct, incorrect: result.incorrect });
+      if ("persisted" in result && !result.persisted) setError("save");
       if (result.correct) window.dispatchEvent(new Event("student-progress-changed"));
     } catch (reason) {
       if (reason instanceof CloudFailure && reason.status === 409) {
@@ -135,13 +142,7 @@ function StatementDesk({
           "أنت متدرب التقارير في شركة تجارة افتراضية. استخدم ميزان مراجعة معدّلًا واحدًا لإعداد قائمتين لنفس الشهر.",
         )}</p>
       </header>
-      {!owner ? (
-        <section className="statements-panel">
-          <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/bootcamp/financial-statements`)}`}>
-            {say("Sign in to train", "سجّل الدخول للتدريب")}
-          </Link>
-        </section>
-      ) : !progress ? (
+      {!progress ? (
         <section className="statements-panel">
           {error === "load" ? <><p role="alert">{say("Could not load progress.", "تعذّر تحميل التقدم.")}</p>
             <button onClick={() => void load()}>{say("Retry", "حاول مجددًا")}</button></>
@@ -155,12 +156,12 @@ function StatementDesk({
       ) : (
         <>
           <nav className="statements-panel" aria-label={say("Reporting missions", "مهام التقارير")}>
-            <strong>{progress.data.accepted.length}/{statementMissionIds.length} {say("server-accepted missions", "مهام مقبولة على الخادم")}</strong>
+            <strong>{progress.data.accepted.length}/{statementMissionIds.length} {owner ? say("server-accepted missions", "مهام مقبولة على الخادم") : say("guest practice · this browser", "تدريب زائر · هذا المتصفح")}</strong>
             <ol className="statements-steps">
               {statementMissionIds.map((id) => (
                 <li key={id}>
                   <button type="button" aria-current={id === active ? "step" : undefined}
-                    disabled={busy || (id !== next && !progress.data.accepted.includes(id))}
+                    disabled={busy || (!free && id !== next && !progress.data.accepted.includes(id))}
                     onClick={() => open(id)}>
                     {statementMissions[id].title[locale]}
                     {progress.data.accepted.includes(id) && <span> {say("· Accepted", "· مقبولة")}</span>}

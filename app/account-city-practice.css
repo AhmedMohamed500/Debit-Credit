@@ -1,0 +1,21 @@
+.ac-practice-disclosure { text-align: start; margin-block: 1rem; }
+.ac-practice-disclosure summary { cursor: pointer; font-weight: 700; }
+.ac-practice { display: grid; gap: .65rem; margin-block: .75rem; }
+.ac-practice nav, .ac-practice dl { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ac-practice button, .ac-practice select, .ac-practice input {
+  min-height: 2.5rem;
+  border: 1px solid #8197aa;
+  border-radius: .45rem;
+  padding: .35rem .65rem;
+  background: #f6f9fc;
+  color: #10263a;
+}
+.ac-practice button[aria-pressed="true"] { background: #102e47; color: #fff; border-color: #dcb260; }
+.ac-practice form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .5rem; }
+.ac-practice label { display: grid; align-content: start; gap: .2rem; min-width: 0; }
+.ac-practice select, .ac-practice input { width: 100%; }
+.ac-practice table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.ac-practice th, .ac-practice td { border-block-end: 1px solid #8197aa; padding: .3rem; text-align: start; }
+.ac-practice dl { margin: 0; }
+.ac-practice dl div { padding: .4rem .65rem; border: 1px solid #8197aa; border-radius: .45rem; }
+.ac-practice dd { margin: 0; font-weight: 700; }

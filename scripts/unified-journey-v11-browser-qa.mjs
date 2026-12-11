@@ -260,7 +260,7 @@ try {
   await admin.end();
   const env = {
     ...process.env,
-    APP_BUILD_DIR: ".next-backend-test",
+    APP_BUILD_DIR: process.env.APP_BUILD_DIR || ".next-backend-test",
     DATABASE_URL: connection,
     DIRECT_URL: connection,
     DATABASE_DRIVER: "postgres",
@@ -282,7 +282,7 @@ try {
   await pool.query("DELETE FROM auth_rate_limit");
   app = spawn(
     process.execPath,
-    ["node_modules/next/dist/bin/next", "dev", "-H", "127.0.0.1", "-p", "3118"],
+    ["node_modules/next/dist/bin/next", "dev", ...(process.env.JOURNEY_QA_WEBPACK === "1" ? ["--webpack"] : []), "-H", "127.0.0.1", "-p", "3118"],
     { env, stdio: "inherit", windowsHide: true },
   );
   await waitForHttp();
@@ -363,9 +363,8 @@ try {
     record(`${locale} landing metadata includes the approved Open Graph asset`,
       (await page.locator('meta[property="og:image"]').getAttribute("content"))?.endsWith("/landing/final-v2/hero.webp"));
     await page.locator(".lf-hero .lf-gold").click();
-    await page.waitForURL(`**/${locale}/signup?next=**`);
-    record(`${locale} primary CTA goes through signup preserving journey`,
-      new URL(page.url()).searchParams.get("next") === `/${locale}/journey`);
+    await page.waitForURL(`**/${locale}/journey`);
+    record(`${locale} primary CTA opens guest training`, await page.locator("[data-guest-journey]").isVisible());
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   const password = await signUp(page, primaryEmail, "en");
@@ -615,15 +614,21 @@ try {
   const guestPage = await guestContext.newPage();
   for (const locale of ["ar", "en"]) {
     for (const [selector, destination] of [
-      ['#cv-ats a[href*="download%3Dpdf"]', `/${locale}/career-profile/cv?download=pdf`],
-      ['#cv-ats a[href*="download%3Ddocx"]', `/${locale}/career-profile/cv?download=docx`],
+      ['#cv-ats a[href*="download=pdf"]', `/${locale}/career-profile/cv?download=pdf`],
+      ['#cv-ats a[href*="download=docx"]', `/${locale}/career-profile/cv?download=docx`],
       ["#employer-discovery .lf-professional-action", `/${locale}/employer/company`],
     ]) {
       await guestPage.goto(`${base}/${locale}`);
       await guestPage.locator(selector).click();
-      await guestPage.waitForURL(`**/${locale}/signup?next=**`);
-      record(`${locale} guest action preserves ${destination}`,
-        new URL(guestPage.url()).searchParams.get("next") === destination);
+      if (destination.includes("/career-profile/")) {
+        await guestPage.waitForURL((url) => url.pathname + url.search === destination);
+        await guestPage.getByRole("button", { name: /Download PDF|تحميل PDF/ }).waitFor();
+        record(`${locale} guest can open ${destination}`);
+      } else {
+        await guestPage.waitForURL(`**/${locale}/signup?next=**`);
+        record(`${locale} company registration preserves ${destination}`,
+          new URL(guestPage.url()).searchParams.get("next") === destination);
+      }
     }
   }
   await guestContext.close();

@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { AuthCTA } from "@/components/cloud/auth-cta";
 import {
   Building2,
   CircleUserRound,
@@ -104,11 +103,11 @@ export function PlatformNav({
               <CircleUserRound aria-hidden="true" />
               {ar ? "تسجيل الدخول" : "Sign in"}
             </Link>
-            <AuthCTA className="marketing-start" href={`/${locale}/journey`}>
+            <Link className="marketing-start" href={`/${locale}/journey`}>
               {ar
                 ? "ابدأ رحلتك"
                 : "Start your journey"}
-            </AuthCTA>
+            </Link>
           </>
         ) : null}
       </nav>

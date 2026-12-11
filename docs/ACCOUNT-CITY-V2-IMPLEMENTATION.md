@@ -1,0 +1,7 @@
+# Account City V2 pilot
+
+The existing Account City inspector exposes a progressively disclosed practice panel for 20 canonical codes. Search, all 197 records, the downloadable reference, and earlier mini-missions retain their routes. The pilot uses 40 authored entries (base and what-if) across cash, bank, petty cash, receivables, payables, inventory, sales, service revenue, cost of sales, rent, prepayments, accruals, contract liabilities, PPE, accumulated depreciation, depreciation expense, capital, retained earnings, loans and employee advances.
+
+Each panel offers a worked example, guided entry, independent entry with a changed amount, what-if facts with a different expected entry, and a deliberately misclassified draft to correct. It displays the supporting document type, account choices, debit and credit, normal-balance movement and calculated financial effects. The sales exercise explicitly states which leg it grades and displays the additional cost entry. The PPE acquisition identifies the investing cash flow. Independent and variation completion can schedule optional browser-local review.
+
+The remaining 177 codes retain introductory reference and mini-practice. Rich visual document mockups, complete opening/running-balance workpapers, compound entry building across all scenarios, bilingual professional feedback for each wrong choice, wider topic variation and per-account Egyptian framework mapping remain future work. The [review matrix](ACCOUNT-CITY-197-REVIEW-MATRIX.md) records actual coverage and findings.

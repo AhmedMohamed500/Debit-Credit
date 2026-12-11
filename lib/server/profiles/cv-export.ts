@@ -196,8 +196,11 @@ export async function exportAccountCv(
   data: ReturnTypeOfAccountCv,
   format: CvExportFormat,
 ): Promise<CvExportFile> {
-  const blocks = data.compact.blocks;
-  const filename = safeFilename(data.profile.fullName) + "-accounting-cv." + format;
+  return exportCvBlocks(data.compact.blocks, data.profile.fullName, format);
+}
+
+export async function exportCvBlocks(blocks: CvBlock[], fullName: string, format: CvExportFormat): Promise<CvExportFile> {
+  const filename = safeFilename(fullName) + "-accounting-cv." + format;
   if (format === "pdf")
     return {
       bytes: await pdfCv(blocks),

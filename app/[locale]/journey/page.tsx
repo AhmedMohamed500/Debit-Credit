@@ -1,8 +1,10 @@
 import { GameHub } from "@/components/platform/game-hub";
+import { GuestJourney } from "@/components/student/guest-journey";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/server/auth/guards";
 import { personalFor } from "@/lib/server/profiles/personal";
+import { HttpError } from "@/lib/server/security/http";
 import type { Locale } from "@/types";
 
 export default async function JourneyPage({
@@ -15,8 +17,10 @@ export default async function JourneyPage({
   let user;
   try {
     user = await requireUser(await headers());
-  } catch {
-    redirect(`/${locale}/login?next=${encodeURIComponent(route)}`);
+  } catch (error) {
+    if (error instanceof HttpError && [401, 503].includes(error.status))
+      return <GuestJourney locale={locale} />;
+    throw error;
   }
   const personal = await personalFor(user.id);
   if (!personal.data)

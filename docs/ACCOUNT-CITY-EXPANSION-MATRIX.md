@@ -2,6 +2,16 @@
 
 Base `040938312a38cf4ed908e4a42c48210c56b03f0d`. The [197-account desk screen](ACCOUNT-CITY-197-REVIEW-MATRIX.md) records the original code-level findings. This matrix records V2 coverage by retained code. All accounts require qualified human review. “Mapped” identifies a treatment or case reference, with the scope and verification recorded in the [registry](ACCOUNTING-STANDARDS-REGISTRY.md). “Complete” would require all requested account-level criteria and sign-off. Zero accounts currently reach that threshold.
 
+## V3 coverage
+
+There are 197 searchable account IDs. V3 adds ten lifecycle tracks (20 events) and nine independent cases. Twenty-two accounts have direct pilot, lifecycle, or focused practice. An account that appears only as a related code is not counted as directly covered. Forty-four account rows link to a case or treatment with an identified reference. That is a mapping count, not validation of the exact effective edition for every account. Zero accounts have completed the full V3 account-level scope and zero have qualified human approval.
+
+Direct practice codes: 1100, 1101, 1110, 1120, 1132, 1140, 1141, 1200, 1300, 1390, 2100, 2123, 2210, 2300, 3100, 3150, 4100, 4200, 5010, 5100, 5300, 5650. The other 175 rows are outside direct practice under this definition, including source-linked and related accounts.
+
+V3 holds 32 treatments. Additional holds: 4192 (detailed sales returns), 2370 (legal claims provision), 5660 (investment fair-value loss). The table below retains the V2 snapshot for comparison. Use the [review center](ACCOUNTING-REVIEW-CENTER.md) for current per-code filters and content versions.
+
+## V2 reference snapshot
+
 | Code | Arabic | English | Practice | Reference and remaining disposition |
 | --- | --- | --- | --- | --- |
 | 1100 | الصندوق | Cash on hand | Varied pilot | Expand and verify account-specific practice |

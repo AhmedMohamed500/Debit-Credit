@@ -1,0 +1,9 @@
+# Decision Lab expansion
+
+The original 15 IDs remain. V3 adds 20 reusable lifecycle events and nine standalone files. Each file has bilingual facts, an evidence hint, decision, expected entry and recognition/measurement rationale. The case grader compares total movement by account and side, so grouped lines for equivalent postings are accepted. Balanced but misclassified postings are rejected.
+
+The nine standalone files cover a suspected cash shortage, same-day internal bank transfer, returned cheque, duplicate customer remittance, moving weighted average, net realizable value, confirmed stock shortage, accrued net payroll settlement and PPE disposal at a loss. The lifecycle scenarios supply petty cash, employee advances, loan principal and interest, supplier reconciliation, FIFO, prepaid expense and accrued expense/cut-off.
+
+Customer returns that require a refund liability and recoverable goods assessment stay out of the expanded exercise batch until the documented commercial facts and account treatment are reviewed. The second case for a recurring learner should change recognition facts, not just the amount. Reverse journal skills are also exercised in the existing Account City pilot and Money Flow.
+
+Sources: [IFRS Conceptual Framework](https://www.ifrs.org/issued-standards/list-of-standards/conceptual-framework/), [IAS 2 inventory cost formula and write-down](https://www.ifrs.org/issued-standards/list-of-standards/ias-2-inventories/), [IAS 16 derecognition](https://www.ifrs.org/issued-standards/list-of-standards/ias-16-property-plant-and-equipment/), [IFRS 9](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-9-financial-instruments/), [IFRS 15](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/) and [FRA standards and amendments](https://fra.gov.eg/en/معايير-المحاسبة-المصرية/).

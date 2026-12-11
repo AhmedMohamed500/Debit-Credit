@@ -30,6 +30,10 @@ The guest CV application route validates same-origin requests and bounded JSON, 
 
 ## Browser evidence
 
-Run `node scripts/accounting-assurance-v3-browser.mjs` against the isolated app on port 3126. The suite records the scenario checks for lifecycle, Detective, Money Flow, Arcade, Campaign and First Shift, including state restored after reload. See the [Arabic mobile lifecycle](accounting-assurance-v3-screenshots/lifecycle-ar-390.png) and [English desktop lifecycle](accounting-assurance-v3-screenshots/lifecycle-en-1440.png). Opening every route and completing these representative scenarios is distinct from grading every legacy mission or variation. The test fixture must never point at Production.
+ESLint, TypeScript, 759 tests across 91 files, and an optimized Webpack build passed. Vercel independently built the protected candidate. The Windows Turbopack restriction is recorded in the baseline, and the V3 local verification used Webpack.
+
+The existing 93 guest and 107 authenticated browser checks passed again. Extended scenario tests covered retry, help, progress and completion in lifecycle, Detective, Money Flow, Arcade, Campaign and First Shift. In additional runs the guest completed all 13 Foundations missions, 11 Student Unit tasks and 5 Level 6 missions, then reloaded to verify the saved progress.
+
+Re-run `node scripts/accounting-assurance-v3-browser.mjs` and `node --import tsx scripts/accounting-v3-foundations-browser.mjs` against the isolated app on port 3126. See the [Arabic mobile lifecycle](accounting-assurance-v3-screenshots/lifecycle-ar-390.png) and [English desktop lifecycle](accounting-assurance-v3-screenshots/lifecycle-en-1440.png). The broader legacy campaigns, detective cases, arcade modes and alternate exercise versions were sampled. The test fixture must never point at Production.
 
 [Review Center](ACCOUNTING-REVIEW-CENTER.md) · [Lifecycle](ACCOUNT-LIFECYCLE-SIMULATOR.md) · [Decision lab](DECISION-LAB-EXPANSION.md) · [Tester pack](EXTERNAL-BETA-TESTER-PACK.md) · [Release manifest](SEASON-01-RELEASE-MANIFEST.md) · [Release gates](SEASON-01-RELEASE-GATE-REPORT.md)

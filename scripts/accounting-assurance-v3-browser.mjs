@@ -197,10 +197,86 @@ try {
         ["supplier-invoice", "customer-receipt", "office-expense"].every((id) =>
           state.journal.some((entry) => entry.id === `first-day/${id}`));
     });
-    const completed = page.locator('.fsh-portal[data-status="completed"]');
+    await page.getByRole("heading", { name: "The files are cleared. The books are protected." }).waitFor();
+    await page.getByRole("button", { name: "RETURN TO MIZAN DESK" }).click();
+    const completed = page.locator('.fsh-portal[data-status="completed"], .fsh-portal.is-done');
     await completed.last().waitFor();
     assert.equal(await completed.count(), 5);
     passed("First Shift blocks unsupported posting, resumes after reload and completes all three journals plus journal and ledger review");
+  }
+  if (selected("missions")) {
+    const page = await makePage();
+    const unit = "#student-current-task";
+    const accepted = () => page.getByText("Correct. Guest practice completed.").waitFor();
+    for (const [task, answer] of [["document-control","hold-duplicate"],["classification-error","reclassify-equipment"]]) {
+      await page.goto(base + `/en/game/student?focus=${task}&practice=free`);
+      await page.locator(`${unit} input[value="${answer}"]`).click();
+      await page.locator(unit + " button[type=submit]").click();
+      await accepted();
+    }
+    for (const [id, debit, credit, amount] of [
+      ["capital","cash","capital",100000], ["equipment","equipment","cash",20000],
+      ["inventory","inventory","payable",15000], ["service","receivable","revenue",12000],
+      ["receipt","cash","receivable",7000], ["rent","rent","cash",3000],
+    ]) {
+      await page.goto(base + `/en/game/student?focus=journal-${id}&practice=free`);
+      await page.locator(unit + " select[name=debit]").selectOption(debit);
+      await page.locator(unit + " select[name=credit]").selectOption(credit);
+      await page.locator(unit + " input[name=amount]").fill(String(amount));
+      await page.locator(unit + " button[type=submit]").click();
+      await accepted();
+    }
+    await page.goto(base + "/en/game/student?focus=ledger-cash&practice=free");
+    await page.locator(unit + " input[name=amount]").fill("84000");
+    await page.locator(unit + " button[type=submit]").click();
+    await accepted();
+    await page.goto(base + "/en/game/student?focus=trial-balance&practice=free");
+    await page.locator(unit + " input[name=debitTotal]").fill("127000");
+    await page.locator(unit + " input[name=creditTotal]").fill("127000");
+    await page.locator(unit + " button[type=submit]").click();
+    await accepted();
+    await page.goto(base + "/en/game/student?focus=worksheet&practice=free");
+    await page.getByRole("button", { name: "Open office computer" }).click();
+    const formula = page.getByLabel("Formula bar", { exact: true });
+    await page.getByRole("button", { name: /C10 editable/ }).click();
+    await formula.fill("=SUM(C2:C9)");
+    await formula.press("Enter");
+    await formula.fill("=C10-D10");
+    await page.getByRole("button", { name: "Submit workbook for review" }).click();
+    await accepted();
+    await page.reload();
+    await page.getByText(/11 \/ 11 practice tasks/).waitFor();
+    passed("All 11 Student Unit tasks accepted in guest practice and restored after reload");
+
+    const lines = {
+      cash: ["asset","currentAssets"], receivables: ["asset","currentAssets"], inventory: ["asset","currentAssets"],
+      equipment: ["asset","nonCurrentAssets"], "accumulated-depreciation": ["asset","nonCurrentAssets"],
+      payables: ["liability","currentLiabilities"], accruals: ["liability","currentLiabilities"], "term-loan": ["liability","nonCurrentLiabilities"],
+      "share-capital": ["equity","equity"], "prior-earnings": ["equity","equity"], sales: ["revenue","sales"],
+      cost: ["expense","costOfSales"], wages: ["expense","operatingExpenses"], rent: ["expense","operatingExpenses"],
+      depreciation: ["expense","operatingExpenses"], interest: ["expense","interest"], tax: ["expense","tax"],
+    };
+    const position = { currentAssets: 110000, nonCurrentAssets: 80000, currentLiabilities: 30000,
+      nonCurrentLiabilities: 50000, equity: 110000, assets: 190000, liabilitiesAndEquity: 190000 };
+    for (const [mission, fields] of [
+      ["classify-balances", Object.fromEntries(Object.entries(lines).map(([field,[category]]) => [field, category]))],
+      ["map-statement-lines", Object.fromEntries(Object.entries(lines).map(([field,[,line]]) => [field, line]))],
+      ["build-income-statement", { revenue: 110000, costOfSales: 45000, grossProfit: 65000, operatingExpenses: 35000, operatingProfit: 30000, netProfit: 20000 }],
+      ["build-financial-position", position],
+      ["review-statements", { currentAssets: 110000, "loan-line": "nonCurrentLiabilities", nonCurrentAssets: 80000,
+        grossProfit: 65000, equity: 110000, assets: 190000, liabilitiesAndEquity: 190000 }],
+    ]) {
+      await page.goto(base + `/en/bootcamp/financial-statements?mission=${mission}&practice=free`);
+      for (const [field, value] of Object.entries(fields)) {
+        const input = page.locator(`[data-field="${field}"]`);
+        if (typeof value === "string") await input.selectOption(value); else await input.fill(String(value));
+      }
+      await page.getByRole("button", { name: "Submit for grading" }).click();
+      await page.getByText(/Accepted in guest practice/).waitFor();
+    }
+    await page.reload();
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("debit-credit-guest-statements-v1")).length), 5);
+    passed("All five Level 6 missions accepted in guest practice and restored after reload");
   }
   assert.deepEqual(errors, []);
 } finally {

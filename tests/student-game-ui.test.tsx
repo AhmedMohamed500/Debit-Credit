@@ -4,6 +4,10 @@ import { StudentUnit } from "@/components/student/student-unit";
 import { emptyStudentState, stepIds } from "@/lib/student/unit";
 import * as runtime from "@/lib/cloud/runtime";
 
+vi.mock("@/components/cloud/session-boundary", () => ({
+  useCloudIdentity: () => ({ user: { id: "student-test" } }),
+}));
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -45,7 +49,7 @@ describe("Student training opens directly in the existing workbench", () => {
     expect(screen.getByText("7 / 11 accepted tasks")).toBeVisible();
     expect(screen.getByRole("link", { name: "Back to my journey" })).toHaveAttribute(
       "href",
-      "/en",
+      "/en/journey",
     );
   });
 

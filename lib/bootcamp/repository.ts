@@ -7,13 +7,17 @@ import { applyGameActivity } from "@/lib/game/engine";
 export const BOOTCAMP_KEY = "debit-credit-bootcamp-v1";
 const UPDATED = "debit-credit-foundations-updated";
 export class BrowserBootcampRepository {
+  constructor(private readonly scope: "guided" | "practice" = "guided") {}
+  private get key() {
+    return this.scope === "practice" ? "debit-credit-guest-free-foundations-v1" : BOOTCAMP_KEY;
+  }
   private raw: string | null | undefined = undefined;
   private cached: BootcampState = createBootcampState();
   get(): BootcampState {
     if (typeof window === "undefined") return createBootcampState();
     try {
       return migrateBootcampState(
-        JSON.parse(localStorage.getItem(BOOTCAMP_KEY) ?? "null"),
+        JSON.parse(localStorage.getItem(this.key) ?? "null"), this.scope,
       );
     } catch {
       return createBootcampState();
@@ -22,10 +26,10 @@ export class BrowserBootcampRepository {
   snapshot = (): BootcampState => {
     if (typeof window === "undefined") return this.cached;
     try {
-      const raw = localStorage.getItem(BOOTCAMP_KEY);
+      const raw = localStorage.getItem(this.key);
       if (raw !== this.raw) {
         this.raw = raw;
-        this.cached = migrateBootcampState(JSON.parse(raw ?? "null"));
+        this.cached = migrateBootcampState(JSON.parse(raw ?? "null"), this.scope);
       }
     } catch {}
     return this.cached;
@@ -39,17 +43,17 @@ export class BrowserBootcampRepository {
     };
   };
   save(state: BootcampState) {
-    const next = migrateBootcampState(state);
+    const next = migrateBootcampState(state, this.scope);
     try {
       if (typeof window !== "undefined") {
         this.raw = JSON.stringify(next);
-        localStorage.setItem(BOOTCAMP_KEY, this.raw);
+        localStorage.setItem(this.key, this.raw);
       }
       this.cached = next;
     } catch {
       this.cached = { ...next, storageWarning: true };
       try {
-        this.raw = localStorage.getItem(BOOTCAMP_KEY);
+        this.raw = localStorage.getItem(this.key);
       } catch {}
     }
     if (typeof window !== "undefined") window.dispatchEvent(new Event(UPDATED));

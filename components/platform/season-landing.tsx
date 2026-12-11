@@ -5,7 +5,6 @@ import {
   CircleHelp, ClipboardCheck, FileCheck2, FileSpreadsheet, FileText, Gamepad2, GraduationCap,
   Landmark, Layers3, NotebookPen, Search, Target, Trophy,
 } from "lucide-react";
-import { AuthCTA } from "@/components/cloud/auth-cta";
 import { adjustedBalances, projectStatements } from "@/lib/student/financial-statements";
 import type { Locale } from "@/types";
 
@@ -181,7 +180,7 @@ export function SeasonClosing({ locale, levels, missions }: { locale: Locale; le
     ["هل يمكن تحميل السيرة الذاتية؟", "Can I download my CV?", "بعد تحديث بياناتك المؤهلة تقدر تنزّل السيرة الإنجليزية بصيغ PDF وDOCX وTXT.", "After updating your eligible details, you can download the English CV as PDF, DOCX or TXT."],
     ["هل تستطيع الشركات رؤية بياناتي؟", "Can companies see my data?", "الشركات تشوف الحقول والأعمال اللي تسمح بعرضها وفق إعدادات المشاركة والخصوصية.", "Companies can see the fields and training work you allow under your sharing and privacy settings."],
     ["هل المنصة تضمن التوظيف؟", "Does the platform guarantee employment?", "قرار التوظيف يرجع لصاحب العمل. المنصة توفر تدريبًا ووسائل لعرض الأعمال المؤهلة.", "Hiring decisions are made by employers. The platform provides training and ways to present eligible work."],
-    ["هل التدريب مجاني؟", "Is training free?", "البيتا الموثقة مجانية للمشاركين المدعوين.", "The documented beta is free for invited participants."],
+    ["هل التدريب مجاني؟", "Is training free?", "التدريب في الموسم الأول مجاني. تقدر تبدأ كزائر وتحفظ الممارسة في متصفحك.", "Season 01 training is free. Start as a guest and keep practice in this browser."],
     ["هل ستتم إضافة مهام ومراحل جديدة؟", "Will you add more missions and levels?", "التوسعات الموضّحة في الخريطة تعتمد على التطوير والتحقق من المحتوى وتجربته.", "The roadmap depends on development, content validation and testing."],
   ];
   return (
@@ -228,7 +227,7 @@ export function SeasonClosing({ locale, levels, missions }: { locale: Locale; le
         <div>
           <h2 id="season-final-title">{say("ابدأ أول مهمة محاسبية وابنِ مسارك المهني", "Start your first accounting mission and build your career")}</h2>
           <p>{say("تعلم المحاسبة، طبّق ما تعلمته، نافس، وطوّر مهاراتك خطوة بخطوة.", "Learn accounting, put it into practice, compete and build your skills step by step.")}</p>
-          <AuthCTA className="lf-gold" href={`/${locale}/journey`}>{say("ابدأ رحلتك الآن", "Start your journey")}<Arrow aria-hidden="true" /></AuthCTA>
+          <Link className="lf-gold" href={`/${locale}/journey`}>{say("ابدأ التدريب الآن — بدون تسجيل", "Start training without signing up")}<Arrow aria-hidden="true" /></Link>
         </div>
       </section>
     </>

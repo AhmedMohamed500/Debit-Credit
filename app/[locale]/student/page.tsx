@@ -1,7 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/server/auth/guards";
-import { backendConfigured } from "@/lib/server/security/env";
 import { HttpError } from "@/lib/server/security/http";
 import { personalFor } from "@/lib/server/profiles/personal";
 import { StudentUnit } from "@/components/student/student-unit";
@@ -17,24 +16,12 @@ export default async function Page({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
-  if (!backendConfigured())
-    return (
-      <main className="cloud-page">
-        <h1>
-          {locale === "ar"
-            ? "التدريب المحفوظ يتطلب إعداد الحساب"
-            : "Saved training requires a configured account"}
-        </h1>
-      </main>
-    );
   let user;
   try {
     user = await requireUser(await headers());
   } catch (error) {
-    if (error instanceof HttpError && error.status === 401)
-      redirect(
-        `/${locale}/login?next=${encodeURIComponent(`/${locale}/student`)}`,
-      );
+    if (error instanceof HttpError && [401, 503].includes(error.status))
+      return <StudentUnit locale={locale} />;
     throw error;
   }
   if (!(await personalFor(user.id)).data)

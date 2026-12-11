@@ -38,7 +38,7 @@ export const createBootcampState = (): BootcampState => ({
     mizanUnlocked: false,
   },
 });
-export function migrateBootcampState(value: unknown): BootcampState {
+export function migrateBootcampState(value: unknown, scope: "guided" | "practice" = "guided"): BootcampState {
   const base = createBootcampState();
   if (!value || typeof value !== "object") return base;
   const row = value as Partial<BootcampState> & { version?: number };
@@ -100,7 +100,7 @@ export function migrateBootcampState(value: unknown): BootcampState {
       )
     )
       completed.push(mission.id);
-    else break;
+    else if (scope === "guided") break;
   }
   const legacy = {
     completedMissionIds: uniqueStrings(row.legacy?.completedMissionIds),
@@ -297,10 +297,11 @@ export function submitFoundationTask(
   id: BootcampMissionId,
   taskId: string,
   response: FoundationResponse,
+  scope: "guided" | "practice" = "guided",
 ): { state: BootcampState; correct: boolean } {
   const task = currentFoundationTask(state, id);
   if (
-    !isBootcampMissionUnlocked(state, id) ||
+    (scope === "guided" && !isBootcampMissionUnlocked(state, id)) ||
     state.completedMissionIds.includes(id) ||
     task?.id !== taskId
   )
@@ -329,10 +330,11 @@ export function completeBootcampMission(
   state: BootcampState,
   id: BootcampMissionId,
   now = Date.now(),
+  scope: "guided" | "practice" = "guided",
 ): BootcampState {
   if (
     state.completedMissionIds.includes(id) ||
-    !isBootcampMissionUnlocked(state, id) ||
+    (scope === "guided" && !isBootcampMissionUnlocked(state, id)) ||
     !bootcampMissionReady(state, id)
   )
     return state;

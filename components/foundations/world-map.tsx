@@ -29,10 +29,12 @@ export function FoundationWorldMap({
   locale,
   state,
   onOpen,
+  free = false,
 }: {
   locale: Locale;
   state: BootcampState;
   onOpen: (id: BootcampMissionId) => void;
+  free?: boolean;
 }) {
   const ar = locale === "ar",
     say = (en: string, arabic: string) => (ar ? arabic : en),
@@ -79,7 +81,7 @@ export function FoundationWorldMap({
         >
           {bootcampMissions.map((m, i) => {
             const completed = state.completedMissionIds.includes(m.id),
-              unlocked = isBootcampMissionUnlocked(state, m.id);
+              unlocked = free || isBootcampMissionUnlocked(state, m.id);
             return (
               <button
                 key={m.id}

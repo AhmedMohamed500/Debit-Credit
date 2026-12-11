@@ -74,7 +74,7 @@ export const missions:Mission[]=[
  number('final-tb',w('Unadjusted trial balance','ميزان قبل الإهلاك'),w('Debit total: cash 18,300 + bank 7,600 + stock 6,000 + equipment 2,400 + expenses 2,500.','إجمالي المدين: صندوق ١٨٬٣٠٠ + بنك ٧٬٦٠٠ + مخزون ٦٬٠٠٠ + معدات ٢٬٤٠٠ + مصروفات ٢٬٥٠٠.'),36800,'posting'),
  {...journal('depreciation',['FIXED-01'],[line('depreciation',200),line('accumulated',0,200)],w('Record monthly equipment depreciation EGP 200.','سجّل إهلاك المعدات للشهر ٢٠٠ جنيه.')),skill:'adjustments'},
  number('final-loss',w('Issue income statement','أصدر قائمة الدخل'),w('Total loss including depreciation?','إجمالي الخسارة شامل الإهلاك؟'),2700,'statements'),
- number('final-position',w('Issue financial position','أصدر المركز المالي'),w('Net assets: cash + bank + inventory + equipment less accumulated depreciation?','صافي الأصول: صندوق + بنك + مخزون + معدات ناقص مجمع الإهلاك؟'),34100,'statements'),
+ number('final-position',w('Issue financial position','أصدر المركز المالي'),w('Total assets: cash + bank + inventory + equipment less accumulated depreciation?','إجمالي الأصول: صندوق + بنك + مخزون + معدات ناقص مجمع الإهلاك؟'),34100,'statements'),
  number('final-review',w('Final review','المراجعة النهائية'),w('Assets 34,100 − liabilities 6,800 − equity 27,300. Unexplained difference?','أصول ٣٤٬١٠٠ − التزامات ٦٬٨٠٠ − حقوق ملكية ٢٧٬٣٠٠. الفرق غير المفسر؟'),0,'investigation')],['cfo-review'],true),
 ];
 export const activityRegistry = Object.fromEntries(missions.flatMap(m=>m.stages.map(s=>[`${m.id}/${s.id}`,{mission:m,stage:s}])));

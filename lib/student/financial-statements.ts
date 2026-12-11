@@ -132,7 +132,7 @@ export const statementMissions: Record<StatementMissionId, Mission> = {
   "map-statement-lines": {
     title: text("Map balances to statement lines", "وزّع الأرصدة على بنود القوائم"),
     briefing: text("Choose the line where each balance contributes. Assets and liabilities are grouped by timing. Income statement lines separate selling activity, operating costs, financing and tax.", "اختر البند الذي يدخل فيه كل رصيد. صنّف الأصول والالتزامات حسب توقيتها، وافصل المبيعات والتشغيل والتمويل والضريبة في قائمة الدخل."),
-    hint: text("Net the accumulated depreciation against equipment. The loan is entirely due after 12 months in this case.", "اطرح مجمع الإهلاك من المعدات. القرض في هذه الحالة يستحق بالكامل بعد أكثر من 12 شهرًا."),
+    hint: text("Net the accumulated depreciation against equipment. At the reporting date the business has the right to defer the entire loan for more than 12 months.", "اطرح مجمع الإهلاك من المعدات. في تاريخ التقرير للشركة الحق في تأجيل سداد كامل القرض لأكثر من 12 شهرًا."),
     explanation: text("Each balance belongs to one line. The carrying amount of equipment uses both cost and accumulated depreciation.", "لكل رصيد بند محدد. صافي القيمة الدفترية للمعدات يجمع التكلفة ومجمع الإهلاك بإشارته."),
     fields: adjustedBalances.map((row) => ({ id: row.id, label: row.label, expected: row.line, options: statementLines })),
   },

@@ -28,7 +28,7 @@ describe("platform UI", () => {
     expect(container.querySelectorAll(".season-training-grid a")).toHaveLength(6);
     expect(container.querySelector(".lf-levels a[href*='financial-statements']")).toHaveAttribute("href", `/${locale}/bootcamp/financial-statements?mission=classify-balances`);
     expect(container.querySelector(".lf-arena a")).toHaveAttribute("href", `/${locale}/competition`);
-    expect(container.querySelector(".lf-hero .lf-gold")).toHaveAttribute("href", `/${locale}/signup?next=${encodeURIComponent(`/${locale}/journey`)}`);
+    expect(container.querySelector(".lf-hero .lf-gold")).toHaveAttribute("href", `/${locale}/journey`);
     expect(container.querySelector(".lf-outline")).toHaveAttribute("href", "#journey");
     expect(container.querySelector(".lf-cv-sample")).toHaveAttribute("dir", "ltr");
     expect(container.querySelector(".lf-cv-sample img")).toBeNull();
@@ -49,7 +49,7 @@ describe("platform UI", () => {
     expect(container.querySelectorAll(".season-roadmap li")).toHaveLength(6);
     expect(container.querySelectorAll(".season-future a, .season-future button")).toHaveLength(0);
     expect(container.querySelectorAll(".season-faq details")).toHaveLength(8);
-    expect(screen.getByText("Is training free?").closest("details")).toHaveTextContent("free for invited participants");
+    expect(screen.getByText("Is training free?").closest("details")).toHaveTextContent("Start as a guest");
   });
   it("opens and closes the landing navigation and keeps exports on the existing CV flow", () => {
     render(<MarketingLanding locale="en" />);
@@ -58,7 +58,7 @@ describe("platform UI", () => {
     expect(menu).toHaveAttribute("aria-expanded", "true");
     fireEvent.keyDown(screen.getByRole("navigation", { name: "Main navigation" }), { key: "Escape" });
     expect(menu).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByRole("link", { name: "Export PDF" })).toHaveAttribute("href", "/en/signup?next=%2Fen%2Fcareer-profile%2Fcv%3Fdownload%3Dpdf");
+    expect(screen.getByRole("link", { name: "Export PDF" })).toHaveAttribute("href", "/en/career-profile/cv?download=pdf");
     expect(screen.getByRole("link", { name: "Plain text TXT" })).toHaveAttribute("href", "/en/career-profile/cv");
   });
   it("preselects the requested persona without granting evidence", async () => {

@@ -40,8 +40,8 @@ export const transactions: {
     reference: "INV-020 / PV-020",
     title: { en: "Equipment purchase", ar: "شراء معدات" },
     evidence: {
-      en: "3 October: Supplier invoice INV-020 and payment voucher PV-020 confirm equipment received for EGP 20,000, paid in cash. Expected use exceeds one year.",
-      ar: "٣ أكتوبر: فاتورة INV-020 وسند صرف PV-020 يؤكدان استلام معدات بـ20,000 جنيه مدفوعة نقدًا. الاستخدام المتوقع أكثر من سنة.",
+      en: "3 October: Supplier invoice INV-020 and payment voucher PV-020 confirm equipment received for EGP 20,000, paid in cash. Expected use exceeds one year. Future economic benefits are probable and the supported cost can be measured reliably.",
+      ar: "٣ أكتوبر: فاتورة INV-020 وسند صرف PV-020 يؤكدان استلام معدات بـ20,000 جنيه مدفوعة نقدًا. الاستخدام المتوقع أكثر من سنة مع احتمال تدفق منافع مستقبلية وإمكان قياس التكلفة من المستندات بموثوقية.",
     },
     amount: 20000,
     debit: "equipment",

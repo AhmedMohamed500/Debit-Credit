@@ -12,13 +12,13 @@ export function AcademyPlatform({ locale }: { locale: Locale }) {
       icon: BookOpenCheck,
       title: say("Accounting Foundations", "أساسيات المحاسبة"),
       description: say("Accounting equation, account nature, debit and credit with interactive lessons.", "المعادلة المحاسبية وطبيعة الحسابات والمدين والدائن في دروس تفاعلية."),
-      href: `/${locale}/academy/accounting-foundations`,
+      href: `/${locale}/bootcamp?mission=business-world`,
     },
     {
       icon: FileText,
       title: say("Journal Practice", "تدريب القيود اليومية"),
       description: say("Practice supported entries without claiming professional verification.", "تدرّب على القيود المؤيدة دون ادعاء توثيق مهني."),
-      href: `/${locale}/practice`,
+      href: `/${locale}/game/student?focus=journal-capital&practice=free`,
     },
     {
       icon: Calculator,

@@ -66,7 +66,7 @@ export function FinalLanding({ locale }: { locale: Locale }) {
               "Learn accounting by working inside fictional companies. Complete practical missions, develop your skills and build a profile that reflects your training.",
             )}</p>
             <div className="lf-actions">
-              <AuthCTA className="lf-gold" href={href("/journey")}>{say("ابدأ رحلتك الآن", "Start your journey")}<Arrow aria-hidden="true" /></AuthCTA>
+              <Link className="lf-gold" href={href("/journey")}>{say("ابدأ التدريب الآن — بدون تسجيل", "Start training without signing up")}<Arrow aria-hidden="true" /></Link>
               <a className="lf-outline" href="#journey"><CirclePlay aria-hidden="true" />{say("اكتشف التجربة", "Explore the experience")}</a>
             </div>
           </div>
@@ -143,8 +143,8 @@ export function FinalLanding({ locale }: { locale: Locale }) {
                 <div className="lf-exports" role="group" aria-labelledby="lf-cv-export-title">
                   <p id="lf-cv-export-title">{say("تصدير السيرة الذاتية بعد تحديثها", "Export your CV after updating it")}</p>
                   <div>
-                    <AuthCTA href={href("/career-profile/cv?download=pdf")} aria-label={say("تصدير PDF", "Export PDF")}><FileDown aria-hidden="true" /><bdi>PDF</bdi></AuthCTA>
-                    <AuthCTA href={href("/career-profile/cv?download=docx")} aria-label={say("تصدير DOCX", "Export DOCX")}><FileText aria-hidden="true" /><bdi>DOCX</bdi></AuthCTA>
+                    <Link href={href("/career-profile/cv?download=pdf")} aria-label={say("تصدير PDF", "Export PDF")}><FileDown aria-hidden="true" /><bdi>PDF</bdi></Link>
+                    <Link href={href("/career-profile/cv?download=docx")} aria-label={say("تصدير DOCX", "Export DOCX")}><FileText aria-hidden="true" /><bdi>DOCX</bdi></Link>
                     <Link href={href("/career-profile/cv")} aria-label={say("نسخة نصية TXT", "Plain text TXT")}><FileText aria-hidden="true" /><bdi>TXT</bdi></Link>
                   </div>
                 </div>
@@ -183,6 +183,7 @@ export function FinalLanding({ locale }: { locale: Locale }) {
               </ul>
               <div className="lf-professional-actions">
                 <AuthCTA className="lf-gold lf-professional-action" href={href("/employer/company")}><UsersRound aria-hidden="true" />{say("إنشاء حساب شركة", "Create company account")}<Arrow aria-hidden="true" /></AuthCTA>
+                <Link href={href("/employers/demo")}>{say("جرّب بوابة الشركات", "Try the employer demo")}</Link>
               </div>
             </div>
           </section>

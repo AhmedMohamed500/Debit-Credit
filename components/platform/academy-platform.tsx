@@ -2,6 +2,9 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpenCheck, Calculator, CheckCircle2, FileText, GraduationCap } from "lucide-react";
 import type { Locale } from "@/types";
 import { PlatformNav } from "./platform-nav";
+import { AccountingWorkbench } from "@/components/academy/accounting-workbench";
+import { workbenchCases } from "@/lib/accounting/workbench";
+import "@/app/account-city-practice.css";
 
 export function AcademyPlatform({ locale }: { locale: Locale }) {
   const ar = locale === "ar";
@@ -54,6 +57,10 @@ export function AcademyPlatform({ locale }: { locale: Locale }) {
             );
           })}
         </div>
+      </section>
+      <section className="academy-foundation academy-decision-lab" id="decision-lab">
+        <h2>{say("Accounting decision lab", "معمل القيود والقرار")}</h2>
+        <AccountingWorkbench cases={workbenchCases} locale={locale} scope="academy" />
       </section>
       <section className="academy-foundation">
         <div>

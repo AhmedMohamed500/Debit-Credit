@@ -280,9 +280,12 @@ try {
   pool = new pg.Pool({ connectionString: connection });
   await pool.query("DELETE FROM app_user");
   await pool.query("DELETE FROM auth_rate_limit");
+  const built = process.env.JOURNEY_QA_BUILT === "1";
   app = spawn(
     process.execPath,
-    ["node_modules/next/dist/bin/next", "dev", ...(process.env.JOURNEY_QA_WEBPACK === "1" ? ["--webpack"] : []), "-H", "127.0.0.1", "-p", "3118"],
+    ["node_modules/next/dist/bin/next", built ? "start" : "dev",
+      ...(!built && process.env.JOURNEY_QA_WEBPACK === "1" ? ["--webpack"] : []),
+      "-H", "127.0.0.1", "-p", "3118"],
     { env, stdio: "inherit", windowsHide: true },
   );
   await waitForHttp();
@@ -299,7 +302,7 @@ try {
   const primaryEmail = "journey-primary@v11.test";
   const secondaryEmail = "journey-secondary@v11.test";
   const landingWidths = [320, 390, 430, 768, 1024, 1280, 1440, 1920];
-  for (const locale of ["ar", "en"]) {
+  for (const locale of process.env.JOURNEY_QA_AUTH_ONLY === "1" ? [] : ["ar", "en"]) {
     for (const width of landingWidths) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(base + "/" + locale);

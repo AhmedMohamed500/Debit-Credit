@@ -9,4 +9,6 @@ Scope: access boundaries and data flows for guest practice, guest exports and th
 - Real employer interactions keep authorization and candidate consent. Demo contact is a state update on the current page.
 - Legacy guest-to-account import was not expanded. New completion stores are absent from its domain allowlist.
 
-Limits: origin metadata mitigates cross-site browser misuse. Direct clients can still make bounded requests. Production infrastructure capacity and distributed abuse controls require verification with the deployment owner. Private operations and actual authenticated isolation require the existing isolated-database browser suite.
+The guest browser checks confirmed PDF/DOCX/TXT export, rejection of cross-site requests, rejection of account identifiers, payload limits and the unavailability of account CV export without an account. The isolated authenticated browser run confirmed account switching did not leak saved progress and a second account could not see the first account's Level 6 work. Official competition and account export continued to work in that run.
+
+Origin metadata mitigates cross-site browser misuse. Direct clients can still make bounded requests. Production infrastructure capacity and distributed abuse controls require verification with the deployment owner.

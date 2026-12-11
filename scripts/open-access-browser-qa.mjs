@@ -4,7 +4,7 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 
 const base = "http://127.0.0.1:3126";
-const output = "artifacts/season-open-access";
+const output = "artifacts/accounting-assurance-v2";
 const evidence = [];
 const errors = [];
 await mkdir(output, { recursive: true });
@@ -20,6 +20,7 @@ const check = (name, value) => {
 try {
   const context = await browser.newContext();
   const page = await context.newPage();
+  page.setDefaultNavigationTimeout(60_000);
   page.on("pageerror", (error) => errors.push(error.message));
   const routes = [
     "journey", "bootcamp", "game/student", "bootcamp/financial-statements", "game/first-shift",
@@ -62,6 +63,31 @@ try {
   await page.getByText(/1 \/ 11 practice tasks/).waitFor();
   check("Guest ledger practice retries and survives reload", true);
 
+  for (const [task, fields] of [
+    ["journal-capital", { debit: "cash", credit: "capital", amount: 100000 }],
+    ["trial-balance", { debitTotal: 127000, creditTotal: 127000 }],
+  ]) {
+    await page.goto(base + `/en/game/student?focus=${task}&practice=free`);
+    for (const [field, value] of Object.entries(fields)) {
+      const input = page.locator(`#student-current-task [name="${field}"]`);
+      if (typeof value === "string") await input.selectOption(value);
+      else await input.fill(String(value));
+    }
+    await page.locator("#student-current-task form button[type=submit]").click();
+    await page.getByText("Correct. Guest practice completed.").waitFor();
+    check(`Guest completes ${task}`, true);
+  }
+  await page.goto(base + "/en/bootcamp/financial-statements?mission=build-income-statement&practice=free");
+  for (const [field, value] of Object.entries({
+    revenue: 110000, costOfSales: 45000, grossProfit: 65000, operatingExpenses: 35000,
+    operatingProfit: 30000, netProfit: 20000,
+  })) {
+    await page.locator(`[data-field="${field}"]`).fill(String(value));
+  }
+  await page.getByRole("button", { name: "Submit for grading" }).click();
+  await page.getByText(/Accepted in guest practice/).waitFor();
+  check("Guest builds an income statement and receives acceptance", true);
+
   await page.goto(base + "/en/account-guide");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.locator(".ac-search input").fill("1100");
@@ -77,6 +103,120 @@ try {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.screenshot({ path: path.join(output, "city-en-390.png"), fullPage: true });
 
+  await page.goto(base + "/en/academy/journal-entry-masterclass/cash-credit-sales");
+  check("Historical Academy lesson opens the existing Academy workbench", new URL(page.url()).pathname === "/en/academy");
+  const lab = page.getByRole("region", { name: "Accounting decision lab" });
+  await lab.getByText("Open the source file", { exact: true }).click();
+  await lab.getByRole("combobox", { name: "Accounting decision" }).selectOption("post");
+  const fieldset = lab.getByRole("group", { name: "Journal entry" });
+  await fieldset.getByRole("button", { name: "Add a journal line" }).click();
+  await fieldset.getByRole("button", { name: "Add a journal line" }).click();
+  for (const [index, [account, side, amount]] of [
+    ["1200", "debit", 20000], ["1151", "debit", 2400], ["2100", "credit", 18000], ["1110", "credit", 4400],
+  ].entries()) {
+    await fieldset.locator("select").nth(index * 2).selectOption(account);
+    await fieldset.locator("select").nth(index * 2 + 1).selectOption(side);
+    await fieldset.locator("input").nth(index).fill(String(amount));
+  }
+  await lab.getByRole("button", { name: "Check my decision and entry" }).click();
+  await lab.getByText("The decision and entry match the evidence.").waitFor();
+  await lab.locator("select").last().selectOption("supported");
+  await lab.getByRole("button", { name: "Check my explanation" }).click();
+  await lab.getByRole("table", { name: "Opening, movement and closing by account" }).waitFor();
+  check("Compound inventory workbench calculates the closing bank balance", await lab.getByText(/20,600 Dr/).isVisible());
+  await lab.locator("select").first().selectOption("unsupported-invoice");
+  await lab.getByText("Open the source file", { exact: true }).click();
+  await lab.getByRole("combobox", { name: "Accounting decision" }).selectOption("hold");
+  await lab.getByRole("button", { name: "Check my decision and entry" }).click();
+  await lab.getByText("The decision and entry match the evidence.").waitFor();
+  await lab.locator("select").last().selectOption("supported");
+  await lab.getByRole("button", { name: "Check my explanation" }).click();
+  check("Independent holding decision counts toward varied local mastery", await lab.getByText(/Understood varied cases in local practice/).isVisible());
+  await page.reload();
+  await lab.getByText(/Understood varied cases in local practice/).waitFor();
+  check("Varied local mastery survives a reload", true);
+
+  for (const [locale, width] of [["ar", 390], ["en", 1440]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + `/${locale}/academy#decision-lab`);
+    await page.locator("#decision-lab").scrollIntoViewIfNeeded();
+    await page.locator("#decision-lab").screenshot({ path: path.join(output, `decision-lab-${locale}-${width}.png`) });
+    check(`${locale} decision lab fits ${width}px`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  }
+  await page.goto(base + "/en/account-guide?account=2203");
+  await page.getByText(/Treatment under review/).waitFor();
+  check("Held city treatment retains a reachable account code", await page.getByRole("dialog").isVisible());
+  const downloadGuide = await context.request.get(base + "/docs/nature-of-accounts.md");
+  const guide = await downloadGuide.text();
+  check("Downloaded guide retains the held code and review status",
+    guide.split("### 2203")[1].split("###")[0].includes("Treatment under review"));
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(base + "/en/journey");
+  const levelLinks = await page.locator("#free-practice ol a").evaluateAll((links) =>
+    links.map((link) => ({ title: link.textContent.trim(), url: link.href })));
+  assert.equal(levelLinks.length, 8);
+  for (const { title, url } of levelLinks) {
+    const response = await page.goto(url);
+    check(`Guest level opens: ${title}`, response?.ok() && !new URL(page.url()).pathname.endsWith("/login"));
+  }
+
+  await page.goto(base + "/en/game/bank-reconciliation");
+  for (const [statement, ledger] of [["BNK-301", "GL-108"], ["BNK-305", "GL-112"]]) {
+    await page.getByRole("button", { name: new RegExp(statement) }).click();
+    await page.getByRole("button", { name: new RegExp(ledger) }).click();
+  }
+  for (const [id, kind] of [["BNK-329", "book-adjustment"], ["BNK-330", "book-adjustment"], ["GL-130", "timing"], ["GL-131", "timing"]])
+    await page.locator(".bank-classification").filter({ hasText: id }).locator("select").selectOption(kind);
+  for (const [title, debit, credit] of [["Bank service charge", "bank-charges", "bank"], ["Direct customer deposit", "bank", "accounts-receivable"]]) {
+    const row = page.locator(".bank-adjustments article").filter({ hasText: title });
+    await row.locator("select").nth(0).selectOption(debit);
+    await row.locator("select").nth(1).selectOption(credit);
+  }
+  await page.getByRole("button", { name: "Review reconciliation" }).click();
+  await page.getByRole("heading", { name: "MISSION COMPLETE" }).waitFor();
+  check("Guest matches evidence, posts adjustments and completes bank reconciliation", true);
+
+  await page.goto(base + "/en/career-league/placement");
+  const nextCase = page.getByRole("button", { name: "Next case", exact: true });
+  for (let index = 0; index < 9; index++) {
+    await page.locator(".career-diagnostic-case").getByRole("button").first().click();
+    if (index < 8) await nextCase.click();
+  }
+  await page.getByRole("button", { name: "Reveal my diagnostic" }).click();
+  await page.locator(".career-report-banner").getByText(/100%/).waitFor();
+  check("Guest completes the placement assessment", true);
+
+  await page.goto(base + "/en/career-league/promotion");
+  check("Promotion eligibility remains enforced for career progression",
+    await page.getByRole("button", { name: "Complete First Shift first" }).isDisabled());
+  const promotionRecords = () => page.evaluate(() => [
+    localStorage.getItem("debit-credit-career-league-v1"),
+    localStorage.getItem("debit-credit-skill-evidence-v1"),
+  ]);
+  const beforePractice = await promotionRecords();
+  await page.goto(base + "/en/career-league/corporate-bridge?practice=free");
+  await page.getByRole("link", { name: "Start file" }).first().click();
+  await page.getByRole("button", { name: "Open assessment file" }).click();
+  for (const evidenceButton of await page.locator(".evidence-rack button").all())
+    await evidenceButton.click();
+  await page.getByRole("button", { name: "Hold the difference and request supported correction" }).click();
+  await page.getByRole("button", { name: "Record the supported receipt and reduce receivables" }).click();
+  for (const [label, treatment] of [
+    ["Deposit in transit", "bank-add"], ["Outstanding supplier cheques", "bank-subtract"],
+    ["Bank service fee", "book-subtract"], ["Interest income", "book-add"],
+    ["Customer transfer TRX-9017", "book-add"],
+  ]) await page.getByLabel(label, { exact: true }).selectOption(treatment);
+  await page.getByRole("button", { name: "Document items, prepare book entries, and submit for review" }).click();
+  await page.getByRole("button", { name: "Submit assessment file" }).click();
+  await page.getByText("Practice result only. You can try again.").waitFor();
+  check("Guest completes Corporate Bridge promotion practice with a balanced reconciliation",
+    await page.getByText(/8\/8 correct decisions · 100% score · reconciliation balanced/).isVisible());
+  assert.deepEqual(await promotionRecords(), beforePractice);
+  await page.getByRole("button", { name: "Try again" }).click();
+  check("Promotion practice can be retried and creates no career or skill record",
+    await page.getByRole("button", { name: "Submit assessment file" }).isDisabled());
+
   await page.goto(base + "/en/bootcamp/excel-foundations");
   const save = page.getByRole("button", { name: "Save draft", exact: true });
   await save.click();
@@ -84,7 +224,7 @@ try {
   check("Excel guest writes its independent local draft", Boolean(await page.evaluate(() =>
     localStorage.getItem("debit-credit-guest-excel-v1"))));
 
-  await page.goto(base + "/en/competition");
+  await page.goto(base + "/en/competition", { waitUntil: "domcontentloaded" });
   await page.getByLabel("Choose a case").selectOption("bank-fee-adjustment");
   for (const item of await page.locator(".cloud-card details summary").all()) await item.click();
   await page.getByLabel("Debit", { exact: true }).selectOption("bank-charges");

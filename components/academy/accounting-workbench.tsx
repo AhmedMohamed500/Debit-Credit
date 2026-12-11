@@ -1,0 +1,164 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { accountByCode } from "@/lib/accounting/account-city-pilot";
+import { references } from "@/lib/accounting/account-content-assurance";
+import { gradeWorkbench, ledgerImpact, type AccountingCase, type Decision, type Line } from "@/lib/accounting/workbench";
+import { emptyMastery, masteryKey, masteryStatus, recordMastery, type Mastery } from "@/lib/accounting/mastery";
+import { readPractice, writePractice } from "@/lib/student/guest-practice";
+import type { Locale } from "@/types";
+
+const blank = (): Line => ({ code: "", side: "debit", amount: 0 });
+const decisions = ["post", "hold", "correct", "review-estimate"] as const;
+const statuses = {
+  new: ["Not practiced", "لم تبدأ"], learning: ["Learning", "بتتعلّم"],
+  practiced: ["Practiced successfully", "تدريب ناجح"], review: ["Ready for review", "حان وقت المراجعة"],
+  demonstrated: ["Understood varied cases in local practice", "طبّقت الفهم في حالات متنوعة محليًا"],
+};
+
+export function AccountingWorkbench({ cases, locale, scope }: { cases: AccountingCase[]; locale: Locale; scope: string }) {
+  const [active, setActive] = useState(cases[0].id);
+  const scenario = cases.find((item) => item.id === active) ?? cases[0];
+  return <section className="ac-practice" aria-label={locale === "ar" ? "معمل القيود والقرار" : "Accounting decision lab"}>
+    <label>{locale === "ar" ? "ملف العمل" : "Work file"} <select value={active} onChange={(event) => setActive(event.target.value)}>
+      {cases.map((item) => <option key={item.id} value={item.id}>{item.title[locale]}</option>)}
+    </select></label>
+    <CaseFile key={scenario.id} scenario={scenario} locale={locale} scope={scope} />
+  </section>;
+}
+
+function CaseFile({ scenario, locale, scope }: { scenario: AccountingCase; locale: Locale; scope: string }) {
+  const ar = locale === "ar";
+  const say = (en: string, arabic: string) => ar ? arabic : en;
+  const [opened, setOpened] = useState(false);
+  const [hint, setHint] = useState(false);
+  const [attempted, setAttempted] = useState(false);
+  const [decision, setDecision] = useState<Decision | "">("");
+  const [rows, setRows] = useState<Line[]>([blank(), { ...blank(), side: "credit" }]);
+  const [result, setResult] = useState("");
+  const [badge, setBadge] = useState<keyof typeof statuses>("new");
+  const [due, setDue] = useState(0);
+  const [why, setWhy] = useState("");
+  const [whyChecked, setWhyChecked] = useState(false);
+  const key = `${masteryKey}/${scope}`;
+  useEffect(() => {
+    const handle = requestAnimationFrame(() => {
+      const stored = readPractice<Mastery>(key, emptyMastery);
+      setBadge(masteryStatus(stored, performance.timeOrigin + performance.now()));
+      setDue(stored.due);
+    });
+    return () => cancelAnimationFrame(handle);
+  }, [key]);
+  const labels = [
+    say("Post supported entry", "رحّل القيد المؤيد"), say("Hold and request clarification", "أوقف واطلب توضيحًا"),
+    say("Correct the opening books", "صحّح افتتاح الدفاتر"), say("Apply a revised estimate", "طبّق تقديرًا معدّلًا"),
+  ];
+  const reasonOptions = [
+    ["date", say("Use the earliest document date as the posting date in every case.", "استخدم أول تاريخ مستند كموعد الترحيل في كل الحالات.")],
+    ["supported", scenario.reason[locale]],
+    ["balance", say("Equal debits and credits are sufficient evidence.", "تساوي المدين والدائن دليل كافٍ للترحيل.")],
+  ];
+  const firstOption = scenario.id.length % reasonOptions.length;
+  const orderedReasons = [...reasonOptions.slice(firstOption), ...reasonOptions.slice(0, firstOption)];
+  const explained = whyChecked && why === "supported";
+  const accounts = [...new Set([...scenario.entries.map(({ code }) => code), "1110", "2100", "1200", "3150", "4100", "4200", "2123", "5010"])].sort();
+  const name = (code: string) => ar ? accountByCode.get(code)?.nameAr : accountByCode.get(code)?.nameEn;
+  const impacts = ledgerImpact(scenario.opening ?? [], scenario.entries);
+  const format = new Intl.NumberFormat(ar ? "ar-EG" : "en-EG");
+  const number = (value: number) => format.format(value);
+  const signed = (value: number) => value === 0 ? "—" : `${number(Math.abs(value))} ${value > 0 ? say("Dr", "مدين") : say("Cr", "دائن")}`;
+  function update(index: number, change: Partial<Line>) {
+    setRows((current) => current.map((item, key) => index === key ? { ...item, ...change } : item));
+    setResult("");
+  }
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const answer = decision === "hold" ? [] : rows;
+    const grade = gradeWorkbench(scenario, decision, answer);
+    setAttempted(true);
+    setResult(grade);
+    setWhy(""); setWhyChecked(false);
+    if (grade !== "correct") save(grade, false, event.timeStamp);
+  }
+  function save(grade: string, independent: boolean, timestamp: number) {
+    const now = performance.timeOrigin + timestamp;
+    const next = recordMastery(readPractice<Mastery>(key, emptyMastery), scenario.id, grade, independent, now);
+    writePractice(key, next);
+    setBadge(masteryStatus(next, now));
+    setDue(next.due);
+  }
+  const feedback: Record<string, string> = {
+    evidence: say("Open the evidence before deciding.", "افتح المستند قبل اختيار القرار."),
+    decision: say("Check what the documents establish as of the posting date.", "راجع ما تثبته المستندات في تاريخ الترحيل."),
+    amount: say("Choose each account and enter a positive whole amount.", "اختر حساب كل سطر وأدخل مبلغًا صحيحًا موجبًا."),
+    unbalanced: say("Debit and credit totals differ. Reconcile the lines before posting.", "إجماليا المدين والدائن مختلفان. طابق السطور قبل الترحيل."),
+    treatment: say("Your entry balances. Review recognition, cost and the counterpart under the facts.", "قيدك متوازن. راجع الاعتراف والتكلفة والطرف المقابل حسب الوقائع."),
+    correct: say("The decision and entry match the evidence.", "القرار والقيد متفقان مع المستندات."),
+  };
+  return <>
+    <h3>{scenario.title[locale]}</h3>
+    <p>{statuses[badge][ar ? 1 : 0]}{due > 0 && ` · ${new Date(due).toLocaleDateString(ar ? "ar-EG" : "en-GB")}`}</p>
+    <details onToggle={(event) => { if (event.currentTarget.open) setOpened(true); }}>
+      <summary>{say("Open the source file", "افتح الملف المؤيد")}</summary><p>{scenario.evidence[locale]}</p>
+    </details>
+    {attempted && <button type="button" disabled={hint} onClick={(event) => {
+      setHint(true);
+      save("hint", false, event.timeStamp);
+    }}>{say("Evidence hint", "تلميح على المستند")}</button>}
+    {hint && <p>{scenario.missing[locale]}</p>}
+    <form onSubmit={(event) => {
+      if (!opened) { event.preventDefault(); setResult("evidence"); return; }
+      submit(event);
+    }}>
+      <label>{say("Accounting decision", "القرار المحاسبي")}<select aria-label={say("Accounting decision", "القرار المحاسبي")} required
+        value={decision} onChange={(event) => { setDecision(event.target.value as Decision); setResult(""); }}>
+        <option value="">{say("Choose a decision", "اختر القرار")}</option>
+        {decisions.map((item, index) => <option key={item} value={item}>{labels[index]}</option>)}
+      </select></label>
+      {decision && decision !== "hold" && <fieldset className="ac-journal-lines"><legend>{say("Journal entry", "قيد اليومية")}</legend>
+        {rows.map((item, index) => <div key={index}>
+          <label>{say("Account", "الحساب")} {index + 1}<select required value={item.code} onChange={(event) => update(index, { code: event.target.value })}>
+            <option value="">{say("Choose account", "اختر الحساب")}</option>
+            {accounts.map((code) => <option key={code} value={code}>{name(code)}</option>)}
+          </select></label>
+          <label>{say("Side", "الطرف")} {index + 1}<select value={item.side} onChange={(event) => update(index, { side: event.target.value as Line["side"] })}>
+            <option value="debit">{say("Debit", "مدين")}</option><option value="credit">{say("Credit", "دائن")}</option>
+          </select></label>
+          <label>{say("Amount", "المبلغ")} {index + 1}<input type="number" min="1" max="999999999" required value={item.amount || ""}
+            onChange={(event) => update(index, { amount: Number(event.target.value) })} /></label>
+          {rows.length > 2 && <button type="button" onClick={() => { setRows(rows.filter((_, key) => key !== index)); setResult(""); }}>{say("Remove line", "احذف السطر")}</button>}
+        </div>)}
+        {rows.length < 8 && <button type="button" onClick={() => { setRows([...rows, blank()]); setResult(""); }}>{say("Add a journal line", "أضف سطر قيد")}</button>}
+      </fieldset>}
+      <button type="submit">{say("Check my decision and entry", "راجع قراري والقيد")}</button>
+    </form>
+    {result && <p role="status">{feedback[result]}</p>}
+    {result === "correct" && <>
+      <label>{say("Explain why", "اشرح السبب")}<select value={why} onChange={(event) => { setWhy(event.target.value); setWhyChecked(false); }}>
+        <option value="">{say("Choose the reason", "اختر السبب")}</option>
+        {orderedReasons.map(([id, reason]) => <option key={id} value={id}>{reason}</option>)}
+      </select></label>
+      <button type="button" disabled={!why || whyChecked} onClick={(event) => {
+        setWhyChecked(true);
+        if (why === "supported") save("correct", !hint &&
+          !readPractice<Mastery>(key, emptyMastery).errors[scenario.id], event.timeStamp);
+        else save("reason", false, event.timeStamp);
+      }}>{say("Check my explanation", "راجع تفسيري")}</button>
+      {whyChecked && <p role="status">{explained ? scenario.reason[locale] : say("Identify the fact that changes recognition or measurement.", "حدّد الواقعة اللي بتغيّر الاعتراف أو القياس.")}</p>}
+      {explained && impacts.rows.length > 0 && <>
+        <div className="ac-ledger-scroll"><table><caption>{say("Opening, movement and closing by account", "رصيد الافتتاح والحركة والإقفال لكل حساب")}</caption>
+          <thead><tr>{[say("Account", "الحساب"), say("Opening", "الافتتاح"), say("Debit", "مدين"), say("Credit", "دائن"), say("Closing", "الإقفال")].map((heading) => <th key={heading}>{heading}</th>)}</tr></thead>
+          <tbody>{impacts.rows.map((row) => <tr key={row.code}><th>{name(row.code)}</th><td>{signed(row.opening)}</td>
+            <td>{number(row.debit)}</td><td>{number(row.credit)}</td><td>{signed(row.closing)}</td></tr>)}</tbody>
+        </table></div>
+        {impacts.totals.purchases ? <p>{say("Purchases clearing movement", "حركة تجميع المشتريات")} {number(impacts.totals.purchases)}. {say("Determine inventory and profit at period end.", "حدّد المخزون والربح في نهاية الفترة.")}</p> :
+          <dl>{([
+            ["assets", say("Assets", "الأصول")], ["liabilities", say("Liabilities", "الالتزامات")],
+            ["equity", say("Equity", "حقوق الملكية")], ["cash", say("Cash", "النقدية")], ["profit", say("Profit", "الربح")],
+            ["revenue", say("Revenue", "الإيراد")], ["expenses", say("Expenses", "المصروفات")],
+          ] as const).map(([id, label]) => <div key={id}><dt>{label}</dt><dd>{number(impacts.totals[id])}</dd></div>)}</dl>}
+      </>}
+    </>}
+    <a href={references[scenario.source].url}>{references[scenario.source].label}</a>
+  </>;
+}

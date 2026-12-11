@@ -30,9 +30,14 @@ export function AccountCityPractice({ code, locale }: { code: string; locale: Lo
     const handle = requestAnimationFrame(() => setHistory(readPractice(key, {})));
     return () => cancelAnimationFrame(handle);
   }, []);
-  const lesson = mode === "variation" ? exercise.variation : exercise.situation;
-  const expected = mode === "variation" ? exercise.variationEntry : exercise.entry;
-  const value = { guided: 10000, independent: 12500, variation: 10000, investigation: 15000 }[mode];
+  const independent = mode === "independent";
+  const reverse = mode === "variation";
+  const alternative = independent || reverse;
+  const lesson = alternative ? exercise.variation : exercise.situation;
+  const expected = alternative ? exercise.variationEntry : exercise.entry;
+  const value = mode === "investigation" ? 15000 : 10000;
+  const [reverseAnswer, setReverseAnswer] = useState("");
+  const [attempted, setAttempted] = useState(false);
   const showImpact = graded === true || (worked && mode === "guided");
   const impacts = pilotImpact(expected, value);
   const pending = history[code];
@@ -51,6 +56,7 @@ export function AccountCityPractice({ code, locale }: { code: string; locale: Lo
   const format = new Intl.NumberFormat(ar ? "ar-EG" : "en-EG");
   function open(next: Mode) {
     setMode(next); setDebit(""); setCredit(""); setAmount(""); setGraded(null); setWorked(false);
+    setReverseAnswer(""); setAttempted(false);
   }
   function recordReview(now: number) {
     const all = readPractice<PracticeHistory>(key, {});
@@ -63,7 +69,10 @@ export function AccountCityPractice({ code, locale }: { code: string; locale: Lo
   }
   function checkEntry(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const correct = gradePilot(expected, [debit, credit], Number(amount), value);
+    const correct = reverse
+      ? reverseAnswer === "alternate"
+      : gradePilot(expected, [debit, credit], Number(amount), value);
+    setAttempted(true);
     setGraded(correct);
     if (correct && (mode === "independent" || mode === "variation"))
       recordReview(performance.timeOrigin + event.timeStamp);
@@ -80,15 +89,22 @@ export function AccountCityPractice({ code, locale }: { code: string; locale: Lo
     {pending?.due > 0 && <p>{say("Suggested review:", "المراجعة المقترحة:")}{" "}
       <time dateTime={new Date(pending.due).toISOString()}>{new Date(pending.due).toLocaleDateString(ar ? "ar-EG" : "en-GB")}</time>
     </p>}
-    <p>{lesson[locale]} <bdi>{format.format(value)} EGP</bdi></p>
-    <details open={mode === "guided"}><summary>{say("Supporting evidence", "المستند المؤيد")}</summary>
-      <p>{exercise.document[locale]}</p></details>
+    {reverse ? <p>{say("Which business event fits this entry?", "أي واقعة تفسّر القيد؟")}{" "}
+      {say("Debit", "مدين")} {label(expected[0])} · {say("Credit", "دائن")} {label(expected[1])}{" "}
+      <bdi>{format.format(value)} EGP</bdi></p> : <p>{lesson[locale]} <bdi>{format.format(value)} EGP</bdi></p>}
+    {!alternative && <details open={mode === "guided"}><summary>{say("Supporting evidence", "المستند المؤيد")}</summary>
+      <p>{exercise.document[locale]}</p></details>}
     {mode === "investigation" && <p>{say("Draft credit account:", "حساب الدائن في المسودة:")} {label(declined)}.
       {" "}{say("Replace the draft by entering the complete correct entry.", "استبدل المسودة بإدخال القيد الصحيح كاملًا.")}</p>}
-    {mode === "guided" && <button type="button" onClick={() => setWorked((shown) => !shown)}>
+    {mode === "guided" && attempted && <button type="button" onClick={() => setWorked((shown) => !shown)}>
       {say("Worked entry and effect", "القيد المحلول وأثره")}
     </button>}
     <form onSubmit={checkEntry}>
+      {reverse ? <label>{say("Business event", "الواقعة")}<select required value={reverseAnswer} onChange={(event) => {
+        setReverseAnswer(event.target.value); setGraded(null);
+      }}><option value="">{say("Choose the event", "اختر الواقعة")}</option>
+        <option value="base">{exercise.situation[locale]}</option><option value="alternate">{exercise.variation[locale]}</option>
+      </select></label> : <>
       {([[say("Debit", "مدين"), debit, setDebit], [say("Credit", "دائن"), credit, setCredit]] as const).map(([title, value, update]) =>
         <label key={title}>{title}<select aria-label={title} required value={value} onChange={(event) => {
           update(event.target.value); setGraded(null);
@@ -98,7 +114,8 @@ export function AccountCityPractice({ code, locale }: { code: string; locale: Lo
         </select></label>)}
       <label>{say("Amount (EGP)", "المبلغ بالجنيه")}<input required type="number" min="1" step="1" value={amount}
         onChange={(event) => { setAmount(event.target.value); setGraded(null); }} /></label>
-      <button type="submit">{say("Check the journal entry", "راجع القيد")}</button>
+      </>}
+      <button type="submit">{reverse ? say("Check the business event", "راجع الواقعة") : say("Check the journal entry", "راجع القيد")}</button>
     </form>
     {graded !== null && <p role="status">{graded
       ? say("Correct. Follow the changes below.", "القيد صحيح. تابع الأثر المحاسبي بالأسفل.")

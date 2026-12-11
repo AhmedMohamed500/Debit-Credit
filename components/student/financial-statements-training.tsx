@@ -221,6 +221,8 @@ function StatementDesk({
               </form>}
               {feedback && !feedback.correct && mission &&
                 <p role="status" className="statements-feedback">{say("Some answers need another look. Review the marked fields.", "بعض الإجابات تحتاج مراجعة. راجع الحقول المحددة.")} {mission.hint[locale]}</p>}
+              {free && feedback?.correct && mission &&
+                <p role="status" className="statements-feedback">{say("Accepted in guest practice.", "تم قبول الإجابة في تدريب الزائر.")} {mission.explanation[locale]}</p>}
               {done && mission && <>
                 <p role="status" className="statements-feedback">{say("Saved and accepted.", "تم الحفظ والقبول.")} {mission.explanation[locale]}</p>
                 <details>

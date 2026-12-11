@@ -19,3 +19,8 @@
 .ac-practice dl { margin: 0; }
 .ac-practice dl div { padding: .4rem .65rem; border: 1px solid #8197aa; border-radius: .45rem; }
 .ac-practice dd { margin: 0; font-weight: 700; }
+.ac-journal-lines { grid-column: 1 / -1; min-width: 0; }
+.ac-journal-lines > div { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); margin-block-end: .65rem; }
+.ac-ledger-scroll { max-width: 100%; overflow-x: auto; }
+.ac-ledger-scroll td { white-space: nowrap; }
+.academy-decision-lab { grid-template-columns: minmax(0, 1fr); gap: 1rem; }

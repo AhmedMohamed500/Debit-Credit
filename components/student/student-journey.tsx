@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { JourneyProgress } from "@/components/platform/approved-game-ui";
 import { usePathname } from "next/navigation";
 import {
   Award,
@@ -397,6 +398,7 @@ export function StudentJourneyHome({ locale }: { locale: Locale }) {
     <main className="student-journey-page" dir={ar ? "rtl" : "ltr"}>
       <section className="journey-shell">
         <aside className="journey-profile-panel">
+          <JourneyProgress journey={journey} locale={locale} />
           <div className="journey-profile-card">
             <div className="journey-avatar">
               <ProfilePhoto locale={locale} name={context.name} />
@@ -519,12 +521,7 @@ export function StudentJourneyHome({ locale }: { locale: Locale }) {
                   "رحلتك لتصبح محاسبًا محترفًا",
                 )}
               </h1>
-              <p>
-                {say(
-                  "Eight connected levels built from your real assessed work",
-                  "ثمانية مستويات مترابطة مبنية على عملك المقيّم فعليًا",
-                )}
-              </p>
+              <p lang="en">Season 01: The Beginning</p>
             </div>
             <span>✦</span>
           </header>

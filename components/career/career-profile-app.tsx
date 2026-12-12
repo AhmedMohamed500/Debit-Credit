@@ -381,6 +381,23 @@ function Dashboard({
           </Link>
         </aside>
       </section>
+      <div className="ag-career-overview">
+        <section>
+          <h2>{say("English CV", "السيرة الذاتية الإنجليزية")}</h2>
+          <p>{say("Edit or download your CV in PDF, DOCX or TXT.", "عدّل سيرتك الذاتية أو نزّلها بصيغة PDF أو DOCX أو TXT.")}</p>
+          <Link className="ag-gold" href={`/${locale}/career-profile/cv`}>{say("Open my CV", "افتح السيرة الذاتية")}</Link>
+        </section>
+        <section>
+          <h2>{say("Skill Passport", "جواز المهارات")}</h2>
+          <p>{say("Skills with recorded evidence", "مهارات لها أدلة مسجلة")} <bdi>{passport.filter((item) => item.status !== "unassessed").length}</bdi></p>
+          <Link href={`/${locale}/career-profile/skills`}>{say("View the passport", "اعرض جواز المهارات")}</Link>
+        </section>
+        <section>
+          <h2>{say("Training activity", "الأنشطة التدريبية")}</h2>
+          <div className="ag-career-evidence"><span>{say("Student unit", "وحدة الطالب")}</span><bdi>{activitySummary(evidence, "student-unit1/").completed}/11</bdi></div>
+          <div className="ag-career-evidence"><span>{say("First Shift documents", "مستندات أول وردية")}</span><bdi>{activitySummary(evidence, "first-day/").completed} {say("completed", "مكتملة")}</bdi></div>
+        </section>
+      </div>
       {!profile.completed && (
         <div className="career-callout">
           <Target />

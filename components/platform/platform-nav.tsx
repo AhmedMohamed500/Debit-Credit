@@ -6,9 +6,11 @@ import {
   FileSpreadsheet,
   Gamepad2,
   Globe2,
+  GraduationCap,
   Home,
   Menu,
   Route,
+  Scale,
   Settings,
   ShieldCheck,
   Trophy,
@@ -25,29 +27,27 @@ import { useStudentJourney } from "@/components/student/student-journey";
 export function PlatformNav({
   locale,
   marketing = false,
+  dashboard = false,
 }: {
   locale: Locale;
   marketing?: boolean;
+  dashboard?: boolean;
 }) {
   const ar = locale === "ar",
     path = usePathname(),
     [open, setOpen] = useState(false);
   const guided = Boolean(useStudentJourney());
-  const main: [string, LucideIcon, string, string][] = guided
-    ? [
-        ["/journey", Home, "رحلة التدريب", "Training journey"],
-        ["/game/student", Gamepad2, "مكتب التدريب", "Training desk"],
+  const main: [string, LucideIcon, string, string][] = [
+        ["/game", Home, "الرئيسية", "Dashboard"],
+        ["/journey", Route, "رحلتي", "My journey"],
+        ["/game/student", Gamepad2, "المهام", "Missions"],
+        ["/academy", GraduationCap, "الأكاديمية", "Academy"],
+        ["/account-guide", Building2, "مدينة الحسابات", "Account City"],
+        ["/academy#decision-lab", Scale, "معمل القرار", "Decision Lab"],
+        ["/bootcamp/excel-foundations", FileSpreadsheet, "Excel Lab", "Excel Lab"],
         ["/competition", Trophy, "المنافسة", "Competition"],
-        ["/career-profile/skills", ShieldCheck, "مهاراتي", "My skills"],
         ["/career-profile", CircleUserRound, "ملفي المهني", "Career profile"],
-        ["/account", Settings, "الحساب", "Account"],
-      ]
-    : [
-        ["", Home, "رحلتي", "My journey"],
-        ["/game", Gamepad2, "التدريب العملي", "Practical training"],
-        ["/competition", Trophy, "المنافسة", "Competition"],
         ["/career-profile/skills", ShieldCheck, "مهاراتي", "My skills"],
-        ["/career-profile", CircleUserRound, "ملفي المهني", "Career profile"],
         ["/account", Settings, "الحساب", "Account"],
       ];
   const items: [string, LucideIcon, string, string][] = marketing
@@ -62,9 +62,9 @@ export function PlatformNav({
       ]
     : main.map(([route, Icon, a, e]) => [`/${locale}${route}`, Icon, a, e]);
   return (
-    <header className={`platform-nav ${marketing ? "marketing-nav" : ""}`}>
+    <header className={`platform-nav ${marketing ? "marketing-nav" : dashboard ? "ag-dashboard-nav" : ""}`}>
       <Link className="platform-brand" href={`/${locale}`}>
-        <i>▂▅▇</i>
+        {marketing ? <i>▂▅▇</i> : <i className="ag-brand-bars" aria-hidden="true"><span /><span /><span /></i>}
         <span>
           <b>Debit & Credit</b>
           <small>by Money Coder</small>
@@ -81,7 +81,7 @@ export function PlatformNav({
         {items.map(([href, Icon, a, e]) => (
           <Link
             key={`${String(href)}-${e}`}
-            className={path === href || (guided && href === `/${locale}/journey` && path === `/${locale}`) ? "active" : ""}
+            className={`${path === href || (guided && href === `/${locale}/journey` && path === `/${locale}`) ? "active" : ""} ${dashboard ? "ag-dashboard-nav-link" : ""}`}
             href={String(href)}
             onClick={() => setOpen(false)}
           >

@@ -25,5 +25,5 @@ export default async function JourneyPage({
   const personal = await personalFor(user.id);
   if (!personal.data)
     redirect(`/${locale}/student-profile?next=${encodeURIComponent(route)}`);
-  return <GameHub locale={locale} />;
+  return <GameHub locale={locale} showJourney />;
 }

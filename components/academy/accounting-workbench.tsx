@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FileText, Lightbulb, Scale } from "lucide-react";
 import { accountByCode } from "@/lib/accounting/account-city-pilot";
 import { references } from "@/lib/accounting/account-content-assurance";
 import { gradeWorkbench, ledgerImpact, needsJournal, type AccountingCase, type Decision, type Line } from "@/lib/accounting/workbench";
@@ -72,6 +73,17 @@ export function CaseFile({ scenario, locale, scope, onAccepted }: {
   const impacts = ledgerImpact(scenario.opening ?? [], explained && needsJournal(decision) ? rows : []);
   const format = new Intl.NumberFormat(ar ? "ar-EG" : "en-EG");
   const number = (value: number) => format.format(value);
+  const debitTotal = rows.filter((row) => row.side === "debit").reduce((total, row) => total + row.amount, 0);
+  const creditTotal = rows.filter((row) => row.side === "credit").reduce((total, row) => total + row.amount, 0);
+  const steps = [
+    say("Inspect documents", "فحص المستندات"),
+    say("Decide", "اتخاذ القرار"),
+    say("Prepare journal", "تجهيز القيد"),
+    say("Review response", "مراجعة الإجابة"),
+    say("Explain and complete", "تفسير وإتمام"),
+  ];
+  const journalReady = rows.every((row) => row.code && row.amount > 0);
+  const activeStep = result === "correct" ? 4 : !opened ? 0 : !decision ? 1 : needsJournal(decision) && !journalReady ? 2 : 3;
   const signed = (value: number) => value === 0 ? "—" : `${number(Math.abs(value))} ${value > 0 ? say("Dr", "مدين") : say("Cr", "دائن")}`;
   function update(index: number, change: Partial<Line>) {
     setRows((current) => current.map((item, key) => index === key ? { ...item, ...change } : item));
@@ -101,17 +113,31 @@ export function CaseFile({ scenario, locale, scope, onAccepted }: {
     treatment: say("Your entry balances. Review recognition, cost and the counterpart under the facts.", "قيدك متوازن. راجع الاعتراف والتكلفة والطرف المقابل حسب الوقائع."),
     correct: say("The decision and entry match the evidence.", "القرار والقيد متفقان مع المستندات."),
   };
-  return <>
+  return <article className="ag-case-file">
+    {scope.startsWith("lifecycle/") && <ol className="ag-case-steps" aria-label={say("Mission steps", "خطوات المهمة")}>
+      {steps.map((label, index) => <li key={label} aria-current={index === activeStep && !explained ? "step" : undefined} data-reached={index < activeStep || explained}>
+        <bdi>{index + 1}</bdi><span>{label}</span>
+      </li>)}
+    </ol>}
+    <div className="ag-case-layout">
+    <section className="ag-case-document" aria-label={say("Source document", "المستند المؤيد")}>
+      <div className="ag-document-art" aria-hidden />
+      <details onToggle={(event) => { if (event.currentTarget.open) setOpened(true); }}>
+        <summary>{say("Open the source file", "افتح الملف المؤيد")}</summary>
+        <div className="ag-document-sheet">
+          <b><FileText aria-hidden /> Mizan Trading</b>
+          <p>{scenario.evidence[locale]}</p>
+        </div>
+      </details>
+      {attempted && <button type="button" disabled={hint} onClick={(event) => {
+        setHint(true);
+        save("hint", false, event.timeStamp);
+      }}><Lightbulb aria-hidden />{say("Evidence hint", "تلميح على المستند")}</button>}
+      {hint && <p>{scenario.missing[locale]}</p>}
+    </section>
+    <div className="ag-case-editor">
     <h3>{scenario.title[locale]}</h3>
     <p>{statuses[badge][ar ? 1 : 0]}{due > 0 && ` · ${new Date(due).toLocaleDateString(ar ? "ar-EG" : "en-GB")}`}</p>
-    <details onToggle={(event) => { if (event.currentTarget.open) setOpened(true); }}>
-      <summary>{say("Open the source file", "افتح الملف المؤيد")}</summary><p>{scenario.evidence[locale]}</p>
-    </details>
-    {attempted && <button type="button" disabled={hint} onClick={(event) => {
-      setHint(true);
-      save("hint", false, event.timeStamp);
-    }}>{say("Evidence hint", "تلميح على المستند")}</button>}
-    {hint && <p>{scenario.missing[locale]}</p>}
     <form onSubmit={(event) => {
       if (!opened) { event.preventDefault(); setResult("evidence"); return; }
       submit(event);
@@ -121,8 +147,12 @@ export function CaseFile({ scenario, locale, scope, onAccepted }: {
         <option value="">{say("Choose a decision", "اختر القرار")}</option>
         {decisions.map((item, index) => <option key={item} value={item}>{labels[index]}</option>)}
       </select></label>
-      {needsJournal(decision) && <fieldset className="ac-journal-lines"><legend>{say("Journal entry", "قيد اليومية")}</legend>
-        {rows.map((item, index) => <div key={index}>
+      {(decision === "" || needsJournal(decision)) && <fieldset className="ac-journal-lines" disabled={decision === ""}><legend>{say("Journal entry", "قيد اليومية")}</legend>
+        <div className="ag-journal-heading" aria-hidden="true">
+          <span>{say("Account", "الحساب")}</span><span>{say("Side", "الطرف")}</span>
+          <span>{say("Debit", "مدين")}</span><span>{say("Credit", "دائن")}</span>
+        </div>
+        {rows.map((item, index) => <div className="ag-journal-row" key={index}>
           <label>{say("Account", "الحساب")} {index + 1}<select aria-label={`${say("Account", "الحساب")} ${index + 1}`} required value={item.code} onChange={(event) => update(index, { code: event.target.value })}>
             <option value="">{say("Choose account", "اختر الحساب")}</option>
             {accounts.map((code) => <option key={code} value={code}>{name(code)}</option>)}
@@ -130,15 +160,26 @@ export function CaseFile({ scenario, locale, scope, onAccepted }: {
           <label>{say("Side", "الطرف")} {index + 1}<select value={item.side} onChange={(event) => update(index, { side: event.target.value as Line["side"] })}>
             <option value="debit">{say("Debit", "مدين")}</option><option value="credit">{say("Credit", "دائن")}</option>
           </select></label>
-          <label>{say("Amount", "المبلغ")} {index + 1}<input type="number" min="1" max="999999999" required value={item.amount || ""}
+          <label className={`ag-journal-amount is-${item.side}`}>{say("Amount", "المبلغ")} {index + 1}<input type="number" min="1" max="999999999" required value={item.amount || ""}
             onChange={(event) => update(index, { amount: Number(event.target.value) })} /></label>
           {rows.length > 2 && <button type="button" onClick={() => { setRows(rows.filter((_, key) => key !== index)); setResult(""); }}>{say("Remove line", "احذف السطر")}</button>}
         </div>)}
+        <output className="ag-journal-totals">
+          <span>{say("Total debit", "إجمالي المدين")} <bdi>{number(debitTotal)}</bdi></span>
+          <span>{say("Total credit", "إجمالي الدائن")} <bdi>{number(creditTotal)}</bdi></span>
+          {debitTotal > 0 && debitTotal === creditTotal && <span>{say("Balanced", "متوازن")}</span>}
+        </output>
         {rows.length < 8 && <button type="button" onClick={() => { setRows([...rows, blank()]); setResult(""); }}>{say("Add a journal line", "أضف سطر قيد")}</button>}
       </fieldset>}
       <button type="submit">{say("Check my decision and entry", "راجع قراري والقيد")}</button>
     </form>
     {result && <p role="status">{feedback[result]}</p>}
+    </div>
+    <aside className="ag-case-reference">
+      <b><Scale aria-hidden /> {say("Accounting reference", "المرجع المحاسبي")}</b>
+      <a href={references[scenario.source].url}>{references[scenario.source].label}</a>
+    </aside>
+    </div>
     {result === "correct" && <>
       <label>{say("Explain why", "اشرح السبب")}<select value={why} onChange={(event) => { setWhy(event.target.value); setWhyChecked(false); }}>
         <option value="">{say("Choose the reason", "اختر السبب")}</option>
@@ -180,6 +221,5 @@ export function CaseFile({ scenario, locale, scope, onAccepted }: {
           say("Trace the movement between the two receivable accounts.", "تتبّع الحركة بين حسابَي الذمم المدينة.")}</p>}
       </details>}
     </>}
-    <a href={references[scenario.source].url}>{references[scenario.source].label}</a>
-  </>;
+  </article>;
 }

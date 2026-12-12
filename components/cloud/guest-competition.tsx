@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Medal, Trophy } from "lucide-react";
 import { PlatformNav } from "@/components/platform/platform-nav";
 import { competitionPracticeCases, scoreChallenge } from "@/lib/local-competition/v2";
 import type { LocalPlayerProfile } from "@/lib/local-competition/model";
@@ -27,16 +28,24 @@ export function GuestCompetition({ locale }: { locale: Locale }) {
   const challenge = cases.find((item) => item.caseId === active)!;
   return <>
     <PlatformNav locale={locale} />
-    <main className="cloud-page open-access">
-      <section className="cloud-card">
-        <h1>{say("Competition practice", "تدريب المنافسة")}</h1>
+    <main className="cloud-page open-access ag-competition">
+      <header className="ag-section-banner ag-competition-banner">
+        <h1><Trophy />{say("Competition practice", "تدريب المنافسة")}</h1>
         <p>{say("Solve the competition cases at your own pace. Results here are personal practice.", "حل حالات المنافسة بالسرعة اللي تناسبك. النتيجة هنا تدريب شخصي.")}</p>
+      </header>
+      <div className="ag-arena">
+        <section className="cloud-card ag-arena-select">
+        <h2>{say("Practice cases", "حالات التدريب")}</h2>
         <label>{say("Choose a case", "اختر حالة")} <select value={active} onChange={(event) => setActive(event.target.value)}>
           {cases.map((item) => <option key={item.caseId} value={item.caseId}>{item.title[locale]}</option>)}
         </select></label>
-        <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/competition`)}`}>{say("Sign in for official competition", "سجّل الدخول للمنافسة الرسمية")}</Link>
-      </section>
-      <CompetitionWork key={active} challenge={challenge} locale={locale} />
+        </section>
+        <aside className="ag-arena-rank">
+          <h2><Medal />{say("Official standings", "الترتيب الرسمي")}</h2>
+          <Link className="ag-gold" href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/competition`)}`}>{say("Sign in for official competition", "سجّل الدخول للمنافسة الرسمية")}</Link>
+        </aside>
+        <CompetitionWork key={active} challenge={challenge} locale={locale} />
+      </div>
     </main>
   </>;
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { PlatformNav } from "@/components/platform/platform-nav";
+import { GuestCityMap } from "@/components/platform/approved-game-ui";
 import { BrowserBootcampRepository } from "@/lib/bootcamp/repository";
 import { completedFirstShiftMissionIds } from "@/lib/campaign/first-shift-hub";
 import { useGame } from "@/lib/campaign/store";
@@ -56,28 +57,16 @@ export function GuestJourney({ locale }: { locale: Locale }) {
     locale, personalComplete: true, pathname: `/${locale}/journey`, ...progress,
     shiftMissionIds: ready ? completedFirstShiftMissionIds(state) : [],
   });
-  const current = journey.learningStages.find((level) => level.status === "current");
   return <>
     <PlatformNav locale={locale} />
-    <main className="cloud-page open-access" data-guest-journey>
-      <section className="cloud-card open-access-intro">
-        <h1>{say("Your accounting journey", "رحلتك المحاسبية")}</h1>
-        <p>{say("Train free in Season 01. This browser saves your guest practice. Clearing its data may remove it.",
-          "اتدرّب مجانًا في الموسم الأول. تدريب الزائر محفوظ في المتصفح وقد يُفقد لو مسحت بياناته.")}</p>
-        {current && <Link href={current.route}>{say("Continue to your next mission", "كمّل مهمتك التالية")} · {current.title[locale]}</Link>}
+    <main className="cloud-page open-access ag-guest-journey" data-guest-journey>
+      <section className="cloud-card" id="free-practice">
+        <GuestCityMap journey={journey} locale={locale} />
         <details>
           <summary>{say("Save future work to an account", "احفظ تقدمك القادم على حسابك")}</summary>
           <p>{say("Guest results stay on this browser as practice.", "نتائج الزائر تفضل على المتصفح كممارسة.")}</p>
           <Link href={`/${locale}/signup?next=${encodeURIComponent(`/${locale}/journey`)}`}>{say("Create account", "اعمل حساب")}</Link>
         </details>
-      </section>
-      <section className="cloud-card" id="free-practice">
-        <h2>{say("Free practice by level", "تدريب حر حسب المستوى")}</h2>
-        <ol>{journey.learningStages.map((level) => <li key={level.id}>
-          <Link href={level.route.includes("?") ? `${level.route}&practice=free` : level.route}>
-            {level.title[locale]}
-          </Link> <bdi>{level.earned}/{level.total}</bdi>
-        </li>)}</ol>
         <details><summary>{say("All foundations missions", "كل مهام الأساسيات")}</summary><ul>
           {bootcampMissions.map((mission) => <li key={mission.id}>
             <Link href={`/${locale}/bootcamp?mission=${mission.id}&practice=free`}>{mission.title[locale]}</Link>

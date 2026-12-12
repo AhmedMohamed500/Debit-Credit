@@ -25,10 +25,11 @@ import { ProfilePhoto } from "@/components/career/profile-photo";
 import { StudentJourneyHome, useStudentJourney } from "@/components/student/student-journey";
 import { OwnerCapitalCase } from "@/components/practice/owner-capital-case";
 import { AccountingCalculator } from "@/components/practice/accounting-calculator";
+import { GameDashboard } from "./approved-game-ui";
 
 type IconType = typeof Inbox;
 
-export function GameHub({ locale }: { locale: Locale }) {
+export function GameHub({ locale, showJourney = false }: { locale: Locale; showJourney?: boolean }) {
   const studentJourney = useStudentJourney();
   const ar = locale === "ar",
     say = (en: string, a: string) => (ar ? a : en),
@@ -76,7 +77,7 @@ export function GameHub({ locale }: { locale: Locale }) {
   const completedMissionIds = done === 3 ? ["first-shift"] : [];
   const unlockedCompanies = companyTiers.filter((item) => companyUnlocked(item.id, passport, completedMissionIds, careerState.assessmentResults));
   const currentCompany = unlockedCompanies.at(-1) ?? companyTiers[0];
-  if (studentJourney)
+  if (showJourney && studentJourney)
     return (
       <>
         <PlatformNav locale={locale} />
@@ -85,7 +86,8 @@ export function GameHub({ locale }: { locale: Locale }) {
     );
   return (
     <main className="platform-page command-game">
-      <PlatformNav locale={locale} />
+      <PlatformNav locale={locale} dashboard />
+      <GameDashboard locale={locale} guest={!studentJourney} />
       <section className="command-shell">
         <aside className="command-rail" aria-label={say("Game navigation", "تنقل اللعبة")}>
           <div className="command-rail-company">

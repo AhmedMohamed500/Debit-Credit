@@ -9,7 +9,7 @@
 - Repository and development branch. [Debit & Credit on GitHub](https://github.com/AhmedMohamed500/Debit-Credit) · [Approved interface branch](https://github.com/AhmedMohamed500/Debit-Credit/tree/codex/approved-gaming-ui-final)
 - Baseline `b86da777374ce03cc82fbf6e3235bd2ab5cce219`, the verified head of [Accounting Assurance V3, PR #57](https://github.com/AhmedMohamed500/Debit-Credit/pull/57). Existing open dependencies run from #49 through #57 in numerical order.
 - Owner reference `codex-clipboard-8c5843c5-9072-4e3c-bcf9-e8bdc9d145e4.png`, SHA-256 `561c2225621547ff39a7a57531e9ae75e979301b7d7d6c5a44ec645a9997d5c3`.
-- The code and screenshot commit is recorded on the branch. [GitHub commits](https://github.com/AhmedMohamed500/Debit-Credit/commits/codex/approved-gaming-ui-final/)
+- Final design and screenshot commit `cbfdd77e900ea9fd1e1a42aacb7fae0c6a53976a`. [GitHub commit](https://github.com/AhmedMohamed500/Debit-Credit/commit/cbfdd77e900ea9fd1e1a42aacb7fae0c6a53976a) · [Draft PR #58](https://github.com/AhmedMohamed500/Debit-Credit/pull/58)
 
 ## Interface audit and browser screenshots
 
@@ -44,6 +44,11 @@ The Arabic baseline and the final captures show the application running in Chrom
 | Guest browser suite | 93 checks, including eight level links, Excel draft storage, Decision Lab and guest PDF/DOCX/TXT |
 | Signed-in browser suite | 107 checks using embedded Postgres on loopback, including account setup, progression, exact resume, CV export, employers and cross-account isolation |
 | Extended accounting browser checks | 13 Foundations, 11 Student Unit and five Level 6 missions, lifecycle, Campaign, Detective, First Shift, Arcade and Money Flow |
-| Visual QA | Arabic RTL and English LTR with light and dark modes at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px |
+| Visual QA | 324 layout checks in Arabic RTL and English LTR with light and dark modes at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px. The corrected map was then checked across the same 36 combinations for overlapping markers and progress controls. |
 
 No production test accounts or databases were used. The implementation introduced no database migration, infrastructure project, subscription or paid dependency. It uses the existing Vercel Preview integration. See the [review scope and release gates](SEASON-01-RELEASE-GATE-REPORT.md) for accounting approval and privacy work.
+
+## Vercel Preview
+
+- Open the deployed dashboard from the [Arabic Preview](https://debit-credit-git-codex-3cca34-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar/game) or [English Preview](https://debit-credit-git-codex-3cca34-ahmed-mohameds-projects-c51bc2cc.vercel.app/en/game). The branch requires an authorized Vercel session. The [build record](https://vercel.com/ahmed-mohameds-projects-c51bc2cc/debit-credit/EumR5DWVQLqNa42XwxpDKACKUrbW) identifies the design commit.
+- The release uses the current Preview project and adds no separately purchased service. Vercel account usage and billing totals were outside this audit.

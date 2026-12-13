@@ -13,8 +13,8 @@ export function CompaniesLanding({ locale }: { locale: Locale }) {
           Debit & Credit
         </Link>
         <nav>
-          <Link href={`/${locale}/career-profile`}>
-            {ar ? "الملف المهني" : "Career portfolio"}
+          <Link href={`/${locale}/employers/demo`}>
+            {ar ? "جرّب بوابة الشركات" : "Try the employer demo"}
           </Link>
           <Link href={`/${locale}/employer/candidates`}>
             {ar ? "اكتشاف المرشحين" : "Discover candidates"}
@@ -35,6 +35,9 @@ export function CompaniesLanding({ locale }: { locale: Locale }) {
           href={`/${locale}/employer/candidates`}
         >
           {ar ? "ابدأ اكتشاف المرشحين" : "Open talent discovery"}
+        </Link>
+        <Link href={`/${locale}/employers/demo`}>
+          {ar ? "جرّب البحث ببيانات افتراضية" : "Try search with fictional profiles"}
         </Link>
       </section>
       <section className="company-editor">

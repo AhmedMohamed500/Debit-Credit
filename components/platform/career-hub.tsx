@@ -52,6 +52,9 @@ export function CareerHub({ locale }: { locale: Locale }) {
           <p>{say("Do real accounting work, build evidence, and unlock the next role and company.", "نفّذ شغلًا محاسبيًا حقيقيًا وابنِ أدلة وافتح الدور والشركة التالية.")}</p>
         </div>
         <aside>
+          <Link href={`/${locale}/career-profile`}>
+            {say("Career Profile", "ملفي المهني")}<Arrow />
+          </Link>
           <small>{say("CURRENT POSITION", "وضعك الحالي")}</small>
           <strong>{rank}</strong>
           <b>{persona}</b>
@@ -62,6 +65,8 @@ export function CareerHub({ locale }: { locale: Locale }) {
         </aside>
       </header>
       <section className="career-command-grid">
+        <Link href={`/${locale}/career-league/placement`}>{say("Placement assessment", "تحديد المستوى")}<Arrow /></Link>
+        <Link href={`/${locale}/career-league/corporate-bridge?practice=free`}>{say("Corporate Bridge", "التدريب المؤسسي")}<Arrow /></Link>
         <Link href={`/${locale}/career-league/jobs`}>
           <BriefcaseBusiness />
           <span>

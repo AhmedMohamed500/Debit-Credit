@@ -8,24 +8,23 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  Home,
   Map,
   Star,
   Trophy,
 } from "lucide-react";
 import type { Locale } from "@/types";
-import { foundationEntries, getBootcampMission } from "@/lib/bootcamp/catalog";
+import { bootcampMissions, foundationEntries, getBootcampMission } from "@/lib/bootcamp/catalog";
+import { PlatformNav } from "./platform-nav";
 import {
   bootcampMissionReady,
   completeBootcampMission,
   createBootcampState,
   currentFoundationTask,
-  foundationXp,
   isBootcampMissionUnlocked,
   submitFoundationTask,
 } from "@/lib/bootcamp/engine";
@@ -49,6 +48,7 @@ import {
 const serverState = createBootcampState();
 export function AccountingBootcamp({ locale }: { locale: Locale }) {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const identity = useCloudIdentity();
   const free = !identity && searchParams.get("practice") === "free";
   const ar = locale === "ar",
@@ -61,6 +61,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
       () => serverState,
     );
   const practiceMode = free ? "practice" : "guided";
+  const requestedMission = searchParams.get("mission") as BootcampMissionId | null;
   const betaStartRecorded = useRef(false);
   const [screen, setScreen] = useState<"map" | "mission" | "result">("map"),
     [feedback, setFeedback] = useState<{
@@ -91,23 +92,30 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     void recordCloudBetaEvent("first_mission_started").catch(() => {});
   }, [mission.id, screen]);
   useEffect(() => {
-    const requested = searchParams.get("mission") as BootcampMissionId | null;
+    const saved = repo.get();
+    const requested = requestedMission;
     if (
       !requested ||
       !getBootcampMission(requested) ||
-      (!free && !isBootcampMissionUnlocked(state, requested))
-    )
+      (!free && !isBootcampMissionUnlocked(saved, requested))
+    ) {
+      setScreen("map");
       return;
-    if (state.currentMissionId !== requested)
-      repo.save({ ...state, currentMissionId: requested });
+    }
+    if (saved.currentMissionId !== requested)
+      repo.save({ ...saved, currentMissionId: requested });
     setScreen("mission");
-  }, [free, repo, searchParams, state]);
+    setFeedback(null);
+    setHint(false);
+  }, [free, repo, requestedMission]);
+  const missionPath = (id: BootcampMissionId) => `/${locale}/bootcamp?mission=${id}${free ? "&practice=free" : ""}`;
   const open = (id: BootcampMissionId) => {
     if (!free && !isBootcampMissionUnlocked(state, id)) return;
     repo.save({ ...state, currentMissionId: id });
     setScreen("mission");
     setFeedback(null);
     setHint(false);
+    router.replace(missionPath(id), { scroll: false });
     window.scrollTo(0, 0);
   };
   const submit = async (response: FoundationResponse) => {
@@ -168,7 +176,21 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
       void recordCloudBetaEvent("first_mission_completed").catch(() => {});
     window.dispatchEvent(new Event("student-progress-changed"));
     setFeedback(null);
-    setScreen(!free && mission.id === "mizan-boss" ? "result" : "map");
+    if (!free && mission.id === "mizan-boss") {
+      setScreen("result");
+      window.scrollTo(0, 0);
+      return;
+    }
+    const earlierGuestIds = free ? new BrowserBootcampRepository().get().completedMissionIds : [];
+    const completedIds = new Set([...earlierGuestIds, ...next.completedMissionIds]);
+    const following = bootcampMissions.find((item) => !completedIds.has(item.id));
+    if (following) {
+      repo.save({ ...next, currentMissionId: following.id });
+      router.replace(missionPath(following.id));
+    } else {
+      router.push(`/${locale}/journey`);
+    }
+    window.scrollTo(0, 0);
     window.scrollTo(0, 0);
   };
   const continueTask = () => {
@@ -176,93 +198,10 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     setHint(false);
   };
   return (
-    <main className="fdn-page" dir={ar ? "rtl" : "ltr"}>
-      <aside className="fdn-sidebar">
-        <Link href={`/${locale}`} className="fdn-brand">
-          <span className="fdn-brand-mark">▟</span>
-          <b>Debit &amp; Credit</b>
-          <small>by Money Coder</small>
-        </Link>
-        <nav aria-label={say("Foundation navigation", "تنقل الأساسيات")}>
-          <Link href={`/${locale}`}>
-            <Home />
-            {say("Home", "الرئيسية")}
-          </Link>
-          <Link href={`/${locale}/bootcamp/excel-foundations`}>
-            <Star />
-            {say("Excel Foundations", "أساسيات Excel")}
-          </Link>
-          <button
-            aria-pressed={screen === "map"}
-            onClick={() => setScreen("map")}
-          >
-            <Map />
-            {say("Missions", "المراحل")}
-          </button>
-          <button
-            onClick={() => {
-              setScreen("map");
-              document.querySelector(".fdn-map-bottom")?.scrollIntoView();
-            }}
-          >
-            <Star />
-            {say("Progress", "تقدمي")}
-          </button>
-          {state.mizanUnlocked && (
-            <Link href={`/${locale}/game/first-shift`}>
-              <Trophy />
-              {say("First shift", "أول وردية")}
-            </Link>
-          )}
-        </nav>
-        <div className="fdn-sidebar-profile">
-          <b>{say("Foundation learner", "متعلم الأساسيات")}</b>
-          <span>{foundationXp(state)} XP</span>
-          <small>
-            {say("Learning, not employment experience", "تعلم وليس خبرة عمل")}
-          </small>
-        </div>
-      </aside>
+    <>
+    <PlatformNav locale={locale} />
+    <main className="fdn-page fdn-unified" dir={ar ? "rtl" : "ltr"}>
       <div className="fdn-main">
-        <header className="fdn-topbar">
-          <button onClick={() => setScreen("map")}>
-            <span className="fdn-brand-mark">▟</span>Debit &amp; Credit
-          </button>
-          <span dir={ar ? "rtl" : "ltr"}>
-            {say("Stage 0", "المرحلة 0")} ·{" "}
-            {screen === "mission" ? (
-              <>
-                {say("Mission", "المهمة")}{" "}
-                {mission.order === 13 ? (
-                  say("Boss", "النهائية")
-                ) : (
-                  <bdi>{mission.order}</bdi>
-                )}
-              </>
-            ) : (
-              <bdi dir="ltr">
-                {
-                  state.completedMissionIds.filter((id) => id !== "mizan-boss")
-                    .length
-                }{" "}
-                / 12
-              </bdi>
-            )}
-          </span>
-          <progress
-            aria-label={say("Stage progress", "تقدم المرحلة")}
-            value={
-              state.completedMissionIds.filter((id) => id !== "mizan-boss")
-                .length
-            }
-            max={12}
-          />
-          <span className="fdn-xp">
-            <Star />
-            {foundationXp(state)} XP
-          </span>
-          <Link href={`/${ar ? "en" : "ar"}/bootcamp`}>{ar ? "EN" : "AR"}</Link>
-        </header>
         {screen === "map" ? (
           <FoundationWorldMap locale={locale} state={state} onOpen={open} free={free} />
         ) : screen === "result" ? (
@@ -293,9 +232,9 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
                 </p>
                 <Link
                   className="fdn-primary"
-                  href={`/${locale}/game/first-shift`}
+                  href={`/${locale}/journey`}
                 >
-                  {say("Start your first shift", "ابدأ أول وردية")}
+                  {say("Continue my journey", "كمّل رحلتي")}
                   <Arrow />
                 </Link>
               </div>
@@ -308,17 +247,17 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
             aria-labelledby="foundation-title"
           >
             <header className="fdn-mission-heading">
-              <button className="fdn-back" onClick={() => setScreen("map")}>
+              <Link className="fdn-back" href={`/${locale}/journey`}>
                 <Map />
                 {say("World map", "خريطة الرحلة")}
-              </button>
+              </Link>
               <span>
                 {mission.order === 13 ? (
                   say("FINAL BOSS", "المهمة النهائية")
                 ) : (
                   <>
                     {say("MISSION", "المهمة")}{" "}
-                    <bdi dir="ltr">{mission.order} / 12</bdi>
+                    <bdi dir="ltr">{mission.order} / {bootcampMissions.length}</bdi>
                   </>
                 )}
               </span>
@@ -491,5 +430,6 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
         </footer>
       </div>
     </main>
+    </>
   );
 }

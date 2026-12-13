@@ -3,7 +3,6 @@ import type { Locale } from "@/types";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { GameHub } from "@/components/platform/game-hub";
 import { backendConfigured } from "@/lib/server/security/env";
 import { requireUser } from "@/lib/server/auth/guards";
 import { HttpError } from "@/lib/server/security/http";
@@ -45,7 +44,7 @@ export default async function Page({
   const personal = await personalFor(user.id);
   if (!personal.data)
     redirect(
-      `/${locale}/student-profile?next=${encodeURIComponent(`/${locale}`)}`,
+      `/${locale}/student-profile?next=${encodeURIComponent(`/${locale}/game`)}`,
     );
-  return <GameHub locale={locale} showJourney />;
+  redirect(`/${locale}/game`);
 }

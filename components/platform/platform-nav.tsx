@@ -1,125 +1,96 @@
 "use client";
+
 import Link from "next/link";
 import {
-  Building2,
-  CircleUserRound,
-  FileSpreadsheet,
-  Gamepad2,
-  Globe2,
-  GraduationCap,
-  Home,
-  Menu,
-  Route,
-  Scale,
-  Settings,
-  ShieldCheck,
-  Trophy,
-  Workflow,
-  X,
-  type LucideIcon,
+  Building2, CircleUserRound, FileSpreadsheet, Globe2, GraduationCap,
+  Home, Menu, Route, Trophy, Workflow, X,
 } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./theme-provider";
+import { useCloudIdentity } from "@/components/cloud/session-boundary";
+import { activityLocation, firstMission, primarySections, sectionFor } from "@/lib/platform/student-navigation";
 import type { Locale } from "@/types";
-import { useStudentJourney } from "@/components/student/student-journey";
 
-export function PlatformNav({
-  locale,
-  marketing = false,
-  dashboard = false,
-}: {
-  locale: Locale;
-  marketing?: boolean;
-  dashboard?: boolean;
-}) {
-  const ar = locale === "ar",
-    path = usePathname(),
-    [open, setOpen] = useState(false);
-  const guided = Boolean(useStudentJourney());
-  const main: [string, LucideIcon, string, string][] = [
-        ["/game", Home, "الرئيسية", "Dashboard"],
-        ["/journey", Route, "رحلتي", "My journey"],
-        ["/game/student", Gamepad2, "المهام", "Missions"],
-        ["/academy", GraduationCap, "الأكاديمية", "Academy"],
-        ["/account-guide", Building2, "مدينة الحسابات", "Account City"],
-        ["/academy#decision-lab", Scale, "معمل القرار", "Decision Lab"],
-        ["/bootcamp/excel-foundations", FileSpreadsheet, "Excel Lab", "Excel Lab"],
-        ["/competition", Trophy, "المنافسة", "Competition"],
-        ["/career-profile", CircleUserRound, "ملفي المهني", "Career profile"],
-        ["/career-profile/skills", ShieldCheck, "مهاراتي", "My skills"],
-        ["/account", Settings, "الحساب", "Account"],
-      ];
-  const items: [string, LucideIcon, string, string][] = marketing
-    ? [
-        [`/${locale}`, Home, "الرئيسية", "Home"],
-        ["#features", Workflow, "المميزات", "Features"],
-        ["#journey", Route, "الرحلة التدريبية", "Training journey"],
-        [`/${locale}/competition`, Trophy, "المنافسة", "Competition"],
-        [`/${locale}/bootcamp/excel-foundations`, FileSpreadsheet, "Excel Lab", "Excel Lab"],
-        [`/${locale}/career-profile`, CircleUserRound, "الملف المهني", "Career profile"],
-        ["#employer-discovery", Building2, "للشركات", "For companies"],
-      ]
-    : main.filter(([route]) => !dashboard || !["/academy", "/account-guide", "/bootcamp/excel-foundations"].includes(route))
-      .map(([route, Icon, a, e]) => [`/${locale}${route}`, Icon, a, e]);
+const sectionIcons = { home: Home, journey: Route, practice: GraduationCap, competition: Trophy, career: CircleUserRound };
+
+export function ActivityLanguageLink({ locale }: { locale: Locale }) {
+  const path = usePathname() || `/${locale}`;
+  const other = locale === "ar" ? "en" : "ar";
+  return <a
+    className="platform-lang"
+    href={path.replace(/^\/(ar|en)/, `/${other}`)}
+    hrefLang={other}
+    aria-label={other === "en" ? "Switch to English" : "التحويل إلى العربية"}
+    onClick={(event) => {
+      event.preventDefault();
+      const { pathname, searchParams, hash } = new URL(window.location.href);
+      window.location.assign(activityLocation(pathname, searchParams, other, hash));
+    }}
+  >{other === "en" ? "EN" : "ع"}</a>;
+}
+
+export function PlatformNav({ locale, marketing = false }: { locale: Locale; marketing?: boolean }) {
+  const ar = locale === "ar";
+  const path = usePathname() || `/${locale}`;
+  const active = sectionFor(path);
+  const identity = useCloudIdentity();
+  const [open, setOpen] = useState(false);
+  const navigationId = useId();
+  const toggleId = useId();
+  const items = marketing ? [
+    { href: `/${locale}`, Icon: Home, label: ar ? "الرئيسية" : "Home", current: true },
+    { href: "#features", Icon: Workflow, label: ar ? "المميزات" : "Features" },
+    { href: "#journey", Icon: Route, label: ar ? "الرحلة التدريبية" : "Training journey" },
+    { href: `/${locale}/competition`, Icon: Trophy, label: ar ? "المنافسة" : "Competition" },
+    { href: `/${locale}/bootcamp/excel-foundations`, Icon: FileSpreadsheet, label: "Excel Lab" },
+    { href: `/${locale}/career-profile`, Icon: CircleUserRound, label: ar ? "الملف المهني" : "Career profile" },
+    { href: "#employer-discovery", Icon: Building2, label: ar ? "للشركات" : "For companies" },
+  ] : primarySections.map(({ id, path, label }) => ({
+    href: `/${locale}${path}`, Icon: sectionIcons[id], label: label[locale], current: active === id,
+  }));
   return (
     <header className={`platform-nav ${marketing ? "marketing-nav" : ""}`}>
-      <Link className="platform-brand" href={`/${locale}`}>
+      <Link className="platform-brand" href={`/${locale}${marketing ? "" : "/game"}`}>
         {marketing ? <i>▂▅▇</i> : <i className="ag-brand-bars" aria-hidden="true"><span /><span /><span /></i>}
-        <span>
-          <b>Debit & Credit</b>
-          <small>by Money Coder</small>
-        </span>
+        <span><b>Debit & Credit</b><small>by Money Coder</small></span>
       </Link>
-      <nav className={open ? "open" : ""} id={marketing ? "landing-navigation" : undefined}
+      <nav className={open ? "open" : ""} id={marketing ? "landing-navigation" : navigationId}
         aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}
-        onKeyDown={marketing ? (event) => {
+        onKeyDown={(event) => {
           if (event.key === "Escape" && open) {
             setOpen(false);
-            document.getElementById("landing-menu-toggle")?.focus();
+            document.getElementById(marketing ? "landing-menu-toggle" : toggleId)?.focus();
           }
-        } : undefined}>
-        {items.map(([href, Icon, a, e]) => (
-          <Link
-            key={`${String(href)}-${e}`}
-            className={path === href || (guided && href === `/${locale}/journey` && path === `/${locale}`) ? "active" : ""}
-            href={String(href)}
-            onClick={() => setOpen(false)}
-          >
-            {!marketing && <Icon />}
-            {ar ? a : e}
+        }}>
+        {items.map(({ href, Icon, label, current }) => (
+          <Link key={href} className={current ? "active" : ""} aria-current={current ? "page" : undefined}
+            href={href} onClick={() => setOpen(false)}>
+            {!marketing && <Icon aria-hidden="true" />}{label}
           </Link>
         ))}
-        {!marketing && <ThemeToggle compact />}
-        <Link
-          className="platform-lang"
-          href={`/${ar ? "en" : "ar"}${marketing ? "" : path.replace(/^\/(ar|en)/, "")}`}
-        >
-          {marketing && <Globe2 aria-hidden="true" />}
-          {ar ? "EN" : "ع"}
-        </Link>
-        {marketing ? (
-          <>
-            <Link className="marketing-login" href={`/${locale}/login`}>
-              <CircleUserRound aria-hidden="true" />
-              {ar ? "تسجيل الدخول" : "Sign in"}
-            </Link>
-            <Link className="marketing-start" href={`/${locale}/journey`}>
-              {ar
-                ? "ابدأ رحلتك"
-                : "Start your journey"}
-            </Link>
-          </>
-        ) : null}
+        {marketing && <>
+          <Link className="platform-lang" href={`/${ar ? "en" : "ar"}`}><Globe2 aria-hidden="true" />{ar ? "EN" : "ع"}</Link>
+          <Link className="marketing-login" href={`/${locale}/login`}>
+            <CircleUserRound aria-hidden="true" />{ar ? "تسجيل الدخول" : "Sign in"}
+          </Link>
+          <Link className="marketing-start" href={`/${locale}${firstMission}`}>
+            {ar ? "ابدأ أول مهمة محاسبية" : "Start Your First Accounting Mission"}
+          </Link>
+        </>}
       </nav>
-      <button
-        className="platform-menu"
-        id={marketing ? "landing-menu-toggle" : undefined}
-        aria-controls={marketing ? "landing-navigation" : undefined}
-        aria-expanded={open}
+      {!marketing && <div className="platform-utilities">
+        <Link href={identity ? `/${locale}/account` : `/${locale}/login?next=${encodeURIComponent(path)}`}
+          aria-label={identity ? (ar ? "إعدادات الحساب والخصوصية" : "Account and privacy settings") : (ar ? "تسجيل الدخول" : "Sign in")}>
+          <CircleUserRound aria-hidden="true" />
+        </Link>
+        <ThemeToggle compact />
+        <ActivityLanguageLink locale={locale} />
+      </div>}
+      <button className="platform-menu" id={marketing ? "landing-menu-toggle" : toggleId}
+        aria-controls={marketing ? "landing-navigation" : navigationId} aria-expanded={open}
         onClick={() => setOpen(!open)}
-        aria-label={open ? (ar ? "إغلاق" : "Close") : ar ? "القائمة" : "Menu"}
-      >
+        aria-label={open ? (ar ? "إغلاق" : "Close") : ar ? "القائمة" : "Menu"}>
         {open ? <X /> : <Menu />}
       </button>
     </header>

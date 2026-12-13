@@ -10,6 +10,7 @@ import { activeStage, balances, candidateEvidence, company, continueMission, edi
 import { archiveLegacyEducation, useGame } from "@/lib/campaign/store";
 import type { Account, Words } from "@/lib/campaign/model";
 import type { Locale } from "@/types";
+import { PlatformNav } from "@/components/platform/platform-nav";
 import { ProfilePhoto } from "@/components/career/profile-photo";
 
 export function GameApp({ locale, view = "office" }: { locale: Locale; view?: "office" | "campaign-desk" | "campaign" | "arena" | "profile" | "employer" }) {
@@ -71,18 +72,13 @@ function LegacyGameApp({ locale, view }: { locale: Locale; view: "office" | "cam
   if (!ready) return <div className="office-loading">{say("Opening your desk…", "بنفتح مكتبك…")}</div>;
   return (
     <div className={`mizan-game ${s.upgrades.includes("lamp") ? "office-lit" : ""} ${s.upgrades.includes("organizer") ? "office-organized" : ""} ${s.active ? "playing" : ""}`} dir={ar ? "rtl" : "ltr"}>
-      <header className="mizan-top">
-        <Link href={`/${locale}`} className="mizan-brand">
-          D<span>&</span>C <small>by Money Coder</small>
-        </Link>
+      <PlatformNav locale={locale} />
+      <header className="mizan-top ag-workspace-context">
         <span className="company-wordmark">
           MIZAN <small>{say("TRADING · YOUR COMPANY", "للتجارة · شركتك")}</small>
         </span>
-        <Link className="language-switch" href={`/${locale}/account-guide`} target="_blank" rel="noopener noreferrer">
+        <Link className="language-switch" href={`/${locale}/account-guide?return=${encodeURIComponent(`/${locale}/campaign/desk`)}`} target="_blank" rel="noopener noreferrer">
           {say("Nature of Accounts", "طبيعة الحسابات")}
-        </Link>
-        <Link className="language-switch" href={`/${ar ? "en" : "ar"}${view === "office" ? "/campaign/desk" : `/${view === "employer" ? "companies" : view}`}`}>
-          {ar ? "EN" : "عربي"}
         </Link>
       </header>
       {view !== "employer" && (
@@ -378,10 +374,10 @@ function LegacyGameApp({ locale, view }: { locale: Locale; view: "office" | "cam
                                 <small>{r ? `${r.bestScore}% · ${"★".repeat(r.stars)} · ${say("first", "الأولى")} ${r.firstScore}%` : open ? say("Ready at your desk", "جاهزة على مكتبك") : say("Previous case mastery ≥70% required", "مطلوب إتقان المواجهة السابقة ≥٧٠٪")}</small>
                               </div>
                               {open ? (
-                                <Link href={`/${locale}/campaign/desk`} onClick={() => change((st) => startMission(st, m.id))}>
+                                <a href={`/${locale}/campaign/desk`} onClick={() => change((st) => startMission(st, m.id))}>
                                   {s.active ? say("Resume", "كمّل") : r ? say("Replay", "إعادة") : say("Play", "العب")}
                                   <ChevronRight />
-                                </Link>
+                                </a>
                               ) : null}
                             </div>
                           );
@@ -509,7 +505,7 @@ function LegacyGameApp({ locale, view }: { locale: Locale; view: "office" | "cam
           </>
         )}
       </main>
-      <nav className="office-nav" aria-label={say("Game navigation", "تنقل اللعبة")}>
+      <nav className="office-nav" aria-label={say("Simulation tools", "أدوات المحاكاة")}>
         {nav.map(([path, Icon, label]) => (
           <Link key={path} href={`/${locale}/${path}`} aria-current={(view === "office" && path === "campaign/desk") || view === path ? "page" : undefined}>
             <Icon />

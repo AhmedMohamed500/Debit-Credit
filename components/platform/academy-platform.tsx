@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpenCheck, Building2, Calculator, CheckCircle2, FileText, GraduationCap, Landmark, Scale } from "lucide-react";
+import { BookOpenCheck, Building2, Calculator, FileText, GraduationCap, Landmark, Scale } from "lucide-react";
 import type { Locale } from "@/types";
 import { PlatformNav } from "./platform-nav";
 import { AccountingWorkbench } from "@/components/academy/accounting-workbench";
@@ -8,41 +8,50 @@ import { workbenchCases } from "@/lib/accounting/workbench";
 import { academyPracticeLessons } from "@/lib/accounting/academy-lessons";
 import { lifecycles } from "@/lib/accounting/lifecycle-cases";
 import { academyCourses, academyLessonCount } from "@/data/academy";
+import { accountLearningGuide } from "@/data/account-learning-guide";
 import "@/app/account-city-practice.css";
 
 export function AcademyPlatform({ locale }: { locale: Locale }) {
   const ar = locale === "ar";
-  const Arrow = ar ? ArrowLeft : ArrowRight;
   const say = (en: string, arabic: string) => (ar ? arabic : en);
   const catalog = [
-    {
-      icon: BookOpenCheck,
-      title: say("Accounting Foundations", "أساسيات المحاسبة"),
-      description: say("Accounting equation, account nature, debit and credit with interactive lessons.", "المعادلة المحاسبية وطبيعة الحسابات والمدين والدائن في دروس تفاعلية."),
-      href: `/${locale}/bootcamp?mission=business-world`,
-    },
-    {
-      icon: FileText,
-      title: say("Journal Practice", "تدريب القيود اليومية"),
-      description: say("Practice supported entries without claiming professional verification.", "تدرّب على القيود المؤيدة دون ادعاء توثيق مهني."),
-      href: `/${locale}/game/student?focus=journal-capital&practice=free`,
-    },
-    {
-      icon: Calculator,
-      title: say("Nature of Accounts", "طبيعة الحسابات"),
-      description: say("Use the shared account catalog as a learning and workplace reference.", "استخدم دليل الحسابات المشترك كمرجع للتعلم والعمل."),
-      href: `/${locale}/account-guide`,
-    },
-  ];
+    [say("Accounting knowledge", "المعرفة المحاسبية"), BookOpenCheck, [
+      ["/account-guide", say("Account City", "مدينة الحسابات"), say(`Search ${accountLearningGuide.length} accounts and compare related accounts and references.`, `ابحث في ${accountLearningGuide.length} حسابًا وقارن الحسابات المرتبطة ومراجعها.`)],
+      ["#lessons", say("Academy lessons", "دروس الأكاديمية"), say("Short lessons with examples and an exercise.", "دروس قصيرة بأمثلة وتمرين تطبيقي.")],
+    ]],
+    [say("Accounting labs", "المعامل المحاسبية"), Scale, [
+      ["#decision-lab", say("Decision Lab", "معمل القرار"), say("Inspect evidence and choose the accounting treatment.", "افحص الأدلة واختر المعالجة المحاسبية.")],
+      ["#account-lifecycle", say("Account Lifecycle", "دورة حياة الحساب"), say("Follow entries and balances through related events.", "تابع القيود والأرصدة عبر أحداث مترابطة.")],
+      ["/bootcamp/excel-foundations", say("Excel Accounting Lab", "معمل Excel المحاسبي"), say("Build and check a worksheet in five stages.", "جهّز وراجع ورقة عمل في خمس مراحل.")],
+      ["/game/bank-reconciliation", say("Bank Reconciliation", "التسوية البنكية"), say("Compare bank and book balances and account for differences.", "قارن رصيد البنك بالدفاتر وعالج الفروق.")],
+      ["/money-flow", say("Money Flow", "حركة الأموال"), say("Trace the movement behind a transaction.", "تتبّع حركة الأموال في العملية.")],
+    ]],
+    [say("Practical work", "العمل التطبيقي"), FileText, [
+      ["/campaign", say("Accounting Campaign", "الحملة المحاسبية"), say("Work through the existing company case files.", "اشتغل على ملفات الحالات في محاكاة الشركة.")],
+      ["/detective", say("Accounting Detective", "التحقيق المحاسبي"), say("Investigate documents, detect errors and choose a correction.", "حقّق في المستندات واكتشف الأخطاء واختر التصحيح.")],
+      ["/arena", say("Accounting Arcade", "تمارين المحاسبة السريعة"), say("Practise individual skills in short local exercises.", "درّب مهاراتك في تمارين محلية قصيرة.")],
+      ["/challenges", say("Accounting Challenges", "التحديات المحاسبية"), say("Try document and journal challenges at your pace.", "جرّب تحديات المستندات والقيود بالسرعة المناسبة لك.")],
+    ]],
+  ] as const;
   const lessonIcons = [BookOpenCheck, Building2, FileText, Scale, Landmark, Calculator];
   return (
     <main className="platform-page academy-platform">
       <PlatformNav locale={locale} />
       <header className="ag-section-banner ag-academy-banner">
-        <h1><GraduationCap />{say("Accounting Academy", "الأكاديمية المحاسبية")}</h1>
-        <p>{say("Practice accounting concepts on realistic transactions with source documents and journals.", "طبّق المفاهيم المحاسبية على معاملات واقعية بمستندات وقيود.")}</p>
+        <h1><GraduationCap />{say("Practice Labs", "التدريب الحر")}</h1>
+        <p>{say("Choose an optional exercise, or return to your next mission.", "اختار تدريبًا اختياريًا، أو ارجع لمهمتك التالية.")}{" "}
+          <Link href={`/${locale}/journey`}>{say("My Journey", "رحلتي")}</Link></p>
       </header>
-      <section className="ag-academy-selection">
+      <section className="academy-catalog ag-practice-catalog" aria-label={say("Practice activities", "أنشطة التدريب الحر")}>
+        <div>{catalog.map(([title, Icon, items]) => <article key={title}>
+          <header><Icon aria-hidden /><h2>{title}</h2></header>
+          <ul>{items.map(([path, name, description]) => <li key={path}>
+            <Link href={path.startsWith("#") ? path : `/${locale}${path}`}>{name}</Link>
+            <p>{description}</p>
+          </li>)}</ul>
+        </article>)}</div>
+      </section>
+      <section className="ag-academy-selection" id="lessons">
         <div className="ag-academy-art"><b>{say("From foundations to practice", "من الأساسيات إلى التطبيق")}</b></div>
         <div>
           <header>
@@ -63,47 +72,16 @@ export function AcademyPlatform({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
-      <section className="academy-catalog" aria-label={say("Available learning catalog", "مكتبة التعلم المتاحة")}>
-        <header>
-          <h2>{say("Foundations and references", "الأساسيات والمراجع")}</h2>
-        </header>
-        <div>
-          {catalog.map((item) => {
-            const Icon = item.icon;
-            return (
-              <article key={item.href}>
-                <Icon />
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-                <Link href={item.href} aria-label={item.title}>{say("Open", "افتح")}<Arrow /></Link>
-              </article>
-            );
-          })}
-        </div>
-      </section>
       <section className="academy-foundation academy-decision-lab" id="decision-lab">
         <header className="ag-section-banner ag-decision-banner">
           <h2><Scale />{say("Accounting decision lab", "معمل القيود والقرار")}</h2>
-          <p>{say(`Inspect evidence and make the accounting decision in ${workbenchCases.length} cases.`, `افحص المستندات واتخذ القرار المحاسبي في ${workbenchCases.length} حالة.`)}</p>
+          <p>{say(`Explore ${workbenchCases.length} training files, including standalone cases and lifecycle events.`, `استكشف ${workbenchCases.length} ملف تدريب، منها حالات مستقلة وأحداث ضمن دورات الحساب.`)}</p>
         </header>
         <AccountingWorkbench cases={workbenchCases} locale={locale} scope="academy" />
       </section>
       <section className="academy-foundation" id="account-lifecycle">
         <h2>{say("Account lifecycle simulator", "محاكي دورة الحساب")}</h2>
         <AccountLifecycle locale={locale} />
-      </section>
-      <section className="academy-foundation">
-        <div>
-          <span>{say("FOUNDATION RULE", "قاعدة الأساس")}</span>
-          <h2>{say("Professional cases come after correct fundamentals.", "الحالات المهنية تأتي بعد فهم الأساسيات.")}</h2>
-          <p>{say("The same 197-account catalog powers learning and workplace reference. No duplicate account catalog was created.", "دليل الحسابات نفسه الذي يضم 197 حسابًا يخدم التعلم ومرجع العمل. لم يُنشأ دليل حسابات مكرر.")}</p>
-        </div>
-        <div>
-          <CheckCircle2 /><b>{say("Accounting equation", "المعادلة المحاسبية")}</b>
-          <CheckCircle2 /><b>{say("Nature of accounts", "طبيعة الحسابات")}</b>
-          <CheckCircle2 /><b>{say("Debit and credit", "المدين والدائن")}</b>
-          <CheckCircle2 /><b>{say("Source documents", "المستندات")}</b>
-        </div>
       </section>
     </main>
   );

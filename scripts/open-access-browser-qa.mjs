@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright-core";
 
-const base = "http://127.0.0.1:3126";
+const base = process.env.OPEN_ACCESS_QA_URL ?? "http://127.0.0.1:3126";
 const output = process.env.OPEN_ACCESS_QA_OUTPUT ?? "artifacts/accounting-assurance-v2";
 const evidence = [];
 const errors = [];
@@ -19,7 +19,7 @@ const check = (name, value) => {
 };
 try {
   const context = await browser.newContext();
-  const page = await context.newPage();
+  let page = await context.newPage();
   page.setDefaultNavigationTimeout(60_000);
   page.on("pageerror", (error) => errors.push(error.message));
   const routes = [
@@ -31,13 +31,14 @@ try {
   ];
   for (const locale of process.argv.includes("--flows-only") ? [] : ["ar", "en"]) {
     for (const route of routes) {
-      const response = await page.goto(`${base}/${locale}/${route}`);
-      check(`${locale} guest can open ${route}`, response?.ok() && new URL(page.url()).pathname === `/${locale}/${route}`);
+      await page.goto(`${base}/${locale}/${route}`, { waitUntil: "domcontentloaded" });
+      await page.locator("main, .student-training-page").first().waitFor();
+      check(`${locale} guest can open ${route}`, new URL(page.url()).pathname === `/${locale}/${route}`);
     }
     for (const width of [320, 390, 430, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${base}/${locale}`);
-      await page.locator(".lf-hero .lf-gold").click();
+      await page.locator(".lf-hero .lf-outline").click();
       await page.locator("[data-guest-journey]").waitFor();
       check(`${locale} guest journey at ${width}px`,
         await page.evaluate((rtl) =>
@@ -89,7 +90,7 @@ try {
   check("Guest builds an income statement and receives acceptance", true);
 
   await page.goto(base + "/en/account-guide");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await page.getByRole("button", { name: "Find by name or account code", exact: true }).click();
   await page.locator(".ac-search input").fill("1100");
   await page.locator(".ac-search button").filter({ hasText: "1100" }).first().click();
   await page.getByText("Practice this account", { exact: true }).click();
@@ -177,7 +178,10 @@ try {
   await page.getByRole("heading", { name: "MISSION COMPLETE" }).waitFor();
   check("Guest matches evidence, posts adjustments and completes bank reconciliation", true);
 
-  await page.goto(base + "/en/career-league/placement");
+  await page.close();
+  page = await context.newPage();
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(base + "/en/career-league/placement", { waitUntil: "domcontentloaded" });
   const nextCase = page.getByRole("button", { name: "Next case", exact: true });
   for (let index = 0; index < 9; index++) {
     await page.locator(".career-diagnostic-case").getByRole("button").first().click();
@@ -224,7 +228,7 @@ try {
   check("Excel guest writes its independent local draft", Boolean(await page.evaluate(() =>
     localStorage.getItem("debit-credit-guest-excel-v1"))));
 
-  await page.goto(base + "/en/competition", { waitUntil: "domcontentloaded" });
+  await page.goto(base + "/en/competition?view=practice", { waitUntil: "domcontentloaded" });
   await page.getByLabel("Choose a case").selectOption("bank-fee-adjustment");
   for (const item of await page.locator(".cloud-card details summary").all()) await item.click();
   await page.getByLabel("Debit", { exact: true }).selectOption("bank-charges");

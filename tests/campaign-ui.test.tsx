@@ -103,24 +103,11 @@ describe("Chapter 1 cinematic First Day UI", () => {
     (locale) => {
       const { container } = render(<GameApp locale={locale} />);
       expect(container.querySelectorAll(".shift-navigation")).toHaveLength(1);
-      fireEvent.click(container.querySelector(".shift-career-menu summary")!);
-      expect(
-        screen.getByRole("link", {
-          name: locale === "ar" ? "بروفايلي" : "My profile",
-        }),
-      ).toHaveAttribute("href", `/${locale}/career-profile`);
-      expect(
-        screen.getByRole("link", { name: "English CV" }),
-      ).toHaveAttribute("href", `/${locale}/career-profile/cv`);
-      expect(
-        screen.getByRole("link", {
-          name: locale === "ar" ? "أدلة مهاراتي" : "Skill evidence",
-        }),
-      ).toHaveAttribute("href", `/${locale}/career-profile/skills`);
-      expect(container.querySelector(".shift-language")).toHaveAttribute(
-        "href",
-        `/${locale === "ar" ? "en" : "ar"}/game/first-shift`,
-      );
+      const nav = container.querySelector(".platform-nav nav")!;
+      expect(nav.querySelectorAll("a")).toHaveLength(5);
+      expect(nav.querySelector(`a[href="/${locale}/career-profile"]`)).toBeTruthy();
+      expect(container.querySelector(".shift-breadcrumb a[href*='return=first-day']")).toBeTruthy();
+      expect(container.querySelector(".platform-lang")).toHaveAttribute("hreflang", locale === "ar" ? "en" : "ar");
       enterShift();
       expect(container.querySelectorAll(".shift-navigation")).toHaveLength(1);
       expect(container.querySelector(".fd-manager-scene")).toBeNull();

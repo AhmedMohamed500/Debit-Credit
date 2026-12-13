@@ -13,9 +13,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
-  Award,
   BookOpen,
-  BriefcaseBusiness,
   Check,
   ChevronDown,
   CircleHelp,
@@ -27,13 +25,13 @@ import {
   Medal,
   RotateCcw,
   Search,
-  Settings,
   ShieldCheck,
   Sigma,
   Trophy,
   UserRound,
   X,
 } from "lucide-react";
+import { PlatformNav } from "@/components/platform/platform-nav";
 import { ProfilePhoto } from "@/components/career/profile-photo";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
 import {
@@ -598,7 +596,8 @@ export function ExcelFoundations({ locale }: { locale: Locale }) {
   );
   return (
     <div className="xf-shell" dir={locale === "ar" ? "rtl" : "ltr"}>
-      <header className="xf-top">
+      <PlatformNav locale={locale} />
+      <header className="xf-top xf-workbook-tools">
         <Link className="xf-brand" href={`/${locale}`}>
           <span className="xf-brand-mark">
             <ShieldCheck size={24} />
@@ -631,27 +630,6 @@ export function ExcelFoundations({ locale }: { locale: Locale }) {
             ↵
           </button>
         </form>
-        <nav>
-          <Link
-            className="active"
-            href={`/${locale}/bootcamp/excel-foundations`}
-          >
-            <Home size={18} />
-            {t.learn}
-          </Link>
-          <Link href={`/${locale}/career-profile`}>
-            <Award size={18} />
-            {t.skills}
-          </Link>
-          <Link href={`/${locale}/bootcamp`}>
-            <BriefcaseBusiness size={18} />
-            {t.projects}
-          </Link>
-          <Link href={`/${locale}/competition`}>
-            <Trophy size={18} />
-            {t.arena}
-          </Link>
-        </nav>
         <Link
           className="xf-user"
           href={accountHref}
@@ -685,13 +663,13 @@ export function ExcelFoundations({ locale }: { locale: Locale }) {
         </Link>
       </header>
       <aside className="xf-side">
-        <Link className="xf-side-title" href={`/${locale}`}>
+        <Link className="xf-side-title" href={`/${locale}/journey`}>
           <Home size={21} />
           {t.journey}
         </Link>
-        <Link className="xf-side-item boot" href={`/${locale}/bootcamp`}>
+        <Link className="xf-side-item boot" href={`/${locale}/academy`}>
           <BookOpen size={19} />
-          {t.bootcamp}
+          {locale === "ar" ? "التدريب الحر" : "Practice Labs"}
           <ChevronDown size={15} />
         </Link>
         <div className="xf-side-meter">
@@ -711,20 +689,6 @@ export function ExcelFoundations({ locale }: { locale: Locale }) {
               {s}. {t.step[s - 1]}
             </button>
           ))}
-        </div>
-        <div className="xf-side-links">
-          <Link href={`/${locale}/competition`}>
-            <Trophy size={19} />
-            {t.arena}
-          </Link>
-          <Link href={`/${locale}/career-profile`}>
-            <UserRound size={19} />
-            {t.profile}
-          </Link>
-          <Link href={`/${locale}/bootcamp`}>
-            <Settings size={19} />
-            {t.upcoming}
-          </Link>
         </div>
         <div className="xf-side-foot">
           <Trophy size={28} />

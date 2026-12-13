@@ -45,6 +45,9 @@
 .fdn-page[dir="ltr"] .fdn-main {
   direction: ltr;
 }
+.fdn-page.fdn-unified .fdn-main {
+  margin-inline: 0;
+}
 .fdn-sidebar {
   position: sticky;
   top: 0;

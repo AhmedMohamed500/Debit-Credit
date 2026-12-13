@@ -8,10 +8,10 @@ const source = (path: string) => readFileSync(join(root, path), "utf8");
 describe("product cleanup compatibility contract", () => {
   it("redirects retired competition pages to the surviving destinations", () => {
     expect(source("app/[locale]/leaderboard/page.tsx")).toContain(
-      "`/${locale}/competition`",
+      "`/${locale}/competition?view=leaderboard`",
     );
     expect(source("app/[locale]/arena/leaderboard/page.tsx")).toContain(
-      "`/${locale}/competition`",
+      "`/${locale}/competition?view=leaderboard`",
     );
     expect(source("app/[locale]/accounting-arena/page.tsx")).toContain(
       "`/${locale}/account#learning-competition`",

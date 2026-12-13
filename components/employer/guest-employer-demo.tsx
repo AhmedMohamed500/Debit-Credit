@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PlatformNav } from "@/components/platform/platform-nav";
+import Link from "next/link";
 import type { Locale } from "@/types";
 import "@/app/open-access.css";
 
@@ -25,9 +25,9 @@ export function GuestEmployerDemo({ locale }: { locale: Locale }) {
     [...item.name, ...item.skill].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const toggle = (items: string[], id: string) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id];
   return <>
-    <PlatformNav locale={locale} />
     <main className="cloud-page open-access">
       <section className="cloud-card">
+        <Link href={`/${locale}/employers`}>{say("Back to employers", "العودة إلى بوابة الشركات")}</Link>
         <h1>{say("Employer portal demo", "تجربة بوابة الشركات")}</h1>
         <p>{say("Explore fictional candidates. Shortlists and contact simulations stay in this demo.", "استكشف مرشحين خياليين. القوائم وطلبات التواصل محاكاة داخل هذه الصفحة.")}</p>
         <label>{say("Search names or skills", "ابحث بالاسم أو المهارة")} <input value={query} onChange={(event) => setQuery(event.target.value)} /></label>

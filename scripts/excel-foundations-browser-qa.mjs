@@ -19,14 +19,14 @@ try {
     assert.equal(await page.locator(".xf-sheet tbody tr").count(), 11);
     assert.equal(await page.locator(".xf-hero").isVisible(), true);
     const chrome = await page.evaluate(() => {
-      window.scrollTo(0, 420);
+      window.scrollTo({ top: 420, behavior: "instant" });
       const header = document.querySelector(".xf-top")?.getBoundingClientRect();
       const sidebar = document.querySelector(".xf-side")?.getBoundingClientRect();
       return { headerTop: Math.round(header?.top ?? -1), headerHeight: Math.round(header?.height ?? 0), sidebarTop: Math.round(sidebar?.top ?? -1) };
     });
-    assert.equal(chrome.headerTop, 0, `${locale} header must remain fixed`);
+    assert.equal(chrome.headerTop, 56, `${locale} workbook tools stay below student navigation`);
     assert.equal(chrome.headerHeight, 80, `${locale} desktop header height`);
-    assert.equal(chrome.sidebarTop, 80, `${locale} sidebar stays aligned below the fixed header`);
+    assert.equal(chrome.sidebarTop, chrome.headerTop + chrome.headerHeight, `${locale} sidebar stays aligned below the fixed tools`);
     await page.evaluate(() => window.scrollTo(0, 0));
     const b2 = page.getByLabel("B2", { exact: true });
     const b3 = page.getByLabel("B3", { exact: true });

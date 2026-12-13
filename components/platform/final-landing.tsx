@@ -1,3 +1,4 @@
+import { firstMission } from "@/lib/platform/student-navigation";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -66,8 +67,8 @@ export function FinalLanding({ locale }: { locale: Locale }) {
               "Learn accounting by working inside fictional companies. Complete practical missions, develop your skills and build a profile that reflects your training.",
             )}</p>
             <div className="lf-actions">
-              <Link className="lf-gold" href={href("/journey")}>{say("ابدأ التدريب الآن — بدون تسجيل", "Start training without signing up")}<Arrow aria-hidden="true" /></Link>
-              <a className="lf-outline" href="#journey"><CirclePlay aria-hidden="true" />{say("اكتشف التجربة", "Explore the experience")}</a>
+              <Link className="lf-gold" href={href(firstMission)}>{say("ابدأ أول مهمة محاسبية", "Start Your First Accounting Mission")}<Arrow aria-hidden="true" /></Link>
+              <Link className="lf-outline" href={href("/journey")}><CirclePlay aria-hidden="true" />{say("استكشف الرحلة", "Explore the Journey")}</Link>
             </div>
           </div>
           <div className="lf-glass lf-mission">
@@ -205,7 +206,7 @@ export function FinalLanding({ locale }: { locale: Locale }) {
           <Link href={href("/pricing")}>{say("التسعير", "Pricing")}</Link>
           <Link href={href("/bootcamp/excel-foundations")}>Excel Lab</Link>
           <Link href={href("/career-profile")}>{say("الملف المهني", "Career profile")}</Link>
-          <Link href={href("/employer")}>{say("للشركات", "For employers")}</Link>
+          <Link href={href("/employers")}>{say("للشركات", "For employers")}</Link>
           <Link href={href("/account#learning-competition")}>{say("خصوصية المنافسة", "Competition privacy")}</Link>
         </nav>
       </footer>

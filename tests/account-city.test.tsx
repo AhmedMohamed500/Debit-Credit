@@ -84,7 +84,7 @@ describe('Account City authoritative chart',()=>{
   expect(localStorage.getItem(SKILL_EVIDENCE_KEY)).toBeNull();
  });
  it('searches Arabic, English, code and category as city destinations',()=>{
-  show();fireEvent.click(screen.getByRole('button',{name:'بحث'}));
+  show();fireEvent.click(screen.getByRole('button',{name:/ابحث/}));
   const dialog=screen.getByRole('dialog',{name:'ابحث في حسابات المدينة'}),input=within(dialog).getByRole('textbox');
   for(const [term,expected] of [['الصندوق','1100'],['Bank','1110'],['2100','2100'],['liabilities','2100']]){
    fireEvent.change(input,{target:{value:term}});

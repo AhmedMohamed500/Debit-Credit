@@ -57,7 +57,7 @@ async function signIn(p, email, locale = "en") {
   );
   await p.locator('[name="email"]').fill(email);
   await p.locator('[name="password"]').fill(password);
-  await p.locator("form button").click();
+  await p.locator('.auth-email-form button[type="submit"]').click();
   await p.waitForURL(`**/${locale}/account`);
   await p.locator('[name="displayName"]').waitFor();
 }
@@ -66,26 +66,25 @@ async function signUp(p, email, name, locale) {
   await p.locator('[name="email"]').fill(email);
   await p.locator('[name="password"]').fill(password);
   await p.locator('[name="confirm"]').fill(password);
-  await p.locator("form button").click();
+  await p.locator('.auth-email-form button[type="submit"]').click();
   await p.waitForURL(`**/${locale}/login?**`);
   await p.locator('[name="email"]').fill(email);
   await p.locator('[name="password"]').fill(password);
   await p.locator('.auth-email-form button[type="submit"]').click();
   await p.waitForURL(`**/${locale}/student-profile?**`);
   await completeStudentDetails(p, locale);
-  await p.waitForURL(`**/${locale}`);
+  await p.waitForURL(`**/${locale}/game`);
   await p.goto(`${base}/${locale}/onboarding`);
   await p.locator(".career-entry-personas").waitFor();
 }
 try {
   const [ca, a] = await context();
   await a.goto(base + "/ar");
-  await a
-    .getByRole("link", { name: "ابدأ مجانًا", exact: true })
-    .first()
-    .click();
-  await a.waitForURL("**/ar/signup?**");
-  await record("Arabic logged-out CTA opens signup with safe next");
+  await a.locator(".lf-hero .lf-gold").click();
+  await a.waitForURL("**/ar/bootcamp?mission=business-world&practice=free");
+  await a.getByRole("button", { name: "حرّك المال", exact: true }).waitFor();
+  await record("Arabic logged-out CTA opens the first accounting mission");
+  await a.goto(base + "/ar/signup");
   await shot(a, "signup-ar-1920");
   await signUp(a, "qa-a@phase1.test", "Ahmed", "ar");
   await record("User A registered through browser UI");
@@ -97,10 +96,10 @@ try {
   await record("Career Entry saves before navigation");
   await a.goto(base + "/ar/account");
   await a.locator('[name="displayName"]').fill("Ahmed Cloud");
-  await a.locator("form button").click();
+  await a.locator(".account-settings-save").click();
   await a
     .getByRole("status")
-    .filter({ hasText: "تم الحفظ في السحابة" })
+    .filter({ hasText: "تم حفظ التغييرات في حسابك" })
     .waitFor();
   await a.goto(base + "/ar/bootcamp");
   await a.getByRole("button", { name: /لنبدأ/ }).click();
@@ -127,20 +126,15 @@ try {
     .click();
   await a.waitForURL("**/ar");
   await record("User A signs out");
-  await a.goto(base + "/en");
-  await a
-    .getByRole("link", { name: "Start free", exact: true })
-    .first()
-    .click();
-  await a.waitForURL("**/en/signup?**");
+  await a.goto(base + "/en/signup");
   await shot(a, "signup-en-1920");
   await signUp(a, "qa-b@phase1.test", "Mohamed", "en");
   await record("User B registered through browser UI");
   await a.goto(base + "/en/admin");
   await a.waitForURL("**/en/account?notice=admin-only");
   await record("Normal user cannot open admin page");
+  await a.getByRole("button", { name: "Account menu" }).or(a.getByLabel("Account menu")).first().click();
   await a
-    .locator(".cloud-account-bar")
     .getByRole("button", { name: "Sign out", exact: true })
     .click();
   await a.waitForURL("**/en");
@@ -166,9 +160,9 @@ try {
   await shot(a, "admin-ar-1920");
   const [cb, b] = await context({ width: 1440, height: 900 });
   await signIn(b, "qa-b@phase1.test", "en");
-  await b.goto(base + "/en/competition");
+  await b.goto(base + "/en/competition?view=official");
   await b.getByRole("button", { name: "Find opponent", exact: true }).waitFor();
-  await a.goto(base + "/ar/competition");
+  await a.goto(base + "/ar/competition?view=official");
   await a.getByRole("button", { name: "ابحث عن منافس", exact: true }).click();
   await a
     .getByText(/انتظار/)
@@ -209,12 +203,13 @@ try {
     [a, "hold"],
     [b, "post"],
   ]) {
-    await p.locator('[name="action"]').selectOption(action);
-    await p.locator('[name="debit"]').selectOption("cash");
-    await p.locator('[name="credit"]').selectOption("bank");
-    await p.locator('[name="amount"]').fill("0");
-    await p.locator("form button").click();
-    await p.locator("form").waitFor({ state: "hidden" });
+    const answer = p.locator(".ag-official-competition form");
+    await answer.locator('[name="action"]').selectOption(action);
+    await answer.locator('[name="debit"]').selectOption("cash");
+    await answer.locator('[name="credit"]').selectOption("bank");
+    await answer.locator('[name="amount"]').fill("0");
+    await answer.locator("button").click();
+    await answer.waitFor({ state: "hidden" });
   }
   await a.reload();
   await a
@@ -230,6 +225,20 @@ try {
   );
   await shot(a, "match-ar-1920");
   await shot(b, "match-en-1440");
+  await b.goto(base + "/en/competition?view=leaderboard");
+  const ranking = b.locator(".ag-ranking li");
+  await ranking.first().waitFor();
+  const orderedPoints = await ranking.locator("strong bdi").allTextContents();
+  await record("Official leaderboard shows two scored results in order",
+    orderedPoints.length === 2 &&
+      orderedPoints.every((points, index) => index === 0 ||
+        Number(points.replaceAll(",", "")) <= Number(orderedPoints[index - 1].replaceAll(",", ""))));
+  await record("No podium is fabricated for two participants", await b.locator(".ag-competition-podium").count() === 0);
+  await a.goto(base + "/ar/competition?view=leaderboard");
+  await a.locator(".ag-ranking li").first().waitFor();
+  await shot(a, "leaderboard-ar-1920");
+  await a.setViewportSize({ width: 390, height: 844 });
+  await shot(a, "leaderboard-ar-390");
   const [cf, fresh] = await context({ width: 390, height: 844 });
   await signIn(fresh, "qa-a@phase1.test", "en");
   await record(
@@ -293,7 +302,7 @@ try {
   );
   await legacyPage.locator('[name="email"]').fill("qa-a@phase1.test");
   await legacyPage.locator('[name="password"]').fill(password);
-  await legacyPage.locator("form button").click();
+  await legacyPage.locator('.auth-email-form button[type="submit"]').click();
   await legacyPage
     .getByRole("heading", { name: "We found progress saved on this device" })
     .waitFor();
@@ -324,7 +333,7 @@ try {
     ]) {
       await fresh.setViewportSize({ width, height });
       for (const route of ["account", "admin", "competition"]) {
-        await fresh.goto(base + `/${locale}/${route}`);
+        await fresh.goto(base + `/${locale}/${route}${route === "competition" ? "?view=official" : ""}`);
         await fresh.locator(".cloud-card").first().waitFor();
         if (route === "account")
           await fresh.locator('[name="displayName"]').waitFor();

@@ -546,6 +546,9 @@
 .approved-game-shell .student-decision-cards input[type=radio] { accent-color:#9a620b; }
 .approved-game-shell .student-workbench :is(button[type=submit],.student-start-mission),
 .approved-game-shell .fdn-page .fdn-primary { color:#14243a; background:linear-gradient(#ffdf95,#d9a62e); border-color:#a97719; }
+.approved-game-shell .fdn-page .fdn-primary:disabled {
+  opacity:1; color:var(--ag-muted); background:var(--ag-tint); border-color:var(--ag-line); box-shadow:none;
+}
 .approved-game-shell .student-workbench .student-page :is(input:not([type=radio]),select) { color:var(--ag-text); background:var(--ag-tint); border-color:var(--ag-line); }
 .approved-game-shell .fdn-mission { width:min(1060px,100%); padding:12px var(--ag-gutter); }
 .approved-game-shell .fdn-mission-heading {
@@ -682,6 +685,12 @@
   .approved-game-shell .account-city .ac-world { min-height:475px; }
   .approved-game-shell .fdn-mission-heading h1 { grid-column:1/-1; }
   .approved-game-shell .fdn-back { grid-row:1; }
+  .approved-game-shell .student-source-paper header {
+    display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 8px;
+  }
+  .approved-game-shell .student-source-paper header > span { font-size:1.1rem; }
+  .approved-game-shell .student-source-paper header > div { min-width:0; }
+  .approved-game-shell .student-source-paper header > code { grid-column:1/-1; justify-self:start; font-size:.77rem; }
 }
 @media (max-width:380px) {
   .ag-dashboard-links { grid-template-columns:repeat(2,minmax(0,1fr)); }

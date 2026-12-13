@@ -2,6 +2,8 @@
 
 12 December 2026 · Cairo
 
+The current preview includes a second layout pass requested after the first review. See the [layout follow-up](APPROVED-GAMING-UI-LAYOUT-FOLLOWUP.md) for the changes and its own screenshots. The first-pass captures below record the earlier design.
+
 **Release decision — GO for the protected design Preview. NO-GO for public Production.** The exact accounting scope still requires qualified approval. Preview access also needs verification by an invited external tester and an authorized review of hosting logs and analytics.
 
 ## Repository and source

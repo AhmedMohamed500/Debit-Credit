@@ -7,12 +7,9 @@ import {
   Award,
   BookOpen,
   BriefcaseBusiness,
-  ChevronDown,
   FileCheck2,
   FileText,
-  GraduationCap,
   Home,
-  LayoutDashboard,
   Menu,
   Share2,
   Settings,
@@ -20,8 +17,7 @@ import {
   Sparkles,
   UserRound,
 } from "lucide-react";
-import { useCloudIdentity } from "@/components/cloud/session-boundary";
-import { ProfilePhoto } from "./profile-photo";
+import { PlatformNav } from "@/components/platform/platform-nav";
 import type { Locale } from "@/types";
 
 type Section = "dashboard" | "cv" | "skills" | "edit";
@@ -35,7 +31,6 @@ export function ApprovedCareerShell({
   section: Section;
   children: ReactNode;
 }) {
-  const identity = useCloudIdentity();
   const pathname = usePathname() || `/${locale}/career-profile`;
   const [hash, setHash] = useState("");
   const ar = locale === "ar";
@@ -49,10 +44,7 @@ export function ApprovedCareerShell({
 
   const base = `/${locale}/career-profile`;
   const navigation = [
-    { href: `/${locale}`, en: "My journey", ar: "رحلتي", icon: LayoutDashboard },
-    { href: `/${locale}/game/student`, en: "Learning missions", ar: "مهام التعلم", icon: GraduationCap },
-    { href: `/${locale}/game/first-shift`, en: "First Shift", ar: "أول وردية", icon: BriefcaseBusiness },
-    { href: `/${locale}/academy`, en: "Accounting library", ar: "المكتبة المحاسبية", icon: BookOpen },
+    { href: `/${locale}/career`, en: "Career development", ar: "التطوير المهني", icon: BriefcaseBusiness },
     { href: `${base}/skills`, en: "Skill Passport", ar: "جواز المهارات", icon: ShieldCheck },
     { href: base, en: "Career profile", ar: "الملف المهني", icon: UserRound },
     { href: `${base}/cv`, en: "English CV", ar: "الـCV الإنجليزي", icon: FileText },
@@ -83,31 +75,7 @@ export function ApprovedCareerShell({
 
   return (
     <div className="career-approved" dir={ar ? "rtl" : "ltr"}>
-      <header className="career-approved-header">
-        <Link className="career-approved-brand" href={`/${locale}`}>
-          <BookOpen size={30} aria-hidden="true" />
-          <span>
-            <strong>Debit &amp; Credit</strong>
-            <small>{say("Learn accounting by practice", "تعلّم المحاسبة بالممارسة")}</small>
-          </span>
-        </Link>
-        <nav aria-label={say("Main site navigation", "تنقل الموقع الرئيسي")}>
-          <Link href={`/${locale}`}>{say("Home", "الرئيسية")}</Link>
-          <Link href={`/${locale}/game/student`}>{say("Learning", "التعلم")}</Link>
-          <Link href={`/${locale}/academy`}>{say("Library", "المكتبة")}</Link>
-          <Link href={base} aria-current={section === "dashboard" ? "page" : undefined}>{say("Profile", "الملف المهني")}</Link>
-        </nav>
-        <div className="career-approved-header-actions">
-          <Link className="career-approved-language" href={`/${ar ? "en" : "ar"}${pathname.replace(/^\/(ar|en)/, "")}${hash ? `#${hash}` : ""}`}>
-            {ar ? "EN" : "ع"}
-          </Link>
-          <Link className="career-approved-account" href={`/${locale}/account`}>
-            <ProfilePhoto locale={locale} name={identity?.profile.displayName || ""} />
-            <span>{identity?.profile.displayName || say("My account", "حسابي")}</span>
-            <ChevronDown size={15} aria-hidden="true" />
-          </Link>
-        </div>
-      </header>
+      <PlatformNav locale={locale} />
       <div className="career-approved-stage">
         <aside className="career-approved-sidebar" dir={ar ? "rtl" : "ltr"}>
           {sideLinks}

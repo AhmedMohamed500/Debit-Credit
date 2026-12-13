@@ -10,7 +10,7 @@ import { ApprovedCareerShell } from "./approved-career-shell";
 import { CvView } from "./compact-cv-view";
 import { activitySummary } from "@/lib/career/activity-summary";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { PlatformNav } from "@/components/platform/platform-nav";
 import { useEffect, useRef, useState } from "react";
 import { cloudUser } from "@/lib/cloud/runtime";
 import {
@@ -20,7 +20,6 @@ import {
   ChevronRight,
   Eye,
   FileText,
-  Languages,
   Lock,
   ShieldCheck,
   Sparkles,
@@ -190,7 +189,8 @@ export function CareerProfileApp({
   };
   return (
     <main className="career-app" dir={ar ? "rtl" : "ltr"}>
-      <CareerHeader locale={locale} profile={profile} />
+      <PlatformNav locale={locale} />
+      <CareerLinks locale={locale} />
       {view === "edit" ? (
         <CareerEditor locale={locale} profile={profile} save={save} />
       ) : view === "skills" ? (
@@ -276,55 +276,22 @@ function AccountCareerEditor({ owner, locale, profile }: { owner: string; locale
     <CareerEditor locale={locale} profile={draft} save={save} />
   </main>;
 }
-function CareerHeader({
-  locale,
-  profile,
-}: {
-  locale: Locale;
-  profile: CareerProfile;
-}) {
-  const ar = locale === "ar",
-    pathname = usePathname() ?? `/${locale}/career-profile`,
-    say = (en: string, a: string) => (ar ? a : en);
-  return (
-    <header className="career-header">
-      <Link className="career-brand" href={`/${locale}`}>
-        <span>▂▅▇</span>
-        <b>
-          Debit & Credit
-          <small>{say("Professional Career", "المسار المهني")}</small>
-        </b>
-      </Link>
-      <nav>
-        <Link href={`/${locale}`}>{say("My journey", "رحلتي")}</Link>
-        <Link href={`/${locale}/career-profile`}>
-          {say("Profile", "الملف")}
-        </Link>
-        <Link href={`/${locale}/career-profile/skills`}>
-          {say("Skill Passport", "جواز المهارات")}
-        </Link>
-        <Link href={`/${locale}/career-profile/cv`}>
-          {say("Auto CV", "السيرة الذاتية")}
-        </Link>
-        <Link href={`/${locale}/career-profile/employer-preview`}>
-          {say("Employer view", "معاينة الشركة")}
-        </Link>
-      </nav>
-      <div>
-        <span className={profile.openToWork ? "open" : ""}>
-          {profile.openToWork
-            ? say("Open to work", "متاح للعمل")
-            : say("Career profile", "ملف مهني")}
-        </span>
-        <Link
-          href={`/${ar ? "en" : "ar"}${pathname.replace(/^\/(ar|en)/, "")}`}
-        >
-          <Languages />
-          {ar ? "EN" : "AR"}
-        </Link>
-      </div>
-    </header>
-  );
+function CareerLinks({ locale }: { locale: Locale }) {
+  const ar = locale === "ar";
+  const base = `/${locale}/career-profile`;
+  const links = [
+    [base, ar ? "نظرة عامة" : "Overview"],
+    [`${base}/skills`, ar ? "جواز المهارات" : "Skill Passport"],
+    [`${base}/cv`, ar ? "السيرة الذاتية" : "English CV"],
+    [`/${locale}/career-league/placement`, ar ? "تحديد المستوى" : "Placement"],
+    [`/${locale}/career-league/promotion?practice=free`, ar ? "تدريب الترقية" : "Promotion practice"],
+    [`/${locale}/career-league/corporate-bridge?practice=free`, ar ? "التدريب المؤسسي" : "Corporate Bridge"],
+    [`/${locale}/career`, ar ? "التطوير المهني" : "Career development"],
+    [`${base}/employer-preview`, ar ? "معاينة الشركة" : "Employer view"],
+  ];
+  return <nav className="ag-competition-tabs" aria-label={ar ? "أقسام الملف المهني" : "Career profile sections"}>
+    {links.map(([path, title]) => <Link key={path} href={path}>{title}</Link>)}
+  </nav>;
 }
 function Dashboard({
   locale,

@@ -10,7 +10,7 @@ export const GAME_DESTINATIONS:GameDestination[]=[
 export const MIZAN_ZONES:MizanZone[]=[
  {id:'suppliers',path:'/game/suppliers',title:{ar:'الموردون',en:'Suppliers'},subtitle:{ar:'المشتريات والفواتير',en:'Purchases & invoices'},status:'available',skillIds:['accounts-payable','supplier-documents','document-analysis'],caseIds:['supplier-invoice']},
  {id:'customers',path:'/game/customers',title:{ar:'العملاء',en:'Customers'},subtitle:{ar:'المبيعات والعملاء',en:'Sales & receivables'},status:'available',skillIds:['accounts-receivable','cash-treasury','document-analysis'],caseIds:['customer-receipt']},
- {id:'bank',path:'/game/bank',title:{ar:'البنك',en:'Bank'},subtitle:{ar:'النقدية والتسويات',en:'Cash & bank accounting'},status:'available',skillIds:['cash-treasury','accounts-receivable','document-analysis'],caseIds:['customer-receipt']},
+ {id:'bank',path:'/game/bank-reconciliation',title:{ar:'البنك',en:'Bank'},subtitle:{ar:'النقدية والتسويات',en:'Cash & bank accounting'},status:'available',skillIds:['cash-treasury','accounts-receivable','document-analysis'],caseIds:['customer-receipt']},
  {id:'logistics',path:'/game/logistics',title:{ar:'اللوجستيات',en:'Logistics'},subtitle:{ar:'المخزون والاستلام',en:'Inventory & receiving'},status:'locked',skillIds:['inventory-accounting','document-analysis'],caseIds:[]},
  {id:'month-end',path:'/game/month-end',title:{ar:'نهاية الشهر',en:'Month End'},subtitle:{ar:'أسبوع الإقفال · مقفول',en:'Closing Week · locked'},status:'locked',skillIds:['bank-reconciliation','month-end-closing','adjusting-entries'],caseIds:[]}
 ];

@@ -15,48 +15,36 @@ import { transactions } from "@/lib/student/unit";
 import type { Locale } from "@/types";
 import "@/app/open-access.css";
 
-const foundations = new BrowserBootcampRepository();
+const foundations = new BrowserBootcampRepository("practice");
+const earlierFoundations = new BrowserBootcampRepository();
 const subscribe = (callback: () => void) => {
   const unsubscribe = foundations.subscribe(callback);
   window.addEventListener(guestPracticeChanged, callback);
   return () => { unsubscribe(); window.removeEventListener(guestPracticeChanged, callback); };
 };
 const getSnapshot = () => JSON.stringify({
-  foundationCompleted: foundations.get().completedMissionIds,
+  foundationCompleted: [...new Set([
+    ...foundations.get().completedMissionIds,
+    ...earlierFoundations.get().completedMissionIds,
+  ])],
   accepted: readGuestStudent().accepted,
   statementAccepted: readGuestStatements(),
 });
 const initial = '{"foundationCompleted":[],"accepted":[],"statementAccepted":[]}';
-const modules = [
-  ["/bootcamp/excel-foundations", "Excel Accounting Lab", "معمل Excel المحاسبي"],
-  ["/account-guide", "Account City", "مدينة الحسابات"],
-  ["/academy", "Academy", "الأكاديمية"],
-  ["/campaign", "Accounting campaign", "الحملة المحاسبية"],
-  ["/detective", "Accounting detective", "التحقيق المحاسبي"],
-  ["/money-flow", "Money Flow", "تتبّع حركة الأموال"],
-  ["/arena", "Accounting arcade", "التدريب السريع"],
-  ["/competition", "Competition practice", "تدريب المنافسة"],
-  ["/game/bank-reconciliation", "Bank reconciliation", "التسوية البنكية"],
-  ["/career-league/placement", "Placement assessment", "تحديد المستوى"],
-  ["/career-league/promotion?practice=free", "Promotion assessment practice", "تدريب على تقييم الترقية"],
-  ["/career-league/corporate-bridge?practice=free", "Corporate Bridge", "التدريب المؤسسي"],
-  ["/career-profile", "Professional profile", "الملف المهني"],
-  ["/career-profile/skills", "Skill Passport", "جواز المهارات"],
-  ["/career-profile/cv", "English CV", "السيرة الذاتية"],
-  ["/employers/demo", "Employer portal demo", "تجربة بوابة الشركات"],
-] as const;
-
-export function GuestJourney({ locale }: { locale: Locale }) {
+export function useGuestJourney(locale: Locale) {
   const progress = JSON.parse(useSyncExternalStore(subscribe, getSnapshot, () => initial)) as {
     foundationCompleted: string[]; accepted: string[]; statementAccepted: string[];
   };
-  const ar = locale === "ar";
-  const say = (en: string, arabic: string) => ar ? arabic : en;
   const { state, ready } = useGame();
-  const journey = studentJourney({
+  return studentJourney({
     locale, personalComplete: true, pathname: `/${locale}/journey`, ...progress,
     shiftMissionIds: ready ? completedFirstShiftMissionIds(state) : [],
   });
+}
+
+export function GuestJourney({ locale }: { locale: Locale }) {
+  const journey = useGuestJourney(locale);
+  const say = (en: string, arabic: string) => locale === "ar" ? arabic : en;
   return <>
     <PlatformNav locale={locale} />
     <div>
@@ -86,12 +74,6 @@ export function GuestJourney({ locale }: { locale: Locale }) {
             </li>)}
           </ul></details>
           </div>
-        </section>
-        <section className="cloud-card ag-journey-destinations">
-          <h2>{say("Explore training and career tools", "استكشف التدريب وأدوات الكارير")}</h2>
-          <ul>{modules.map(([path, en, arabic]) => <li key={path}>
-            <Link href={`/${locale}${path}`}>{say(en, arabic)}</Link>
-          </li>)}</ul>
         </section>
       </main>
     </div>

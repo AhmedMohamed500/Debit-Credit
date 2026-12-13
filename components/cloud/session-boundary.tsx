@@ -191,9 +191,6 @@ export function CloudSessionBoundary({
     <div className="cloud-account-bar">
       <span>{identity.profile.displayName}</span>
       <Link href={`/${locale}/account`}>{say("My account", "حسابي")}</Link>
-      <Link href={`/${locale}/competition`}>
-        {say("Online competition", "المنافسة السحابية")}
-      </Link>
       {identity.user.role === "ADMIN" && (
         <Link href={`/${locale}/admin`}>{say("Admin", "الإدارة")}</Link>
       )}

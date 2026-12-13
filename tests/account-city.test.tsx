@@ -47,10 +47,11 @@ describe('Account City authoritative chart',()=>{
  it('opens the account inspector in steps, its real documents, movement, and a practice-only mini mission',async()=>{
   show('en');fireEvent.click(screen.getByRole('button',{name:'Start mission'}));
   const dialog=screen.getByRole('dialog',{name:/Account Inspector: Cash on hand/});
+  (dialog.querySelector('.ac-lesson-reference') as HTMLDetailsElement).open=true;
   fireEvent.click(within(dialog).getByRole('button',{name:/Continue investigation/}));
   expect(within(dialog).getByText('Where it appears in the statements')).toBeInTheDocument();
   fireEvent.click(within(dialog).getByRole('button',{name:/Continue investigation/}));
-  expect(within(dialog).getByText('Debit')).toBeInTheDocument();
+  expect(dialog.querySelector('.ac-flow strong')).toHaveTextContent('Debit');
   fireEvent.click(within(dialog).getByRole('button',{name:/Money\/value leaves/}));
   expect(dialog.querySelector('.ac-flow')).toHaveClass('decrease');
   for(let index=0;index<3;index++)fireEvent.click(within(dialog).getByRole('button',{name:/Continue investigation/}));
@@ -72,6 +73,7 @@ describe('Account City authoritative chart',()=>{
  it('scores an incorrect mini-mission attempt conservatively without coins or professional evidence',()=>{
   show('en');fireEvent.click(screen.getByRole('button',{name:'Start mission'}));
   const inspector=screen.getByRole('dialog',{name:/Account Inspector: Cash on hand/});
+  (inspector.querySelector('.ac-lesson-reference') as HTMLDetailsElement).open=true;
   for(let step=0;step<6;step++)fireEvent.click(within(inspector).getByRole('button',{name:/Continue investigation/}));
   fireEvent.click(within(inspector).getByRole('button',{name:'Play mini mission'}));
   const mission=screen.getByRole('dialog',{name:'Account City mission'});
@@ -84,7 +86,7 @@ describe('Account City authoritative chart',()=>{
   expect(localStorage.getItem(SKILL_EVIDENCE_KEY)).toBeNull();
  });
  it('searches Arabic, English, code and category as city destinations',()=>{
-  show();fireEvent.click(screen.getByRole('button',{name:'بحث'}));
+  show();fireEvent.click(screen.getByRole('button',{name:/ابحث/}));
   const dialog=screen.getByRole('dialog',{name:'ابحث في حسابات المدينة'}),input=within(dialog).getByRole('textbox');
   for(const [term,expected] of [['الصندوق','1100'],['Bank','1110'],['2100','2100'],['liabilities','2100']]){
    fireEvent.change(input,{target:{value:term}});

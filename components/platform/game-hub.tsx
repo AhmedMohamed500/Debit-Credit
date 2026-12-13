@@ -10,7 +10,7 @@ import { calculatePassport, firstShiftSkillEvidence } from "@/lib/career/evidenc
 import { roleCatalog, skillCatalog } from "@/lib/career/catalog";
 import { BrowserSkillEvidenceRepository, getOrCreateLocalCandidateId } from "@/lib/career/repository";
 import type { SkillEvidence } from "@/lib/career/model";
-import { gameHubNextMission } from "@/lib/platform/journey";
+import { GuestJourney, useGuestJourney } from "@/components/student/guest-journey";
 import { destination, localizedPath, MIZAN_ZONES, type GameDestinationId, type MizanZoneId } from "@/lib/platform/navigation";
 import { usePlayer } from "@/components/game/use-player";
 import type { Locale } from "@/types";
@@ -19,8 +19,6 @@ import { BrowserCareerLeagueRepository } from "@/lib/career-league/repository";
 import { careerOpportunities, companyTiers } from "@/lib/career-league/catalog";
 import { companyUnlocked, createCareerLeagueState } from "@/lib/career-league/engine";
 import type { CareerLeagueState } from "@/lib/career-league/model";
-import { BrowserPlacementRepository } from "@/lib/placement/repository";
-import type { PlacementResult } from "@/lib/placement/model";
 import { ProfilePhoto } from "@/components/career/profile-photo";
 import { StudentJourneyHome, useStudentJourney } from "@/components/student/student-journey";
 import { OwnerCapitalCase } from "@/components/practice/owner-capital-case";
@@ -31,6 +29,7 @@ type IconType = typeof Inbox;
 
 export function GameHub({ locale, showJourney = false }: { locale: Locale; showJourney?: boolean }) {
   const studentJourney = useStudentJourney();
+  const guestJourney = useGuestJourney(locale);
   const ar = locale === "ar",
     say = (en: string, a: string) => (ar ? a : en),
     Arrow = ar ? ArrowLeft : ArrowRight;
@@ -42,20 +41,16 @@ export function GameHub({ locale, showJourney = false }: { locale: Locale; showJ
     done = progress.completed.length;
   const [careerState, setCareerState] = useState<CareerLeagueState>(() => createCareerLeagueState()),
     [candidateId, setCandidateId] = useState("local-player"),
-    [savedEvidence, setSavedEvidence] = useState<SkillEvidence[]>([]),
-    [diagnostic, setDiagnostic] = useState<PlacementResult | null>(null);
+    [savedEvidence, setSavedEvidence] = useState<SkillEvidence[]>([]);
   useEffect(() => {
     setCareerState(new BrowserCareerLeagueRepository().get());
     setCandidateId(getOrCreateLocalCandidateId());
     setSavedEvidence(new BrowserSkillEvidenceRepository().getAll());
-    setDiagnostic(new BrowserPlacementRepository().get().result);
   }, []);
   const evidence = [...new Map([...firstShiftSkillEvidence(state, candidateId), ...savedEvidence.filter((item) => item.localCandidateId === candidateId)].map((item) => [item.evidenceId, item])).values()],
     passport = calculatePassport(evidence);
   const target = careerOpportunities.find((item) => item.id === careerState.targetOpportunityId),
-    nextCompany = companyTiers[1],
-    nextMission = gameHubNextMission(careerState, passport, diagnostic);
-  const nextTitle = nextMission.kind === "entry" ? say("Choose your starting point", "حدد نقطة بدايتك") : nextMission.kind === "diagnostic" ? say("Take your career diagnostic", "ابدأ التشخيص المهني") : nextMission.kind === "skill" && nextMission.skillId ? skillCatalog[nextMission.skillId].label[locale] : say("Review your career map", "راجع خريطتك المهنية");
+    nextCompany = companyTiers[1];
   const handledValue = firstDayDocuments.filter((document) => progress.completed.includes(document.id)).reduce((total, document) => total + document.amount, 0);
   const railIds: GameDestinationId[] = ["inbox", "journal", "ledger", "trial-balance", "financial-statements", "nature-of-accounts"];
   const railIcons: Partial<Record<GameDestinationId, IconType>> = {
@@ -84,10 +79,11 @@ export function GameHub({ locale, showJourney = false }: { locale: Locale; showJ
         <StudentJourneyHome locale={locale} />
       </>
     );
+  if (showJourney) return <GuestJourney locale={locale} />;
   return (
     <main className="platform-page command-game">
-      <PlatformNav locale={locale} dashboard />
-      <GameDashboard locale={locale} guest={!studentJourney} />
+      <PlatformNav locale={locale} />
+      <GameDashboard locale={locale} guest={!studentJourney} journey={studentJourney?.journey ?? guestJourney} pending={Boolean(studentJourney?.loading)} />
       <section className="command-shell">
         <div className="command-main">
           <header className="command-heading">
@@ -116,28 +112,6 @@ export function GameHub({ locale, showJourney = false }: { locale: Locale; showJ
               </Link>;
             })}
           </nav>
-          <section className="hub-next-mission" aria-label={say("Recommended next mission", "المهمة التالية المقترحة")}>
-            <div>
-              <span>
-                <Target />
-                {say("RECOMMENDED NEXT MISSION", "المهمة التالية المقترحة")}
-              </span>
-              <h2>{nextTitle}</h2>
-              <p>{nextMission.skillId ? say("Chosen from your career map, skill gap and saved practice evidence.", "اختيرت من خريطتك وفجوة مهاراتك وأدلة الممارسة المحفوظة.") : say("One clear step to continue your professional journey.", "خطوة واحدة واضحة لتكمل رحلتك المهنية.")}</p>
-            </div>
-            <aside>
-              <small>
-                {say("Current company", "الشركة الحالية")}: <b>Mizan Trading</b>
-              </small>
-              <small>
-                {say("Career map progress", "تقدم الخريطة")}: <b>{nextMission.totalSteps ? `${nextMission.completedSteps}/${nextMission.totalSteps}` : say("Not started", "لم يبدأ")}</b>
-              </small>
-              <Link href={`/${locale}${nextMission.route}`}>
-                {say("Continue now", "ابدأ الآن")}
-                <Arrow />
-              </Link>
-            </aside>
-          </section>
           <section className="company-world" aria-label={say("Interactive Mizan Trading map", "خريطة Mizan Trading التفاعلية")}>
             <div className="company-world-title">
               <Building2 />

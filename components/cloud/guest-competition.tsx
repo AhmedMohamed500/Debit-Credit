@@ -1,9 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { Medal, Trophy } from "lucide-react";
-import { PlatformNav } from "@/components/platform/platform-nav";
 import { competitionPracticeCases, scoreChallenge } from "@/lib/local-competition/v2";
 import type { LocalPlayerProfile } from "@/lib/local-competition/model";
 import type { Locale } from "@/types";
@@ -21,19 +18,14 @@ const accounts = [
   ["bank-charges", "Bank charges", "رسوم بنكية"],
 ] as const;
 
-export function GuestCompetition({ locale }: { locale: Locale }) {
+export type PracticeScore = ReturnType<typeof scoreChallenge>;
+
+export function CompetitionPractice({ locale, onResult }: { locale: Locale; onResult: (result: PracticeScore) => void }) {
   const ar = locale === "ar";
   const say = (en: string, arabic: string) => ar ? arabic : en;
   const [active, setActive] = useState(cases[0].caseId);
   const challenge = cases.find((item) => item.caseId === active)!;
-  return <>
-    <PlatformNav locale={locale} />
-    <div>
-      <main className="cloud-page open-access ag-competition">
-        <header className="ag-section-banner ag-competition-banner">
-          <h1><Trophy />{say("Competition practice", "تدريب المنافسة")}</h1>
-          <p>{say("Solve the competition cases at your own pace. Results here are personal practice.", "حل حالات المنافسة بالسرعة اللي تناسبك. النتيجة هنا تدريب شخصي.")}</p>
-        </header>
+  return (
         <div className="ag-arena">
           <section className="cloud-card ag-arena-select">
           <h2>{say("Practice cases", "حالات التدريب")}</h2>
@@ -41,18 +33,12 @@ export function GuestCompetition({ locale }: { locale: Locale }) {
             {cases.map((item) => <option key={item.caseId} value={item.caseId}>{item.title[locale]}</option>)}
           </select></label>
           </section>
-          <aside className="ag-arena-rank">
-            <h2><Medal />{say("Official standings", "الترتيب الرسمي")}</h2>
-            <Link className="ag-gold" href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/competition`)}`}>{say("Sign in for official competition", "سجّل الدخول للمنافسة الرسمية")}</Link>
-          </aside>
-          <CompetitionWork key={active} challenge={challenge} locale={locale} />
+          <CompetitionWork key={active} challenge={challenge} locale={locale} onResult={onResult} />
         </div>
-      </main>
-    </div>
-  </>;
+  );
 }
 
-function CompetitionWork({ locale, challenge }: { locale: Locale; challenge: (typeof cases)[number] }) {
+function CompetitionWork({ locale, challenge, onResult }: { locale: Locale; challenge: (typeof cases)[number]; onResult: (result: PracticeScore) => void }) {
   const ar = locale === "ar";
   const say = (en: string, arabic: string) => ar ? arabic : en;
   const [inspected, setInspected] = useState<string[]>([]);
@@ -72,10 +58,12 @@ function CompetitionWork({ locale, challenge }: { locale: Locale; challenge: (ty
       const action = data.get("action");
       if (action !== "post" && action !== "hold" && action !== "investigate") return;
       setAttempts(attempts + 1);
-      setResult(scoreChallenge(challenge, {
+      const score = scoreChallenge(challenge, {
         action, inspected, attempts: attempts + 1, debit: String(data.get("debit")),
         credit: String(data.get("credit")), amount: Number(data.get("amount")),
-      }, profile, false, new Date().toISOString()));
+      }, profile, false, new Date().toISOString());
+      setResult(score);
+      onResult(score);
     }}>
       <label>{say("Decision", "القرار")} <select name="action">
         <option value="post">{say("Post", "رحّل")}</option><option value="hold">{say("Hold", "أوقف")}</option>

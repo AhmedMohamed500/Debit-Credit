@@ -7,6 +7,7 @@ import { getBootcampMission } from "@/lib/bootcamp/catalog";
 vi.mock("next/navigation", () => ({
   usePathname: () => "/en/bootcamp",
   useSearchParams: () => ({ get: () => null }),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
 }));
 beforeEach(() => {
   localStorage.clear();
@@ -82,12 +83,7 @@ describe("Accounting Foundations UI", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Collect reward · next mission" }),
     );
-    expect(
-      screen.getByRole("heading", { name: "Accounting Foundations" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "2. Is this a transaction?" }),
-    ).not.toBeDisabled();
+    expect(screen.getByRole("heading", { name: "Is this a transaction?" })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem("debit-credit-player-v1")!).xp).toBe(
       120,
     );

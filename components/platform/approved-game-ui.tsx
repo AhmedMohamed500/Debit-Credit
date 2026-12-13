@@ -16,8 +16,14 @@ const destinations = [
   ["/game/first-shift", Gamepad2, "أول وردية", "First Shift"],
 ] as const;
 
-export function GameDashboard({ locale, guest }: { locale: Locale; guest: boolean }) {
+export function GameDashboard({ locale, guest, journey, pending }: {
+  locale: Locale;
+  guest: boolean;
+  journey: ReturnType<typeof studentJourney>;
+  pending: boolean;
+}) {
   const ar = locale === "ar";
+  const { next, currentLevel, authoritativeMissionProgress: core, localPracticeProgress: local } = journey;
   const metrics = [
     [Gamepad2, bootcampMissionIds.length + stepIds.length + statementMissionIds.length, "مهمة تدريبية", "Core missions"],
     [Layers3, accountingLevelCount, "مستويات تعليمية", "Training levels"],
@@ -31,7 +37,20 @@ export function GameDashboard({ locale, guest }: { locale: Locale; guest: boolea
       <div>
         <h1>{ar ? "مرحبًا بك في رحلتك المحاسبية" : "Welcome to your accounting journey"}</h1>
         <p>{ar ? "تعلّم المحاسبة من خلال تجربة عملية داخل شركة افتراضية." : "Learn accounting through hands-on work in a simulated company."}</p>
-        <Link className="ag-gold" href={`/${locale}/journey`}><Play aria-hidden />{guest ? (ar ? "ابدأ رحلتك الآن" : "Start your journey") : (ar ? "تابع رحلتك الآن" : "Continue your journey")}</Link>
+        {pending ? <Link className="ag-gold" href={`/${locale}/journey`}>{ar ? "افتح رحلتي" : "Open my journey"}</Link> :
+          next && <>
+            <p className="ag-dashboard-current" data-current-mission={currentLevel?.nextMissionId}>
+              {currentLevel && <strong>{currentLevel.number}. {currentLevel.title[locale]}</strong>}
+              <span>{nextMissionTitle(journey)?.[locale]}</span>
+              <small><bdi>{core.earned}/{core.total}</bdi> {ar ? "مهام أساسية" : "core missions"} · <bdi>{local.earned}/{local.total}</bdi> {ar ? "محطات أول وردية" : "First Shift stations"}</small>
+            </p>
+            <Link className="ag-gold" href={journeyActivity(next.route, guest)}>
+              <Play aria-hidden />{next.kind === "setup" ? (ar ? "أكمل بياناتك" : "Complete your details")
+                : next.kind === "outcome-review" ? (ar ? "راجع نتائجك" : "Review outcomes")
+                : currentLevel?.nextMissionId === "business-world" ? (ar ? "ابدأ أول مهمة محاسبية" : "Start Your First Accounting Mission")
+                : (ar ? "تابع المهمة التالية" : "Continue next mission")}
+            </Link>
+          </>}
       </div>
     </header>
     <dl className="ag-dashboard-stats">
@@ -48,16 +67,24 @@ export function GameDashboard({ locale, guest }: { locale: Locale; guest: boolea
   </section>;
 }
 
+function nextMissionTitle(journey: ReturnType<typeof studentJourney>) {
+  const { next } = journey;
+  const missionId = next?.kind === "learning" ? journey.currentLevel?.nextMissionId : null;
+  return !missionId ? next?.title : bootcampMissions.find((item) => item.id === missionId)?.title
+    ?? statementMissions[missionId as StatementMissionId]?.title
+    ?? transactions.find((item) => `journal-${item.id}` === missionId)?.title
+    ?? next?.title;
+}
+
+function journeyActivity(route: string, guest = false) {
+  return guest && route.includes("?") ? `${route}&practice=free` : route;
+}
+
 export function JourneyProgress({ journey, locale, guest }: {
   journey: ReturnType<typeof studentJourney>; locale: Locale; guest?: boolean;
 }) {
   const ar = locale === "ar";
   const { authoritativeMissionProgress: core, localPracticeProgress: local, next } = journey;
-  const missionId = next?.kind === "learning" ? journey.currentLevel?.nextMissionId : null;
-  const missionTitle = !missionId ? next?.title : bootcampMissions.find((item) => item.id === missionId)?.title
-    ?? statementMissions[missionId as StatementMissionId]?.title
-    ?? transactions.find((item) => `journal-${item.id}` === missionId)?.title
-    ?? next?.title;
   const percent = Math.round(core.earned / core.total * 100);
   return <aside className="ag-map-hud">
     <section>
@@ -68,8 +95,8 @@ export function JourneyProgress({ journey, locale, guest }: {
     </section>
     {next && <section>
       <h2><BookOpen aria-hidden /> {ar ? "مهمتك التالية" : "Your next mission"}</h2>
-      <p>{missionTitle?.[locale]}</p>
-      <Link className="ag-gold" href={guest && next.route.includes("?") ? `${next.route}&practice=free` : next.route}>
+      <p>{nextMissionTitle(journey)?.[locale]}</p>
+      <Link className="ag-gold" href={journeyActivity(next.route, guest)}>
         {next.kind === "setup" ? (ar ? "أكمل بياناتك" : "Complete your details")
           : next.kind === "outcome-review" ? (ar ? "راجع نتائجك" : "Review outcomes")
           : (ar ? "متابعة المهمة" : "Continue mission")}
@@ -87,7 +114,7 @@ export function GuestCityMap({ journey, locale }: { journey: ReturnType<typeof s
     <div className="ag-city-canvas">
     <ol aria-label={ar ? "مباني المستويات الثمانية" : "Eight accounting level destinations"}>
       {journey.learningStages.map((level) => <li key={level.id} data-current={level.status === "current"}>
-        <Link href={level.implemented ? (level.route.includes("?") ? `${level.route}&practice=free` : level.route) : "#ag-level-status"}
+        <Link href={level.implemented ? journeyActivity(level.route, true) : "#ag-level-status"}
           aria-current={level.status === "current" ? "step" : undefined}>
           <b>{level.number}</b><span>{level.title[locale]}</span><small><bdi>{level.detail}</bdi></small>
         </Link>

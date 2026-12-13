@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import { Medal, Trophy } from "lucide-react";
 import { useCloudIdentity } from "./session-boundary";
 import { requestJSON, CloudFailure } from "@/lib/cloud/runtime";
+import type { CompetitionView } from "./competition-section";
 import type { Locale } from "@/types";
 type Identity = { displayName: string; handle: string; avatar: string };
 type Challenge = {
@@ -40,9 +42,9 @@ type Lobby = {
   recent: { id: string; status: string }[];
 };
 type Standings = {
-  rows: { profile: Identity; points: number; challenges: number }[];
+  rows: { profile?: Identity; points: number; challenges: number }[];
 };
-export function CloudCompetition({ locale }: { locale: Locale }) {
+export function CloudCompetition({ locale, view }: { locale: Locale; view: CompetitionView }) {
   const identity = useCloudIdentity();
   const ar = locale === "ar",
     say = (en: string, a: string) => (ar ? a : en),
@@ -64,7 +66,7 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
           "competition/leaderboard?league=" + l.challenge.league,
         ),
       ]);
-      if (m) setMatch(m);
+      setMatch((selected) => l.activeMatchId || !selected ? m : selected);
       setStandings(s);
       setError("");
     } catch (e) {
@@ -112,22 +114,15 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
       setPending(false);
     }
   }
-  const challenge = match?.challenge ?? lobby?.challenge;
+  const activeMatch = match?.id === lobby?.activeMatchId ? match : null;
+  const challenge = activeMatch?.challenge ?? lobby?.challenge;
+  const ranked = (standings?.rows ?? []).flatMap((row, index, rows) => {
+    if (!row.profile) return [];
+    return [{ ...row, profile: row.profile, rank: rows.findIndex((entry) => entry.points === row.points) + 1, order: index + 1 }];
+  });
+  if (view === "practice" || view === "overview") return null;
   return (
-    <main className="cloud-page ag-competition" dir={ar ? "rtl" : "ltr"}>
-      <div className="cloud-dashboard">
-        <header>
-          <Link href={`/${locale}/game`}>{say("Game hub", "مركز اللعب")}</Link>
-          <h1>
-            {say("Real-account competition", "المنافسة بين حسابات حقيقية")}
-          </h1>
-          <p>
-            {say(
-              "Server-scored game points — never Verified professional evidence. Polls every 20 seconds while visible.",
-              "نقاط لعب يقيّمها السيرفر — وليست مهارات مهنية موثقة. تحديث كل 20 ثانية أثناء عرض الصفحة.",
-            )}
-          </p>
-        </header>
+    <div className="ag-official-competition" dir={ar ? "rtl" : "ltr"}>
         {error && (
           <div className="cloud-warning" role="alert">
             {error}
@@ -139,14 +134,14 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
         {!lobby && !error && (
           <p role="status">{say("Loading lobby…", "جارٍ تحميل الساحة…")}</p>
         )}
-        {challenge && (
+        {challenge && view === "official" && (
           <section className="cloud-card">
             <small>
               {say("MY LEAGUE", "دوري")}: {challenge.league}
             </small>
             <h2>{challenge.title[locale]}</h2>
             <p>{challenge.context[locale]}</p>
-            {!match && (
+            {!activeMatch && (
               <button
                 disabled={pending || !!lobby?.queueId || lobby?.practiceOnly}
                 onClick={() => void action("competition/matchmake", {})}
@@ -163,7 +158,7 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
             )}
             {lobby?.practiceOnly && (
               <p>
-                <Link href={`/${locale}/game`}>
+                <Link href={`/${locale}/competition?view=practice`}>
                   {say(
                     "Practice simulations — no extra official points",
                     "محاكاة للتدريب — دون نقاط رسمية إضافية",
@@ -213,7 +208,7 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
                         "الدرجات مخفية حتى ينهي الطرفان.",
                       )}
                 </p>
-                {match.status === "PLAYING" &&
+                {activeMatch && match.status === "PLAYING" &&
                   !match.players.find((p) => p.userId === identity?.user.id)
                     ?.submitted && (
                     <>
@@ -302,7 +297,7 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
             )}
           </section>
         )}
-        <section className="cloud-card">
+        {view === "official" && <section className="cloud-card">
           <h2>{say("Waiting players", "اللاعبون المنتظرون")}</h2>
           {lobby?.waiting.length ? (
             lobby.waiting.map((p) => (
@@ -313,27 +308,28 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
           ) : (
             <p>{say("No waiting players.", "لا يوجد لاعبون منتظرون.")}</p>
           )}
-        </section>
-        <section className="cloud-card">
-          <h2>{say("Weekly standings", "الترتيب الأسبوعي")}</h2>
-          <ol>
-            {standings?.rows.map((row) => (
-              <li key={row.profile.handle}>
-                {row.profile.displayName} · {row.points}{" "}
-                {say("official points", "نقطة رسمية")}
-              </li>
-            ))}
-          </ol>
-          {!standings?.rows.length && (
-            <p>
-              {say(
-                "No recorded official results yet.",
-                "لا توجد نتائج رسمية محفوظة بعد.",
-              )}
-            </p>
-          )}
-        </section>
-        <section className="cloud-card">
+        </section>}
+        {view === "leaderboard" && standings && <section className="ag-championship">
+          <header><h2><Trophy aria-hidden /> {say("Weekly standings", "الترتيب الأسبوعي")}</h2>
+            <p>{say("League", "الدوري")} · <bdi>{lobby?.challenge.league}</bdi></p></header>
+          {ranked.length === 0 ? <p>{say("No recorded official results yet. Practise while you prepare to compete.", "لم تُسجل نتائج رسمية حتى الآن. ابدأ التدريب واستعد للمنافسة.")}</p> :
+            <>
+              {ranked.length >= 3 && <ol className="ag-competition-podium" aria-label={say("Top three participants", "أول ثلاثة مشاركين")}>
+                {ranked.slice(0, 3).map(({ profile, rank, points }) => <li key={profile.handle} data-rank={Math.min(rank, 3)}>
+                  <Medal aria-hidden /><bdi>{rank}</bdi><b dir="auto">{profile.displayName}</b><strong><bdi>{points.toLocaleString(locale)}</bdi></strong>
+                </li>)}
+              </ol>}
+              <ol className="ag-ranking" aria-label={say("Ranked participants", "ترتيب المشاركين")}>
+                {ranked.map(({ profile, rank, points, challenges, order }) => <li key={profile.handle} value={order}>
+                  <bdi className="ag-rank">{rank}</bdi>
+                  <span className="ag-rank-avatar" aria-hidden>{profile.displayName.slice(0, 1)}</span>
+                  <div><b dir="auto">{profile.displayName}</b><small><bdi>{challenges}</bdi> {say("completed ranked challenges", "تحديات رسمية مكتملة")}</small></div>
+                  <strong><bdi>{points.toLocaleString(locale)}</bdi><small>{say("points", "نقطة")}</small></strong>
+                </li>)}
+              </ol>
+            </>}
+        </section>}
+        {view === "results" && <section className="cloud-card">
           <h2>{say("Recent matches", "آخر المباريات")}</h2>
           {lobby?.recent.map((m) => (
             <button
@@ -348,14 +344,13 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
                 }
               }}
             >
-              {m.status} · {m.id.slice(0, 8)}
+              {m.id === match?.id && identity ? <>{m.status} · {say("My score", "درجتي")} <bdi>{match.players.find((player) => player.userId === identity.user.id)?.score ?? "—"}</bdi></> : m.status}
             </button>
           ))}
           {!lobby?.recent.length && (
             <p>{say("No matches yet.", "لا مباريات بعد.")}</p>
           )}
-        </section>
-      </div>
-    </main>
+        </section>}
+    </div>
   );
 }

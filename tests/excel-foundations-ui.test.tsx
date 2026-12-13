@@ -6,7 +6,7 @@ import { ExcelFoundations } from "@/components/foundations/excel-foundations";
 
 const fixture = vi.hoisted(() => ({ identity: null as CloudIdentity | null, push: vi.fn() }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: fixture.push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: fixture.push }), usePathname: () => "/en/bootcamp/excel-foundations" }));
 vi.mock("@/components/cloud/session-boundary", () => ({
   useCloudIdentity: () => fixture.identity,
 }));

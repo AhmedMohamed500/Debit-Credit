@@ -1,12 +1,12 @@
 # Routes and compatibility
 
-Use resolved `ar` or `en` in URLs, never the filesystem placeholder `[locale]`.
+Use `ar` or `en` in each localized URL. The [complete route matrix](ROUTE-CONSOLIDATION-MATRIX.md) records components, ownership and data sources.
 
 ## Primary journey
 
-`/{locale}` → `/{locale}/signup?next=<safe internal destination>` → `/{locale}/login?next=<same destination>&registered=1` → `/{locale}/auth/continue` → first-time `/{locale}/student-profile` → requested destination. For signed-in students `/{locale}` is My Learning Journey: personal setup → Excel Foundations → Student Unit → First Shift, followed by a separate review of saved career outputs. `/student` remains a compatibility entry to the Student Unit and does not replace the learning home.
+`/{locale}` → `/{locale}/bootcamp?mission=business-world&practice=free`. The secondary landing CTA opens `/{locale}/journey`. Signed-in learners reach `/{locale}/game` from the locale root after the existing personal setup. The dashboard opens the saved next mission. Practice Labs at `/{locale}/academy` gives access to independent exercises and the Excel Lab.
 
-Signup does not start a session. Login preserves a safe internal destination; otherwise it returns home. Auth traffic goes directly to `/api/auth/[...all]`, without a locale prefix. `/api/auth/callback/google` is the callback handler but Google is unavailable until credentials are configured.
+Optional signup uses `/{locale}/signup?next=<safe destination>`, followed by login, `/auth/continue` and the existing personal-setup gate. Signup does not start a session. Better Auth handles `/api/auth/[...all]` without a locale prefix. Google requires configured credentials.
 
 ## Similar names, different responsibilities
 
@@ -22,10 +22,10 @@ Signup does not start a session. Login preserves a safe internal destination; ot
 | `/career-profile` | Signed-in profile for every persona: Profile, Courses, Progress and Certifications tabs; private certificate images, links to evidence and English CV; noindex. Guest view remains compatible. |
 | `/career-profile/cv` | Current English account CV with courses, certificate metadata and supported simulation outcomes; compact single column, at most two measured A4 pages. No photo or QR. |
 | `/portfolio/<token>` | Real owner-selected public professional profile: explicit enable/revoke, opaque token, optional name/socials/availability/accepted-work summary and up to three selected simulations. No private contacts, photos or credentials; no-store/noindex. |
-| `/employers` | Current employer demo entry. Candidates are demo data, not real applicants. |
-| `/companies` | Existing legacy employer/game view, retained for compatibility. |
+| `/employers` | Canonical employer landing. The fictional demonstration lives at `/employers/demo`. |
+| `/companies` | Compatibility redirect to `/employers`. |
 | `/leaderboard` | Legacy bookmark redirected to `/competition`; the seeded local leaderboard UI was removed. |
-| `/competition` | Authenticated server-scored competition. |
+| `/competition` | Guest practice, authorized official competition and weekly standings in one section. |
 | `/accounting-arena` | Legacy bookmark redirected to `/account#learning-competition`; no standalone arena UI remains. |
 
 These pages are not duplicates to merge without a product migration.
@@ -34,6 +34,4 @@ The private `GET /api/v1/me/cv?role=<role-id>` derives current account data; GET
 
 ## Legacy bookmarks
 
-Compatibility pages remain physically present: `/arena/leaderboard` and `/leaderboard` → `/competition`; `/accounting-arena` → `/account#learning-competition`; `/learning-map`, `/journal-entry`, old `/missions/*`, `/detective/*` and `/money-flow/*` → `/campaign`; `/skills` → `/career-profile/skills`; `/missions/progress` → `/career-profile`; `/game/bank` → `/game/bank-reconciliation`.
-
-`/arena` and `/academy/account-guide` are rendered pages, not redirects. They remain unchanged. The sitemap lists canonical public destinations only, not noindex account pages or legacy redirects. Its static catalog is `lib/platform/public-routes.ts`.
+`/learn`, `/learning-map`, `/missions` and `/arena/missions` open the journey. `/academy/account-guide` opens the canonical `/account-guide` and preserves supported reference context. `/leaderboard` and `/arena/leaderboard` reach `/competition?view=leaderboard`. `/practice` and `/academy/practice` open Practice Labs. The Excel ranking alias remains `/account#learning-competition`, and `/game/bank` opens bank reconciliation. Other compatibility links are documented in the [redirect report](DUPLICATE-REMOVAL-REPORT.md).

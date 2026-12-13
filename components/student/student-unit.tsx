@@ -7,6 +7,7 @@ import { StudentSourceFile } from "./student-source-file";
 import { StudentWorksheet } from "./student-worksheet";
 import { requestJSON, CloudFailure } from "@/lib/cloud/runtime";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
+import { PlatformNav } from "@/components/platform/platform-nav";
 import { readGuestStudent, submitGuestStudent } from "@/lib/student/guest-practice";
 import { BrowserSkillEvidenceRepository } from "@/lib/career/repository";
 import type { SkillEvidence } from "@/lib/career/model";
@@ -26,7 +27,7 @@ import "@/app/student-game.css";
 type Progress = { data: StudentState; revision: number };
 export function StudentUnit({ locale }: { locale: "ar" | "en" }) {
   const owner = useCloudIdentity()?.user.id;
-  return <StudentDesk key={owner ?? "guest"} locale={locale} guest={!owner} />;
+  return <><PlatformNav locale={locale} /><StudentDesk key={owner ?? "guest"} locale={locale} guest={!owner} /></>;
 }
 
 function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean }) {
@@ -82,6 +83,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
       ?.scrollIntoView({ block: "start" });
   }, [focus, progress]);
   const step = progress ? (free && focus ? focus : nextStudentStep(progress.data.accepted)) : undefined;
+  const returnStep = step ?? focus;
   const transaction = transactions.find((row) => `journal-${row.id}` === step);
   const accepted = acceptedStudentStepIds(progress?.data.accepted ?? []),
     balances = studentLedger(free && step ? stepIds.slice(0, stepIds.indexOf(step)) : accepted);
@@ -143,7 +145,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
           </div>
           <nav>
             <Link
-              href={`/${locale}/account-guide`}
+              href={`/${locale}/account-guide?return=${encodeURIComponent(`/${locale}/game/student${returnStep ? `?focus=${returnStep}${free ? "&practice=free" : ""}` : ""}`)}`}
               target="_blank"
               rel="noopener noreferrer"
             >

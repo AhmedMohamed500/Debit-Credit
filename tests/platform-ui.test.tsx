@@ -28,8 +28,8 @@ describe("platform UI", () => {
     expect(container.querySelectorAll(".season-training-grid a")).toHaveLength(6);
     expect(container.querySelector(".lf-levels a[href*='financial-statements']")).toHaveAttribute("href", `/${locale}/bootcamp/financial-statements?mission=classify-balances`);
     expect(container.querySelector(".lf-arena a")).toHaveAttribute("href", `/${locale}/competition`);
-    expect(container.querySelector(".lf-hero .lf-gold")).toHaveAttribute("href", `/${locale}/journey`);
-    expect(container.querySelector(".lf-outline")).toHaveAttribute("href", "#journey");
+    expect(container.querySelector(".lf-hero .lf-gold")).toHaveAttribute("href", `/${locale}/bootcamp?mission=business-world&practice=free`);
+    expect(container.querySelector(".lf-outline")).toHaveAttribute("href", `/${locale}/journey`);
     expect(container.querySelector(".lf-cv-sample")).toHaveAttribute("dir", "ltr");
     expect(container.querySelector(".lf-cv-sample img")).toBeNull();
     expect(container.querySelector(".lf-cv-sample")).toHaveTextContent("Practical Accounting Training");
@@ -61,6 +61,14 @@ describe("platform UI", () => {
     expect(screen.getByRole("link", { name: "Export PDF" })).toHaveAttribute("href", "/en/career-profile/cv?download=pdf");
     expect(screen.getByRole("link", { name: "Plain text TXT" })).toHaveAttribute("href", "/en/career-profile/cv");
   });
+  it("closes the student menu from the toggle with Escape and restores focus", () => {
+    render(<GameHub locale="en" />);
+    const toggle = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(toggle);
+    fireEvent.keyDown(toggle, { key: "Escape" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
+  });
   it("preselects the requested persona without granting evidence", async () => {
     window.history.replaceState(null, "", "/en/onboarding?persona=experienced-accountant");
     const view = render(<PlatformOnboarding locale="en" />);
@@ -72,11 +80,11 @@ describe("platform UI", () => {
     render(<AcademyPlatform locale="ar" />);
     expect(
       screen.getByRole("heading", {
-        name: "الأكاديمية المحاسبية",
+        name: "التدريب الحر",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "مكتبة التعلم المتاحة" })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /أساسيات المحاسبة|تدريب القيود اليومية|طبيعة الحسابات/ })).toHaveLength(3);
+    expect(screen.getByRole("region", { name: "أنشطة التدريب الحر" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "مدينة الحسابات" })).toHaveAttribute("href", "/ar/account-guide");
     expect(screen.queryByText(/سبع مراحل/)).not.toBeInTheDocument();
     expect(screen.queryByText(/^الإقفال$/)).not.toBeInTheDocument();
   });
@@ -154,13 +162,13 @@ describe("platform UI", () => {
     const { container } = render(<GameHub locale="en" />);
     expect(container.querySelector("main")).toHaveClass("command-game");
     expect(container.querySelectorAll(".platform-nav")).toHaveLength(1);
-    expect(screen.getByRole("region", { name: "Recommended next mission" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Continue now" })).toHaveAttribute("href", "/en/onboarding");
+    expect(screen.getByRole("navigation", { name: "Main navigation" }).querySelectorAll("a")).toHaveLength(5);
+    expect(screen.getByRole("link", { name: "Start Your First Accounting Mission" })).toHaveAttribute("href", "/en/bootcamp?mission=business-world&practice=free");
     expect(container.querySelector(".passport-panel")).not.toHaveTextContent("XP");
     expect(screen.getByRole("region", { name: "Interactive Mizan Trading map" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Suppliers/ })).toHaveAttribute("href", "/en/game/suppliers");
     expect(screen.getByRole("link", { name: /Customers/ })).toHaveAttribute("href", "/en/game/customers");
-    expect(screen.getByRole("link", { name: /Bank/ })).toHaveAttribute("href", "/en/game/bank");
+    expect(screen.getByRole("link", { name: /Bank/ })).toHaveAttribute("href", "/en/game/bank-reconciliation");
     expect(screen.queryByRole("link", { name: /Logistics/ })).toBeNull();
     expect(screen.queryByRole("link", { name: /Month End/ })).toBeNull();
     expect(screen.getByRole("link", { name: "Ledger" })).toHaveAttribute("href", "/en/ledger");

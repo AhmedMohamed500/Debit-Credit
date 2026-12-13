@@ -25,10 +25,11 @@ import { ProfilePhoto } from "@/components/career/profile-photo";
 import { StudentJourneyHome, useStudentJourney } from "@/components/student/student-journey";
 import { OwnerCapitalCase } from "@/components/practice/owner-capital-case";
 import { AccountingCalculator } from "@/components/practice/accounting-calculator";
+import { GameDashboard } from "./approved-game-ui";
 
 type IconType = typeof Inbox;
 
-export function GameHub({ locale }: { locale: Locale }) {
+export function GameHub({ locale, showJourney = false }: { locale: Locale; showJourney?: boolean }) {
   const studentJourney = useStudentJourney();
   const ar = locale === "ar",
     say = (en: string, a: string) => (ar ? a : en),
@@ -76,7 +77,7 @@ export function GameHub({ locale }: { locale: Locale }) {
   const completedMissionIds = done === 3 ? ["first-shift"] : [];
   const unlockedCompanies = companyTiers.filter((item) => companyUnlocked(item.id, passport, completedMissionIds, careerState.assessmentResults));
   const currentCompany = unlockedCompanies.at(-1) ?? companyTiers[0];
-  if (studentJourney)
+  if (showJourney && studentJourney)
     return (
       <>
         <PlatformNav locale={locale} />
@@ -85,36 +86,14 @@ export function GameHub({ locale }: { locale: Locale }) {
     );
   return (
     <main className="platform-page command-game">
-      <PlatformNav locale={locale} />
+      <PlatformNav locale={locale} dashboard />
+      <GameDashboard locale={locale} guest={!studentJourney} />
       <section className="command-shell">
-        <aside className="command-rail" aria-label={say("Game navigation", "تنقل اللعبة")}>
-          <div className="command-rail-company">
-            <Building2 />
-            <span>
-              <b>Mizan Trading</b>
-              <small>{say("Accounting simulation", "محاكاة محاسبية")}</small>
-            </span>
-          </div>
-          <nav>
-            {railIds.map((id) => {
-              const item = destination(id),
-                Icon = railIcons[id]!;
-              return (
-                <Link href={localizedPath(locale, item.path)} key={id}>
-                  <Icon />
-                  <span>{item.label[locale]}</span>
-                  {id === "inbox" && company.pendingDocuments > 0 ? <em>{company.pendingDocuments}</em> : null}
-                </Link>
-              );
-            })}
-          </nav>
-        </aside>
         <div className="command-main">
           <header className="command-heading">
             <div>
-              <span>{say("CAREER LEAGUE · LIVE COMPANY SIMULATION", "CAREER LEAGUE · محاكاة شركة حية")}</span>
-              <h1>Mizan Trading</h1>
-              <p>{say("Start small. Prove your skills. Move up.", "ابدأ من مستواك الحقيقي... واثبت إنك جاهز للشركة الأكبر.")}</p>
+              <h2>{say("Mizan Trading workspace", "مكتب ميزان للتجارة")}</h2>
+              <p>{say("Open documents and accounting books for the company simulation.", "افتح المستندات والدفاتر المحاسبية الخاصة بمحاكاة الشركة.")}</p>
             </div>
             <Link className="hub-career-snapshot" href={`/${locale}/career`}>
               <Target />
@@ -126,6 +105,17 @@ export function GameHub({ locale }: { locale: Locale }) {
               <Arrow />
             </Link>
           </header>
+          <nav className="ag-company-tools" aria-label={say("Company workspace tools", "أدوات مكتب الشركة")}>
+            {railIds.map((id) => {
+              const item = destination(id);
+              const Icon = railIcons[id]!;
+              return <Link href={localizedPath(locale, item.path)} key={id}>
+                <Icon aria-hidden />
+                <span>{item.label[locale]}</span>
+                {id === "inbox" && company.pendingDocuments > 0 ? <bdi>{company.pendingDocuments}</bdi> : null}
+              </Link>;
+            })}
+          </nav>
           <section className="hub-next-mission" aria-label={say("Recommended next mission", "المهمة التالية المقترحة")}>
             <div>
               <span>
@@ -272,8 +262,7 @@ export function GameHub({ locale }: { locale: Locale }) {
               <Link href={`/${locale}/career-league/companies`}>{say("View company progression", "عرض تقدم الشركات")}<Arrow /></Link>
             </article>
           </section>
-        </div>
-        <aside className="command-dossier">
+        <aside className="command-dossier" aria-label={say("Profile and skills", "الملف والمهارات")}>
           <section className="player-dossier">
             <ProfilePhoto locale={locale} name={player.displayName} />
             <div>
@@ -311,6 +300,7 @@ export function GameHub({ locale }: { locale: Locale }) {
             )}
           </section>
         </aside>
+        </div>
       </section>
     </main>
   );

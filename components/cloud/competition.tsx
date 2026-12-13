@@ -114,7 +114,7 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
   }
   const challenge = match?.challenge ?? lobby?.challenge;
   return (
-    <main className="cloud-page" dir={ar ? "rtl" : "ltr"}>
+    <main className="cloud-page ag-competition" dir={ar ? "rtl" : "ltr"}>
       <div className="cloud-dashboard">
         <header>
           <Link href={`/${locale}/game`}>{say("Game hub", "مركز اللعب")}</Link>

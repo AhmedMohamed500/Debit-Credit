@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check } from "lucide-react";
@@ -143,7 +142,6 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
             </small>
           </div>
           <nav>
-            {guest && <Link href={`/${locale}/journey#free-practice`}>{say("Choose another practice", "اختر تدريبًا آخر")}</Link>}
             <Link
               href={`/${locale}/account-guide`}
               target="_blank"
@@ -151,8 +149,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
             >
               {say("Account guide", "دليل الحسابات")}
             </Link>
-            <Link href={`/${locale}/career-profile/cv`}>English CV</Link>
-            <Link href={`/${locale}/journey`}>
+            <Link href={`/${locale}/journey${guest ? "#free-practice" : ""}`}>
               {say("Back to my journey", "العودة إلى رحلتي")}
             </Link>
           </nav>
@@ -183,7 +180,6 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                 );
               })}
             </ol>
-            <Image src="/arena/cfo-mentor.png" alt="" width={80} height={80} />
             <p>
               {say(
                 "Kareem · Accounting Manager. Inspect the supporting file, choose the treatment, then submit your work. No unsupported entry reaches the accepted books.",

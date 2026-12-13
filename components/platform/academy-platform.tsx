@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpenCheck, Calculator, CheckCircle2, FileText, GraduationCap } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpenCheck, Building2, Calculator, CheckCircle2, FileText, GraduationCap, Landmark, Scale } from "lucide-react";
 import type { Locale } from "@/types";
 import { PlatformNav } from "./platform-nav";
 import { AccountingWorkbench } from "@/components/academy/accounting-workbench";
 import { AccountLifecycle } from "@/components/academy/account-lifecycle";
 import { workbenchCases } from "@/lib/accounting/workbench";
+import { academyPracticeLessons } from "@/lib/accounting/academy-lessons";
+import { lifecycles } from "@/lib/accounting/lifecycle-cases";
+import { academyCourses, academyLessonCount } from "@/data/academy";
 import "@/app/account-city-practice.css";
 
 export function AcademyPlatform({ locale }: { locale: Locale }) {
@@ -31,19 +34,38 @@ export function AcademyPlatform({ locale }: { locale: Locale }) {
       href: `/${locale}/account-guide`,
     },
   ];
+  const lessonIcons = [BookOpenCheck, Building2, FileText, Scale, Landmark, Calculator];
   return (
     <main className="platform-page academy-platform">
       <PlatformNav locale={locale} />
-      <header className="academy-platform-hero">
-        <span><GraduationCap />{say("ACCOUNTING ACADEMY", "أكاديمية المحاسبة")}</span>
-        <h1>{say("Learn it. Practice it. Use it at work.", "اتعلّمها. تدرّب عليها. استخدمها في الشغل.")}</h1>
-        <p>{say("A focused catalog of learning content that is available now. Your saved journey remains the single place that decides the next step.", "مكتبة مركزة للمحتوى التعليمي المتاح الآن. تظل رحلتك المحفوظة هي المكان الوحيد الذي يحدد الخطوة التالية.")}</p>
+      <header className="ag-section-banner ag-academy-banner">
+        <h1><GraduationCap />{say("Accounting Academy", "الأكاديمية المحاسبية")}</h1>
+        <p>{say("Practice accounting concepts on realistic transactions with source documents and journals.", "طبّق المفاهيم المحاسبية على معاملات واقعية بمستندات وقيود.")}</p>
       </header>
+      <section className="ag-academy-selection">
+        <div className="ag-academy-art"><b>{say("From foundations to practice", "من الأساسيات إلى التطبيق")}</b></div>
+        <div>
+          <header>
+            <h2>{say("Practical lessons", "الدروس التطبيقية")} <bdi>{academyPracticeLessons.size}</bdi></h2>
+            <p>{say(`Historical catalog: ${academyCourses.length} courses and ${academyLessonCount} lessons`,
+              `الأرشيف التعليمي يضم ${academyCourses.length} دورات و${academyLessonCount} درسًا`)}</p>
+          </header>
+          <div className="ag-academy-lessons">
+            {Array.from(academyPracticeLessons, ([path, content], index) => {
+              const cycle = lifecycles.find((item) => item.id === content.cycle);
+              const Icon = lessonIcons[index % lessonIcons.length];
+              if (!cycle) return null;
+              return <Link href={`/${locale}/academy/${path}`} key={path}>
+                <Icon aria-hidden />
+                <b>{cycle.title[locale]}</b>
+              </Link>;
+            })}
+          </div>
+        </div>
+      </section>
       <section className="academy-catalog" aria-label={say("Available learning catalog", "مكتبة التعلم المتاحة")}>
         <header>
-          <span>{say("AVAILABLE NOW", "متاح الآن")}</span>
-          <h2>{say("Choose a lesson or reference", "اختر درسًا أو مرجعًا")}</h2>
-          <p>{say("Only working destinations appear here; planned material is not advertised as playable.", "تظهر هنا الوجهات التي تعمل فعليًا فقط؛ ولا يُعرض المحتوى المخطط كأنه قابل للعب.")}</p>
+          <h2>{say("Foundations and references", "الأساسيات والمراجع")}</h2>
         </header>
         <div>
           {catalog.map((item) => {
@@ -60,7 +82,10 @@ export function AcademyPlatform({ locale }: { locale: Locale }) {
         </div>
       </section>
       <section className="academy-foundation academy-decision-lab" id="decision-lab">
-        <h2>{say("Accounting decision lab", "معمل القيود والقرار")}</h2>
+        <header className="ag-section-banner ag-decision-banner">
+          <h2><Scale />{say("Accounting decision lab", "معمل القيود والقرار")}</h2>
+          <p>{say(`Inspect evidence and make the accounting decision in ${workbenchCases.length} cases.`, `افحص المستندات واتخذ القرار المحاسبي في ${workbenchCases.length} حالة.`)}</p>
+        </header>
         <AccountingWorkbench cases={workbenchCases} locale={locale} scope="academy" />
       </section>
       <section className="academy-foundation" id="account-lifecycle">

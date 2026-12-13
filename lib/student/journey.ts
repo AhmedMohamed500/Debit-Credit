@@ -124,6 +124,7 @@ const levelDefinitions = [
 ] as const;
 
 export const foundationJourneyMissionIds = bootcampMissionIds;
+export const accountingLevelCount = levelDefinitions.length;
 
 export function studentJourney({
   locale,

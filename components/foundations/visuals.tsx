@@ -42,21 +42,23 @@ export function FoundationIcon({ kind }: { kind?: string }) {
 export function GuideCharacter({
   locale,
   dialogue,
+  compact = false,
 }: {
   locale: Locale;
   dialogue: string;
+  compact?: boolean;
 }) {
   return (
-    <aside className="fdn-guide">
+    <aside className={compact ? "fdn-guide fdn-guide-brief" : "fdn-guide"}>
       <Image
-        src="/foundations/guide-v1.png"
+        src={compact ? "/platform/beginner-student-avatar.png" : "/foundations/guide-v1.png"}
         alt={
           locale === "ar"
             ? "أحمد، مرشد رحلة الأساسيات"
             : "Ahmed, your foundations guide"
         }
-        width={380}
-        height={340}
+        width={compact ? 52 : 380}
+        height={compact ? 52 : 340}
         priority
         unoptimized
       />

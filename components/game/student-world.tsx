@@ -13,11 +13,11 @@ export function StudentWorld({ children }: { children: ReactNode }) {
       pathname,
     )
   )
-    return <>{children}</>;
+    return <div className="approved-game-shell">{children}</div>;
   if (/^\/(ar|en)\/portfolio\//.test(pathname))
     return <div className="professional-profile-shell">{children}</div>;
   if (/^\/(ar|en)\/(employer|employers|companies)(\/|$)/.test(pathname))
-    return <div className="professional-profile-shell">{children}</div>;
+    return <div className="professional-profile-shell approved-game-shell">{children}</div>;
   const modern =
     /^\/(ar|en)\/(student|student-profile|journey|game|academy|account-guide|leaderboard|career|career-profile|career-league|employers|journal|ledger|trial-balance|financial-statements|challenges|profile|account|competition)(\/|$)/.test(
       pathname,
@@ -26,13 +26,13 @@ export function StudentWorld({ children }: { children: ReactNode }) {
   if (modern)
     return (
       <StudentJourneyProvider locale={locale}>
-        <div className="new-game-shell">{children}</div>
+        <div className="new-game-shell approved-game-shell">{children}</div>
       </StudentJourneyProvider>
     );
   const classic = /\/(account-guide|companies)(\/|$)/.test(pathname);
   return (
     <StudentJourneyProvider locale={locale}>
-      <div className={classic ? "classic-world" : "student-world"}>
+      <div className={classic ? "classic-world approved-game-shell" : /^\/(ar|en)\/?$/.test(pathname) ? "student-world" : "student-world approved-game-shell"}>
         {pathname.includes("account-guide") && (
           <Link
             className="manual-return"

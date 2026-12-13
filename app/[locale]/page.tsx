@@ -47,5 +47,5 @@ export default async function Page({
     redirect(
       `/${locale}/student-profile?next=${encodeURIComponent(`/${locale}`)}`,
     );
-  return <GameHub locale={locale} />;
+  return <GameHub locale={locale} showJourney />;
 }

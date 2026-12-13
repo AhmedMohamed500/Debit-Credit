@@ -72,7 +72,7 @@ describe("platform UI", () => {
     render(<AcademyPlatform locale="ar" />);
     expect(
       screen.getByRole("heading", {
-        name: "اتعلّمها. تدرّب عليها. استخدمها في الشغل.",
+        name: "الأكاديمية المحاسبية",
       }),
     ).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "مكتبة التعلم المتاحة" })).toBeInTheDocument();

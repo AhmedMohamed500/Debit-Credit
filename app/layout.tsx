@@ -14,6 +14,7 @@ import "./cloud.css";
 import "./account-settings.css";
 import "./auth-experience.css";
 import "./pricing.css";
+import "./approved-game.css";
 import { ThemeProvider } from "@/components/platform/theme-provider";
 
 export const metadata: Metadata = {

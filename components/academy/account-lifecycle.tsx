@@ -67,7 +67,7 @@ function Timeline({ cycle, locale }: { cycle: Lifecycle; locale: Locale }) {
           onClick={() => move(index)}>{index + 1}. {item.title[locale]}</button>
       </li>)}
     </ol>
-    <section aria-label={say("Opening balance and prediction", "رصيد الافتتاح وتوقع الأثر")}>
+    <section className="ag-prediction" aria-label={say("Opening balance and prediction", "رصيد الافتتاح وتوقع الأثر")}>
       <p><strong>{cycle.code}</strong> · {say("Opening balance", "رصيد الافتتاح")} {balance(focused?.opening ?? 0)}</p>
       <p>{stage.evidence[locale]}</p>
       <form onSubmit={(event) => { event.preventDefault(); setPrediction(guess); setChecked(true); }}>

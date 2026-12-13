@@ -129,8 +129,9 @@ try {
   const nav = page.getByRole("navigation", { name: "التنقل الرئيسي", exact: true });
   check("Mobile menu contains five destinations", await nav.getByRole("link").count() === 5);
   await page.screenshot({ path: `${output}/ar-mobile-navigation-320.png`, animations: "disabled" });
-  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "إغلاق", exact: true }).press("Escape");
   await page.getByRole("button", { name: "القائمة", exact: true }).waitFor();
+  check("Escape closes the mobile menu and restores focus", await page.getByRole("button", { name: "القائمة", exact: true }).evaluate((button) => document.activeElement === button));
   check("No page errors", errors.length === 0);
 } finally {
   await writeFile(`${output}/results.json`, JSON.stringify({ checks: evidence.length, evidence, errors }, null, 2));

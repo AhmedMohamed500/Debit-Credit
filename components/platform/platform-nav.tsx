@@ -50,19 +50,19 @@ export function PlatformNav({ locale, marketing = false }: { locale: Locale; mar
     href: `/${locale}${path}`, Icon: sectionIcons[id], label: label[locale], current: active === id,
   }));
   return (
-    <header className={`platform-nav ${marketing ? "marketing-nav" : ""}`}>
+    <header className={`platform-nav ${marketing ? "marketing-nav" : ""}`}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          setOpen(false);
+          document.getElementById(marketing ? "landing-menu-toggle" : toggleId)?.focus();
+        }
+      }}>
       <Link className="platform-brand" href={`/${locale}${marketing ? "" : "/game"}`}>
         {marketing ? <i>▂▅▇</i> : <i className="ag-brand-bars" aria-hidden="true"><span /><span /><span /></i>}
         <span><b>Debit & Credit</b><small>by Money Coder</small></span>
       </Link>
       <nav className={open ? "open" : ""} id={marketing ? "landing-navigation" : navigationId}
-        aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && open) {
-            setOpen(false);
-            document.getElementById(marketing ? "landing-menu-toggle" : toggleId)?.focus();
-          }
-        }}>
+        aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}>
         {items.map(({ href, Icon, label, current }) => (
           <Link key={href} className={current ? "active" : ""} aria-current={current ? "page" : undefined}
             href={href} onClick={() => setOpen(false)}>

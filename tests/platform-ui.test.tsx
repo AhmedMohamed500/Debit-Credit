@@ -61,6 +61,14 @@ describe("platform UI", () => {
     expect(screen.getByRole("link", { name: "Export PDF" })).toHaveAttribute("href", "/en/career-profile/cv?download=pdf");
     expect(screen.getByRole("link", { name: "Plain text TXT" })).toHaveAttribute("href", "/en/career-profile/cv");
   });
+  it("closes the student menu from the toggle with Escape and restores focus", () => {
+    render(<GameHub locale="en" />);
+    const toggle = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(toggle);
+    fireEvent.keyDown(toggle, { key: "Escape" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
+  });
   it("preselects the requested persona without granting evidence", async () => {
     window.history.replaceState(null, "", "/en/onboarding?persona=experienced-accountant");
     const view = render(<PlatformOnboarding locale="en" />);

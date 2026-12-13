@@ -7,11 +7,11 @@
 | Guest start and resume | First mission opened directly, incorrect answer got feedback, correction succeeded, next mission was exact and survived reload. |
 | Context and links | Account City carried the activity and practice mode while leaving the original desk open. Language switching retained the mission and Academy anchor. Thirteen legacy links reached their expected destinations. |
 | Journey and content | Browser runs completed and restored all 13 Foundations, all 11 Student Unit tasks, all five Level 6 tasks and five First Shift stations. The eight map destinations were reachable by a guest. |
-| Optional work and career | Browser checks covered Academy, Decision Lab, lifecycle, Detective, Money Flow, Arcade, Campaign, bank reconciliation, placement, Corporate Bridge, a separate Excel guest draft, CV exports in PDF/DOCX/TXT, and fictional employer search and shortlist. The 37-check guest workflow run completed with zero uncaught errors. |
+| Optional work and career | Browser checks covered Academy, Decision Lab, lifecycle, Detective, Money Flow, Arcade, Campaign, bank reconciliation, placement, Corporate Bridge, a separate Excel guest draft and all five Excel stages, CV exports in PDF/DOCX/TXT, and fictional employer search and shortlist. The 37-check guest workflow run completed with zero uncaught errors. |
 | Auth and competition | Two synthetic accounts registered and completed an isolated browser match. The server computed its winner, the ranking displayed two real test results in order, and no podium appeared. The browser also confirmed access restriction for a regular user and restored account progress in a fresh session. The broad browser suite later stopped at its legacy-profile section. |
 | Backend privacy and integrity | All 92 isolated API checks passed, including private account access, sealed scores, prevention of repeated official results, and leaderboard privacy. |
-| Engineering checks | The full run passed 759 existing automated tests. A follow-up run passed 20 targeted tests including the three new navigation tests. ESLint, TypeScript and an optimized Webpack build passed. |
-| Viewports | 347 recorded checks include workflows plus Arabic and English light coverage at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px. Arabic dark and some English dark screens were checked at 390 and 1440 px. Chrome stopped with a local resource error near the end of the visual sweep. Recorded page-error list was empty. |
+| Engineering checks | The full run passed 762 automated tests in 92 files. The final keyboard correction has a focused regression test. ESLint, TypeScript and an optimized Webpack build passed. |
+| Viewports | The final full-width sweep recorded 374 passing checks, including the Arabic and English light layouts at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 px and dark layouts at 390 and 1440 px. The mobile sweep exposed an Escape key focus issue, which was corrected and has a focused regression test. The recorded page-error list was empty. |
 
 All write tests used the embedded PostgreSQL test database or isolated browser storage. The browser ranking screenshots show outcomes of scripted test matches. Single-player, three-player and large ranking populations require independent visual verification. Actual hosted multiplayer, independent tester access and hosting privacy settings remain separate release checks. The sign-in browser checks used local email and password. Google and outbound email were outside the test setup.
 
@@ -35,6 +35,8 @@ All write tests used the embedded PostgreSQL test database or isolated browser s
 | Career profile | [Before](product-consolidation-screenshots/before-career.webp) | [1440](product-consolidation-screenshots/ar-career-1440.webp) | [390](product-consolidation-screenshots/ar-career-390.webp) | [1440](product-consolidation-screenshots/en-career-1440.webp) |
 | CV | [Before](product-consolidation-screenshots/before-cv.webp) | [1440](product-consolidation-screenshots/ar-cv-1440.webp) | [390](product-consolidation-screenshots/ar-cv-390.webp) | [1440](product-consolidation-screenshots/en-cv-1440.webp) |
 | Employer demo | [Before](product-consolidation-screenshots/before-employer.webp) | [1440](product-consolidation-screenshots/ar-employer-1440.webp) | [390](product-consolidation-screenshots/ar-employer-390.webp) | [1440](product-consolidation-screenshots/en-employer-1440.webp) |
+
+[320px mobile menu](product-consolidation-screenshots/ar-mobile-navigation-320.webp)
 
 Official ranking with two isolated accounts. [Desktop](product-consolidation-screenshots/ar-leaderboard-1920.webp) · [Mobile](product-consolidation-screenshots/ar-leaderboard-390.webp)
 

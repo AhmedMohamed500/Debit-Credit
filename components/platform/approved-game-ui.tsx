@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, Building2, CircleUserRound, FileSpreadsheet, Gamepad2, GraduationCap, Home, Layers3, Map, Play, Scale, SearchCheck, Trophy } from "lucide-react";
+import { BookOpen, Building2, FileSpreadsheet, Gamepad2, GraduationCap, Layers3, Map, Play, SearchCheck, Trophy } from "lucide-react";
 import { accountLearningGuide } from "@/data/account-learning-guide";
 import { lifecycles } from "@/lib/accounting/lifecycle-cases";
 import { bootcampMissionIds, bootcampMissions } from "@/lib/bootcamp/catalog";
@@ -24,22 +24,8 @@ export function GameDashboard({ locale, guest }: { locale: Locale; guest: boolea
     [Building2, accountLearningGuide.length, "حسابًا في الدليل", "Reference accounts"],
     [Trophy, lifecycles.length, "دورات حسابية", "Account lifecycles"],
   ] as const;
-  const rail = [
-    ["/game", Home, "الرئيسية", "Dashboard"],
-    ["/journey", Map, "رحلتي", "My journey"],
-    ["/game/student", BookOpen, "المهام", "Missions"],
-    ...destinations.slice(0, 2),
-    ["/academy#decision-lab", Scale, "معمل القرار", "Decision Lab"],
-    destinations[2],
-    ["/competition", Trophy, "المنافسة", "Competition"],
-    ["/career-profile", CircleUserRound, "الملف المهني", "Career profile"],
-  ] as const;
   return <section className="ag-dashboard ag-width">
     <div className="ag-dashboard-frame">
-    <nav className="ag-dashboard-rail" aria-label={ar ? "قائمة التدريب" : "Training menu"}>
-      {rail.map(([route, Icon, arabic, english]) => <Link key={route} href={`/${locale}${route}`}
-        aria-current={route === "/game" ? "page" : undefined}><Icon aria-hidden />{ar ? arabic : english}</Link>)}
-    </nav>
     <div className="ag-dashboard-content">
     <header className="ag-dashboard-hero">
       <div>
@@ -98,6 +84,7 @@ export function GuestCityMap({ journey, locale }: { journey: ReturnType<typeof s
   return <div className="ag-city-map">
     <header><Map aria-hidden /><h1>{ar ? "رحلتي المحاسبية" : "My accounting journey"}</h1><span lang="en">Season 01: The Beginning</span></header>
     <JourneyProgress journey={journey} locale={locale} guest />
+    <div className="ag-city-canvas">
     <ol aria-label={ar ? "مباني المستويات الثمانية" : "Eight accounting level destinations"}>
       {journey.learningStages.map((level) => <li key={level.id} data-current={level.status === "current"}>
         <Link href={level.implemented ? (level.route.includes("?") ? `${level.route}&practice=free` : level.route) : "#ag-level-status"}
@@ -106,6 +93,7 @@ export function GuestCityMap({ journey, locale }: { journey: ReturnType<typeof s
         </Link>
       </li>)}
     </ol>
+    </div>
     {journey.learningStages.some((level) => !level.implemented) &&
       <p id="ag-level-status">{ar ? "المستويات قيد التطوير لا تُحتسب ضمن إتمام التدريب." : "Levels in development do not count toward training completion."}</p>}
   </div>;

@@ -121,7 +121,6 @@ export function CaseFile({ scenario, locale, scope, onAccepted }: {
     </ol>}
     <div className="ag-case-layout">
     <section className="ag-case-document" aria-label={say("Source document", "المستند المؤيد")}>
-      <div className="ag-document-art" aria-hidden />
       <details onToggle={(event) => { if (event.currentTarget.open) setOpened(true); }}>
         <summary>{say("Open the source file", "افتح الملف المؤيد")}</summary>
         <div className="ag-document-sheet">
@@ -129,6 +128,7 @@ export function CaseFile({ scenario, locale, scope, onAccepted }: {
           <p>{scenario.evidence[locale]}</p>
         </div>
       </details>
+      <div className="ag-document-art" aria-hidden />
       {attempted && <button type="button" disabled={hint} onClick={(event) => {
         setHint(true);
         save("hint", false, event.timeStamp);

@@ -60,9 +60,10 @@ export function PlatformNav({
         [`/${locale}/career-profile`, CircleUserRound, "الملف المهني", "Career profile"],
         ["#employer-discovery", Building2, "للشركات", "For companies"],
       ]
-    : main.map(([route, Icon, a, e]) => [`/${locale}${route}`, Icon, a, e]);
+    : main.filter(([route]) => !dashboard || !["/academy", "/account-guide", "/bootcamp/excel-foundations"].includes(route))
+      .map(([route, Icon, a, e]) => [`/${locale}${route}`, Icon, a, e]);
   return (
-    <header className={`platform-nav ${marketing ? "marketing-nav" : dashboard ? "ag-dashboard-nav" : ""}`}>
+    <header className={`platform-nav ${marketing ? "marketing-nav" : ""}`}>
       <Link className="platform-brand" href={`/${locale}`}>
         {marketing ? <i>▂▅▇</i> : <i className="ag-brand-bars" aria-hidden="true"><span /><span /><span /></i>}
         <span>
@@ -81,7 +82,7 @@ export function PlatformNav({
         {items.map(([href, Icon, a, e]) => (
           <Link
             key={`${String(href)}-${e}`}
-            className={`${path === href || (guided && href === `/${locale}/journey` && path === `/${locale}`) ? "active" : ""} ${dashboard ? "ag-dashboard-nav-link" : ""}`}
+            className={path === href || (guided && href === `/${locale}/journey` && path === `/${locale}`) ? "active" : ""}
             href={String(href)}
             onClick={() => setOpen(false)}
           >

@@ -134,7 +134,7 @@ describe("project organization safeguards", () => {
     {
       file: "components/academy/account-city.tsx",
       sha256:
-        "0bb87c0396671bd5448c792bd6e737f857ab1ae3bffbba3ec2b87b8a57c0314f",
+        "2c50029893dc81e2864f86cf3264959b6745fe39479ba291d531903a5a3710a2",
     },
     {
       file: "app/account-city.css",

@@ -342,6 +342,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
             <div className="fdn-mission-layout">
               <GuideCharacter
                 locale={locale}
+                compact
                 dialogue={
                   feedback?.text ??
                   (hint

@@ -13,11 +13,10 @@ export function AccountCityDirectory({ locale, active, onDistrict, onSearch }: {
 }) {
   const ar = locale === "ar";
   return <section className="ag-directory">
-    <header className="ag-section-banner ag-city-banner">
-      <h2><Building2 />{ar ? "دليل مدينة الحسابات" : "Account City directory"}</h2>
-      <p>{ar ? `ابحث في ${cityTotal} حسابًا أو اختر الفئة المحاسبية.` : `Search ${cityTotal} reference accounts or choose a family.`}</p>
-    </header>
-    <button className="ag-directory-search" type="button" onClick={onSearch}><Search />{ar ? "ابحث بالاسم أو كود الحساب" : "Find by name or account code"}</button>
+    <div className="ag-directory-head">
+      <h2><Building2 aria-hidden />{ar ? "دليل الحسابات" : "Account directory"} <bdi>{cityTotal}</bdi></h2>
+      <button className="ag-directory-search" type="button" onClick={onSearch}><Search aria-hidden />{ar ? "ابحث بالاسم أو كود الحساب" : "Find by name or account code"}</button>
+    </div>
     <nav aria-label={ar ? "فئات الحسابات" : "Account families"}>
       {accountGuideCategories.map((district) => <button key={district.id} type="button" aria-pressed={active === district.id} onClick={() => onDistrict(district.id)}>
         <span>{district[locale]}</span><bdi>{cityCounts[district.id]}</bdi><ChevronRight aria-hidden />

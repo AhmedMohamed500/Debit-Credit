@@ -59,37 +59,41 @@ export function GuestJourney({ locale }: { locale: Locale }) {
   });
   return <>
     <PlatformNav locale={locale} />
-    <main className="cloud-page open-access ag-guest-journey" data-guest-journey>
-      <section className="cloud-card" id="free-practice">
-        <GuestCityMap journey={journey} locale={locale} />
-        <details>
-          <summary>{say("Save future work to an account", "احفظ تقدمك القادم على حسابك")}</summary>
-          <p>{say("Guest results stay on this browser as practice.", "نتائج الزائر تفضل على المتصفح كممارسة.")}</p>
-          <Link href={`/${locale}/signup?next=${encodeURIComponent(`/${locale}/journey`)}`}>{say("Create account", "اعمل حساب")}</Link>
-        </details>
-        <details><summary>{say("All foundations missions", "كل مهام الأساسيات")}</summary><ul>
-          {bootcampMissions.map((mission) => <li key={mission.id}>
-            <Link href={`/${locale}/bootcamp?mission=${mission.id}&practice=free`}>{mission.title[locale]}</Link>
-          </li>)}
-        </ul></details>
-        <details><summary>{say("All journal exercises", "كل تمارين القيود")}</summary><ul>
-          {transactions.map((transaction) => <li key={transaction.id}>
-            <Link href={`/${locale}/game/student?focus=journal-${transaction.id}&practice=free`}>{transaction.title[locale]}</Link>
-          </li>)}
-          <li><Link href={`/${locale}/game/student?focus=worksheet&practice=free`}>{say("Review worksheet", "ورقة المراجعة")}</Link></li>
-        </ul></details>
-        <details><summary>{say("All financial statement exercises", "كل تمارين القوائم المالية")}</summary><ul>
-          {statementMissionIds.map((id) => <li key={id}>
-            <Link href={`/${locale}/bootcamp/financial-statements?mission=${id}&practice=free`}>{statementMissions[id].title[locale]}</Link>
-          </li>)}
-        </ul></details>
-      </section>
-      <section className="cloud-card">
-        <h2>{say("Explore training and career tools", "استكشف التدريب وأدوات الكارير")}</h2>
-        <ul>{modules.map(([path, en, arabic]) => <li key={path}>
-          <Link href={`/${locale}${path}`}>{say(en, arabic)}</Link>
-        </li>)}</ul>
-      </section>
-    </main>
+    <div>
+      <main className="cloud-page open-access ag-guest-journey" data-guest-journey>
+        <section className="cloud-card" id="free-practice">
+          <GuestCityMap journey={journey} locale={locale} />
+          <div className="ag-journey-options">
+          <details>
+            <summary>{say("Save future work to an account", "احفظ تقدمك القادم على حسابك")}</summary>
+            <p>{say("Guest results stay on this browser as practice.", "نتائج الزائر تفضل على المتصفح كممارسة.")}</p>
+            <Link href={`/${locale}/signup?next=${encodeURIComponent(`/${locale}/journey`)}`}>{say("Create account", "اعمل حساب")}</Link>
+          </details>
+          <details><summary>{say("All foundations missions", "كل مهام الأساسيات")}</summary><ul>
+            {bootcampMissions.map((mission) => <li key={mission.id}>
+              <Link href={`/${locale}/bootcamp?mission=${mission.id}&practice=free`}>{mission.title[locale]}</Link>
+            </li>)}
+          </ul></details>
+          <details><summary>{say("All journal exercises", "كل تمارين القيود")}</summary><ul>
+            {transactions.map((transaction) => <li key={transaction.id}>
+              <Link href={`/${locale}/game/student?focus=journal-${transaction.id}&practice=free`}>{transaction.title[locale]}</Link>
+            </li>)}
+            <li><Link href={`/${locale}/game/student?focus=worksheet&practice=free`}>{say("Review worksheet", "ورقة المراجعة")}</Link></li>
+          </ul></details>
+          <details><summary>{say("All financial statement exercises", "كل تمارين القوائم المالية")}</summary><ul>
+            {statementMissionIds.map((id) => <li key={id}>
+              <Link href={`/${locale}/bootcamp/financial-statements?mission=${id}&practice=free`}>{statementMissions[id].title[locale]}</Link>
+            </li>)}
+          </ul></details>
+          </div>
+        </section>
+        <section className="cloud-card ag-journey-destinations">
+          <h2>{say("Explore training and career tools", "استكشف التدريب وأدوات الكارير")}</h2>
+          <ul>{modules.map(([path, en, arabic]) => <li key={path}>
+            <Link href={`/${locale}${path}`}>{say(en, arabic)}</Link>
+          </li>)}</ul>
+        </section>
+      </main>
+    </div>
   </>;
 }

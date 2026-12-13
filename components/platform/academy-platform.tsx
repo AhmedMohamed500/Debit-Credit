@@ -58,7 +58,6 @@ export function AcademyPlatform({ locale }: { locale: Locale }) {
               return <Link href={`/${locale}/academy/${path}`} key={path}>
                 <Icon aria-hidden />
                 <b>{cycle.title[locale]}</b>
-                <small>{say("Practice available", "تدريب متاح")}</small>
               </Link>;
             })}
           </div>
@@ -66,9 +65,7 @@ export function AcademyPlatform({ locale }: { locale: Locale }) {
       </section>
       <section className="academy-catalog" aria-label={say("Available learning catalog", "مكتبة التعلم المتاحة")}>
         <header>
-          <span>{say("AVAILABLE NOW", "متاح الآن")}</span>
-          <h2>{say("Choose a lesson or reference", "اختر درسًا أو مرجعًا")}</h2>
-          <p>{say("Only working destinations appear here; planned material is not advertised as playable.", "تظهر هنا الوجهات التي تعمل فعليًا فقط؛ ولا يُعرض المحتوى المخطط كأنه قابل للعب.")}</p>
+          <h2>{say("Foundations and references", "الأساسيات والمراجع")}</h2>
         </header>
         <div>
           {catalog.map((item) => {

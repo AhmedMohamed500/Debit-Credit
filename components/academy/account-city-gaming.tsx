@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowLeftRight, BookOpen, BriefcaseBusiness, Building2, ChartNoAxesCombined, Check, ChevronDown, ChevronRight, FileSearch, Landmark, Lightbulb, ListFilter, Search, Star, Target } from "lucide-react";
 import { accountGuideCategories, accountLearningGuide, type AccountGuideCategory, type AccountLearningGuideItem } from "@/data/account-learning-guide";
 import { accountLessons } from "@/data/account-city-lessons";
@@ -9,6 +9,8 @@ import { addCityProgress, cityAccount, cityTotal, readAccountCityProgress, saveA
 import { accountTreatmentPending, references, treatmentPending, treatments } from "@/lib/accounting/account-content-assurance";
 import { pilotByAccount } from "@/lib/accounting/account-city-pilot";
 import { lifecycles } from "@/lib/accounting/lifecycle-cases";
+import { accountSimulations, availableAccountingCase } from "@/lib/accounting/account-city-simulations";
+import { GuidedAccountSimulation } from "./account-city-guided";
 import { casesForAccount } from "@/lib/accounting/workbench";
 import { readPractice, writePractice } from "@/lib/student/guest-practice";
 import { missionReturn } from "@/lib/platform/student-navigation";
@@ -58,13 +60,16 @@ export function AccountCityGaming({ locale, initial }: { locale: Locale; initial
   const [favorites, setFavorites] = useState<string[]>([]);
   const [discovered, setDiscovered] = useState(0);
   const [supplier, setSupplier] = useState(() => ({ posted: 0, story: false, moved: false, reviewed: false, variation: false, challenge: false }));
+  const [completion, setCompletion] = useState<{code:string; stages:readonly number[]}>({code:"",stages:[]});
   const [browserOpen, setBrowserOpen] = useState(true);
   const account = cityAccount(view.code)!;
   const held = accountTreatmentPending(account.code);
   const lesson = accountLessons.get(account.code);
   const exercise = pilotByAccount.get(account.code);
   const isSupplier = account.code === "2100";
-  const completed = isSupplier ? supplierCompletedSteps(supplier) : [];
+  const simulation = accountSimulations.get(account.code);
+  const updateCompletion = useCallback((steps: readonly number[]) => setCompletion({ code: view.code, stages: steps }), [view.code]);
+  const completed = isSupplier ? supplierCompletedSteps(supplier) : stages.map((_, index) => completion.code === account.code && completion.stages.includes(index));
   const completeCount = completed.filter(Boolean).length;
   const showBrowser = browserOpen && !view.focused;
   const name = (item: AccountLearningGuideItem) => ar ? item.nameAr : item.nameEn;
@@ -183,11 +188,11 @@ export function AccountCityGaming({ locale, initial }: { locale: Locale; initial
         <header className="fg-account-banner" data-environment={environment}>
           <div className="fg-account-topline">
             <nav aria-label={say("Account breadcrumb", "مسار الحساب")}>
-              <Link href={`/${locale}/account-guide?view=city`}>{say("Account City", "مدينة الحسابات")}</Link><ChevronRight aria-hidden /><span>{title}</span>
+              <span>{say("Account City", "مدينة الحسابات")}</span><ChevronRight aria-hidden /><span>{title}</span>
               {returnLink && <Link href={returnLink}>{say("Return to activity", "العودة إلى النشاط")}</Link>}
             </nav>
             <div className="fg-account-controls">
-              {!view.focused && <button className={`fg-quiet ${browserOpen ? "fg-open-browser-mobile" : ""}`} onClick={() => { setBrowserOpen(true); requestAnimationFrame(() => document.getElementById("fg-account-browser")?.scrollIntoView({ block: "start" })); }} aria-controls="fg-account-browser">{say("Find accounts", "ابحث في الحسابات")}</button>}
+              {!view.focused && <button className={`fg-quiet ${browserOpen ? "fg-open-browser-mobile" : ""}`} onClick={() => { setBrowserOpen(true); requestAnimationFrame(() => document.getElementById("fg-account-browser")?.scrollIntoView({ block: "start" })); }} aria-controls={browserOpen ? "fg-account-browser" : undefined}>{say("Find accounts", "ابحث في الحسابات")}</button>}
               <button className="fg-quiet fg-focus-button" onClick={changeMode}>{view.focused ? say("Back to account browser", "ارجع لدليل الحسابات") : say("Focused simulation", "افتح المحاكاة المركّزة")}</button>
               <button type="button" className="fg-quiet fg-favorite" onClick={toggleFavorite} aria-pressed={favorites.includes(account.code)}
                 aria-label={favorites.includes(account.code) ? say("Remove from favorites", "احذف من المفضلة") : say("Add to favorites", "أضف للمفضلة")}><Star aria-hidden /></button>
@@ -215,7 +220,7 @@ export function AccountCityGaming({ locale, initial }: { locale: Locale; initial
                 <span>{completed[index] ? <Check aria-label={say("Completed", "مكتمل")} /> : index + 1}</span>{ar ? detailAr : detailEn}
               </button>
             </li>)}</ol>
-            {isSupplier && <div className="fg-stage-progress">
+            {simulation && <div className="fg-stage-progress">
               <div className="fg-dial" style={{ "--fg-progress": `${Math.round(completeCount / stages.length * 100)}%` } as React.CSSProperties}><b>{Math.round(completeCount / stages.length * 100)}%</b></div>
               <p><bdi>{completeCount}/{stages.length}</bdi> {say("stages completed", "مراحل مكتملة")}</p>
             </div>}
@@ -223,13 +228,16 @@ export function AccountCityGaming({ locale, initial }: { locale: Locale; initial
           <div className="fg-account-activity">
             {isSupplier ? <SupplierSimulation locale={locale} stage={view.stage} state={supplier} transaction={view.transaction}
                 onChange={setSupplier} onSelectStage={changeStage} onSelectTransaction={(transaction) => navigate({ ...view, transaction }, true)} />
-              : <GenericAccount key={account.code + ":" + view.stage} account={account} locale={locale} stage={view.stage} />}
+              : simulation ? <GuidedAccountSimulation key={account.code + ":" + view.stage} code={account.code} locale={locale} lesson={simulation}
+                  stage={view.stage} position={view.transaction} setStage={changeStage} onProgress={updateCompletion}
+                  setPosition={(transaction) => navigate({ ...view, transaction }, true)} />
+                : <GenericAccount key={account.code + ":" + view.stage} account={account} locale={locale} stage={view.stage} />}
             {isSupplier && <details className="fg-panel fg-reference">
               <summary><FileSearch aria-hidden />{say("Additional account practice and references", "تدريب إضافي ومراجع الحساب")}</summary>
               <p><a href={references.inventory.url}>{references.inventory.label}</a> · <a href={references.financial.url}>{references.financial.label}</a></p>
               <AccountLifecycle locale={locale} code={account.code} />
             </details>}
-            {!held && source && <p className="fg-source"><a href={references[source.source].url}>{references[source.source].label}</a></p>}
+            {!held && !simulation && source && <p className="fg-source"><a href={references[source.source].url}>{references[source.source].label}</a></p>}
           </div>
         </div>
       </div>
@@ -246,7 +254,7 @@ function GenericAccount({ account, locale, stage }: { account: AccountLearningGu
   const source = treatments[account.code];
   const pilot = pilotByAccount.get(account.code);
   const lifecycle = lifecycles.find((cycle) => cycle.code === account.code && [...cycle.opening, ...cycle.stages.flatMap((item) => item.entries)].every(({ code }) => !accountTreatmentPending(code)));
-  const cases = casesForAccount(account.code).filter((item) => !item.accounts.some(accountTreatmentPending) && !item.entries.some(({ code }) => accountTreatmentPending(code)));
+  const cases = casesForAccount(account.code).filter(availableAccountingCase);
   if (held) return <section className="fg-panel fg-stage-work" data-treatment="held"><AccountCityLesson account={account} locale={locale} /></section>;
   return <>
     <section className="fg-panel fg-stage-work">

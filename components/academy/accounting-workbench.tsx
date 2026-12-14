@@ -28,8 +28,8 @@ export function AccountingWorkbench({ cases, locale, scope }: { cases: Accountin
   </section>;
 }
 
-export function CaseFile({ scenario, locale, scope, onAccepted }: {
-  scenario: AccountingCase; locale: Locale; scope: string; onAccepted?: () => void;
+export function CaseFile({ scenario, locale, scope, onAccepted, saveDraft = false }: {
+  scenario: AccountingCase; locale: Locale; scope: string; onAccepted?: () => void; saveDraft?: boolean;
 }) {
   const ar = locale === "ar";
   const say = (en: string, arabic: string) => ar ? arabic : en;
@@ -46,6 +46,19 @@ export function CaseFile({ scenario, locale, scope, onAccepted }: {
   const [reverse, setReverse] = useState("");
   const [reverseChecked, setReverseChecked] = useState(false);
   const key = `${masteryKey}/${scope}`;
+  const draftKey = `${key}/draft/${scenario.id}`;
+  const [loadedDraft, setLoadedDraft] = useState(false);
+  useEffect(() => {
+    if (!saveDraft) return;
+    const draft = readPractice<{ decision: Decision | ""; rows: Line[] } | null>(draftKey, null);
+    if (draft && Array.isArray(draft.rows) && draft.rows.length >= 2 && draft.rows.length <= 8) {
+      setDecision(draft.decision); setRows(draft.rows);
+    }
+    setLoadedDraft(true);
+  }, [draftKey, saveDraft]);
+  useEffect(() => {
+    if (saveDraft && loadedDraft) writePractice(draftKey, { decision, rows });
+  }, [draftKey, loadedDraft, saveDraft, decision, rows]);
   useEffect(() => {
     const handle = requestAnimationFrame(() => {
       const stored = readPractice<Mastery>(key, emptyMastery);

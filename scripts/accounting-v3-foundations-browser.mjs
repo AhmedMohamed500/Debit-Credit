@@ -5,7 +5,7 @@ import catalog from "../lib/bootcamp/foundation-catalog.ts";
 const { bootcampMissions, foundationEntries } = catalog;
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
-const base = "http://127.0.0.1:3126";
+const base = process.env.GAMING_QA_URL ?? "http://127.0.0.1:3126";
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const chooseMission = (mission) => page.goto(`${base}/en/bootcamp?mission=${mission.id}&practice=free`);

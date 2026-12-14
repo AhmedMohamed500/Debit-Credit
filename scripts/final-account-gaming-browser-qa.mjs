@@ -33,8 +33,9 @@ await check('Arabic aliases, English synonyms and Arabic digits find the same se
  const search=p.getByRole('searchbox',{name:'Search the chart of accounts'});
  for(const term of ['موردين','accounts payable','٢١٠٠']){await search.fill(term);await p.locator('.fg-catalog li button').filter({hasText:'2100'}).waitFor();}
  await search.clear();
- await p.locator('.fg-family').filter({hasText:'Assets'}).click();
- assert.equal(await p.locator('#fg-family-assets').isVisible(),true);
+ const assets = p.getByRole('button',{name:/^Assets\s+\d+$/});
+ if(await assets.getAttribute('aria-expanded') !== 'true') await assets.click();
+ await p.locator('#fg-family-assets').waitFor();
 });
 await check('Favorites persist, filter, and can be removed',async()=>{
  await p.getByRole('button',{name:'Add to favorites'}).click();await p.getByRole('button',{name:'Favorites',exact:true}).click();
@@ -78,6 +79,8 @@ await check('Supplier rejects reversed entry, posts in order, prevents duplicate
  assert.match(await p.locator('.fg-impact').innerText(),/-5,000 EGP/);
  assert.match(await p.locator('.fg-table').last().innerText(),/8,000/);
  await p.getByRole('button',{name:'Review the result'}).click();await p.waitForURL(/focus=4/);
+ assert.match(await p.locator('.fg-impact').innerText(),/27,000 EGP/);
+ assert.match(await p.locator('.fg-impact').innerText(),/20,000 EGP/);
 });
 await check('Challenge feedback, variation and independent case use actual account data',async()=>{
  await p.locator('input[name="supplier-challenge"][value="7000"]').check();
@@ -89,6 +92,19 @@ await check('Challenge feedback, variation and independent case use actual accou
  await p.getByRole('button',{name:'06 Prove your understanding'}).click();
  await p.getByRole('button',{name:'Match the evidence and hold the duplicate'}).click();
  await p.getByText(/confirms one liability/).waitFor();
+ await p.getByRole('button',{name:'01 Understand the story'}).click();
+ await p.locator('select[name=recognition]').selectOption('order');
+ await p.getByRole('button',{name:'Check evidence'}).click();
+ await p.getByText(/Consider when the company/).waitFor();
+ await p.locator('select[name=recognition]').selectOption('receipt');
+ await p.getByRole('button',{name:'Check evidence'}).click();
+ await p.getByText(/The receipt and invoice support/).waitFor();
+ await p.getByRole('button',{name:'02 Move the account'}).click();
+ await p.locator('.fg-motion-controls button').last().click();
+ await p.locator('.fg-account-answer input').fill('7000');
+ await p.getByRole('button',{name:'Check balance'}).click();
+ await p.getByText(/Correct · credit balance/).waitFor();
+ await p.getByText('6/6',{exact:true}).waitFor();
 });
 await check('Posted entries survive reload and mode switching, and reset leaves other data intact',async()=>{
  await p.reload({waitUntil:'networkidle'});await p.locator('[data-posted="3"]').waitFor();
@@ -99,7 +115,7 @@ await check('Posted entries survive reload and mode switching, and reset leaves 
  assert.equal(await p.evaluate(()=>localStorage.getItem('gaming-qa-unrelated-excel-progress')),'preserved');
  await p.getByRole('searchbox').fill('Bank');
  await p.locator('.fg-catalog li button').filter({hasText:'1110'}).first().click();
- await p.locator('main[data-account="1110"]').waitFor();assert.equal(await p.locator('.fg-supplier').count(),0);
+ await p.locator('[data-simulation="1110"]').waitFor();assert.equal(await p.locator('[data-simulation="1110"] .fg-entry').count(),0);
  await open(p,'/en/account-guide?account=1151','.fg-account');
  assert.equal(await p.locator('[data-treatment="held"]').count(),1);
  assert.equal(await p.locator('.fg-entry').count(),0);

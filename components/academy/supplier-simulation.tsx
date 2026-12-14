@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeftRight, BookOpen, Boxes, Check, ClipboardList, FileText, Landmark, Lightbulb, RotateCcw, Target, TrendingUp } from "lucide-react";
 import { supplierOpening, supplierProjection, supplierTip, supplierTransactions, supplierVariation, submitSupplierTransaction } from "@/lib/accounting/account-city-supplier";
+import { projectAccountSimulation } from "@/lib/accounting/account-city-simulations";
 import { gradeWorkbench, ledgerImpact, type Line } from "@/lib/accounting/workbench";
 import { accountByCode } from "@/lib/accounting/account-city-pilot";
 import { readPractice, writePractice } from "@/lib/student/guest-practice";
@@ -46,11 +47,14 @@ export function SupplierSimulation({ locale, stage, state, transaction, onChange
   const [answer, setAnswer] = useState<number | null>(null);
   const [challengeResult, setChallengeResult] = useState<boolean | null>(null);
   const [motion, setMotion] = useState(0);
+  const [predicted, setPredicted] = useState("");
+  const [predictionResult, setPredictionResult] = useState<boolean | null>(null);
+  const [storyResult, setStoryResult] = useState<boolean | null>(null);
   const [variationSolved, setVariationSolved] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const current = supplierTransactions[selected];
   const accepted = selected < state.posted;
-  const projection = supplierProjection(state.posted);
+  const projection = projectAccountSimulation(supplierOpening, supplierTransactions, state.posted);
   const supplier = projection.rows.find((line) => line.code === "2100");
   const closing = supplier?.closing ?? 0;
   const label = (id: string) => {
@@ -97,15 +101,26 @@ export function SupplierSimulation({ locale, stage, state, transaction, onChange
     {stage === 0 && <section className="fg-panel fg-stage-work">
       <h2><BookOpen aria-hidden />{say("The story behind the supplier balance", "حكاية رصيد المورد")}</h2>
       <p>{say("Mizan receives goods today and pays later. The invoice and receiving records show what the company owes until payment or an accepted return.", "ميزان بتستلم البضاعة النهارده وبتدفع بعدين. الفاتورة وإذن الاستلام بيثبتوا المبلغ المستحق لحد السداد أو قبول المرتجع.")}</p>
-      <button className="fg-gold" onClick={() => { mark("story"); onSelectStage(1); }}>{say("I understand · see the movement", "فهمت · شوف الحركة")}</button>
+      <form className="fg-account-answer" onSubmit={(event) => { event.preventDefault(); const supported = new FormData(event.currentTarget).get("recognition") === "receipt"; setStoryResult(supported); if (supported) mark("story"); }}>
+        <label>{say("When does the supplier obligation arise?", "إمتى ينشأ الالتزام للمورد؟")}<select name="recognition" required defaultValue="">
+          <option value="">{say("Choose an event", "اختار الواقعة")}</option>
+          <option value="order">{say("When an order is placed, before delivery", "عند إصدار أمر الشراء قبل التسليم")}</option>
+          <option value="receipt">{say("When control transfers and payment is due under the credit purchase", "عند انتقال السيطرة واستحقاق الثمن وفق الشراء الآجل")}</option>
+        </select></label><button className="fg-gold">{say("Check evidence", "راجع المستند")}</button>
+      </form>
+      {storyResult !== null && <p role="status">{storyResult ? say("Correct. The receipt and invoice support the obligation.", "صحيح. الاستلام والفاتورة بيدعموا إثبات الالتزام.") : say("Consider when the company received the goods and the obligation arose.", "راجع إمتى الشركة استلمت البضاعة وإمتى نشأ الالتزام.")}</p>}
     </section>}
     {stage === 1 && <section className="fg-panel fg-stage-work">
       <h2><ArrowLeftRight aria-hidden />{say("Move the supplier balance", "حرّك رصيد المورد")}</h2>
       <div className="fg-motion-controls">{[say("Opening", "افتتاحي"), ...supplierTransactions.map((item) => item.title[locale])].map((title, index) =>
-        <button key={title} aria-pressed={motion === index} onClick={() => { setMotion(index); if (index === 3) mark("moved"); }}>{title}</button>)}</div>
-      <output><bdi>{egp(movement)} EGP</bdi> {motion > 0 && say("credit", "دائن")}</output>
-      <p>{motion === 0 ? say("No opening supplier balance.", "رصيد المورد الافتتاحي صفر.") : supplierTransactions[motion - 1].reason[locale]}</p>
-      <meter min={0} max={15000} value={movement} aria-label={say("Simulated supplier balance", "رصيد المورد في العرض")} />
+        <button key={title} aria-pressed={motion === index} onClick={() => { setMotion(index); setPredicted(""); setPredictionResult(null); }}>{title}</button>)}</div>
+      {motion > 0 && <form className="fg-account-answer" onSubmit={(event) => { event.preventDefault(); const correct = Number(predicted) === movement; setPredictionResult(correct); if (correct) mark("moved"); }}>
+        <label>{say("Predict the supplier closing balance", "توقّع رصيد المورد بعد الحركة")}<input type="number" required min={0} value={predicted} onChange={(event) => setPredicted(event.target.value)} /></label>
+        <button className="fg-gold">{say("Check balance", "راجع الرصيد")}</button>
+      </form>}
+      {predictionResult !== null && <p role="status">{predictionResult ? say("Correct · credit balance", "صحيح · رصيد دائن") + " " + egp(movement) : say("Review purchases, payments and returns, then try again.", "راجع المشتريات والسداد والمرتجعات وجرّب تاني.")}</p>}
+      <p>{motion === 0 ? say("No opening supplier balance.", "رصيد المورد الافتتاحي صفر.") : supplierTransactions[motion - 1][predictionResult ? "reason" : "evidence"][locale]}</p>
+      <meter hidden={motion > 0 && !predictionResult} min={0} max={15000} value={movement} aria-label={say("Simulated supplier balance", "رصيد المورد في العرض")} />
     </section>}
     {(stage === 2 || stage === 3) && <>
       <section className="fg-panel fg-transaction-deck">
@@ -142,18 +157,17 @@ export function SupplierSimulation({ locale, stage, state, transaction, onChange
           <LedgerTable locale={locale} columns={[say("Account", "الحساب"), say("Debit", "مدين"), say("Credit", "دائن")]}
             rows={journal.map((line) => [label(line.code), line.side === "debit" ? egp(line.amount) : "—", line.side === "credit" ? egp(line.amount) : "—"])} /></>
           : <p>{say("Post a valid entry to see it here.", "رحّل قيد صحيح علشان تشوفه هنا.")}</p>}
-        {stage === 2 && <div className="fg-journal-work">
+        {stage === 2 && <div className="fg-journal-work" data-accepted={accepted}>
         <div className="fg-work-heading"><h3><FileText aria-hidden />{current.title[locale]}</h3>
           <button type="button" className="fg-quiet" onClick={() => setExample((shown) => !shown)} aria-pressed={example}>
             {example ? say("Close worked example", "اقفل المثال المحلول") : say("Show worked example", "اعرض مثال محلول")}
           </button>
         </div>
-        <p>{current.evidence[locale]}</p>
-        <details><summary>{say("Inspect supporting evidence", "افحص المستند المؤيد")}</summary><p>{current.missing[locale]}</p></details>
+        <details><summary>{say("Inspect supporting evidence", "افحص المستند المؤيد")}</summary><p>{current.evidence[locale]}</p><p>{current.missing[locale]}</p></details>
         {accepted ? <div className="fg-posted"><p role="status">{current.reason[locale]}</p>
           {state.posted < supplierTransactions.length ? <button className="fg-gold" onClick={() => { onSelectTransaction(state.posted); setExample(false); }}>
             {say("Next transaction", "العملية التالية")}
-          </button> : <button className="fg-gold" onClick={() => { mark("reviewed"); onSelectStage(3); }}>{say("Review the result", "راجع النتيجة")}</button>}
+          </button> : <button className="fg-gold" onClick={() => { onSelectStage(3); }}>{say("Review the result", "راجع النتيجة")}</button>}
         </div> : <EntryForm key={current.id} draftId={current.id} locale={locale} extraCodes={["4100", "5100", "1131"]} onSubmit={post} />}
         </div>}
       </section>
@@ -171,9 +185,9 @@ export function SupplierSimulation({ locale, stage, state, transaction, onChange
             [say("Inventory movement", "حركة المخزون"), projection.rows.find((line) => line.code === "1200")?.closing ?? 0],
             [say("Bank movement", "حركة البنك"), projection.totals.cash],
             [say("Bank closing balance", "رصيد البنك النهائي"), projection.rows.find((line) => line.code === "1110")?.closing ?? 0],
-            [say("Total assets change", "التغيّر في إجمالي الأصول"), projection.totals.assets],
-            [say("Liabilities change", "التغيّر في الالتزامات"), projection.totals.liabilities],
-            [say("Equity change", "التغيّر في حقوق الملكية"), projection.totals.equity],
+            [say("Total assets", "إجمالي الأصول"), projection.closing.assets],
+            [say("Total liabilities", "إجمالي الالتزامات"), projection.closing.liabilities],
+            [say("Total equity", "إجمالي حقوق الملكية"), projection.closing.equity],
             [say("Profit change", "التغيّر في الربح"), projection.totals.profit],
           ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd><bdi>{egp(Number(value))} EGP</bdi></dd></div>)}
         </dl>
@@ -188,6 +202,7 @@ export function SupplierSimulation({ locale, stage, state, transaction, onChange
           if (answer === null) return;
           const correct = answer === Math.abs(closing) + 8000;
           setChallengeResult(correct);
+          if (correct && stage === 3) mark("reviewed");
 
         }}>
           <fieldset><legend>{say("After another EGP 8,000 credit purchase, what is the supplier balance?", "بعد شراء بضاعة إضافية بالأجل بـ ٨٬٠٠٠ جنيه، كام يبقى رصيد المورد؟")}</legend>

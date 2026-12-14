@@ -1,0 +1,860 @@
+{
+  "scope": "Guest HTTP/redirect checks; no user writes. See browser suites for interactions.",
+  "staticResponses": [
+    {
+      "route": "/ar",
+      "status": 200,
+      "resolved": "/ar"
+    },
+    {
+      "route": "/ar/academy",
+      "status": 200,
+      "resolved": "/ar/academy"
+    },
+    {
+      "route": "/ar/academy/account-guide",
+      "status": 200,
+      "resolved": "/ar/account-guide"
+    },
+    {
+      "route": "/ar/academy/detective",
+      "status": 200,
+      "resolved": "/ar/campaign"
+    },
+    {
+      "route": "/ar/academy/practice",
+      "status": 200,
+      "resolved": "/ar/academy"
+    },
+    {
+      "route": "/ar/account",
+      "status": 200,
+      "resolved": "/ar/account"
+    },
+    {
+      "route": "/ar/account-guide",
+      "status": 200,
+      "resolved": "/ar/account-guide"
+    },
+    {
+      "route": "/ar/accounting-arena",
+      "status": 200,
+      "resolved": "/ar/account"
+    },
+    {
+      "route": "/ar/admin",
+      "status": 200,
+      "resolved": "/ar/admin"
+    },
+    {
+      "route": "/ar/arena",
+      "status": 200,
+      "resolved": "/ar/arena"
+    },
+    {
+      "route": "/ar/arena/account-guide",
+      "status": 200,
+      "resolved": "/ar/account-guide"
+    },
+    {
+      "route": "/ar/arena/career",
+      "status": 200,
+      "resolved": "/ar/career-profile"
+    },
+    {
+      "route": "/ar/arena/daily",
+      "status": 200,
+      "resolved": "/ar/arena"
+    },
+    {
+      "route": "/ar/arena/detective",
+      "status": 200,
+      "resolved": "/ar/detective"
+    },
+    {
+      "route": "/ar/arena/leaderboard",
+      "status": 200,
+      "resolved": "/ar/competition"
+    },
+    {
+      "route": "/ar/arena/missions",
+      "status": 200,
+      "resolved": "/ar/journey"
+    },
+    {
+      "route": "/ar/arena/money-flow",
+      "status": 200,
+      "resolved": "/ar/money-flow"
+    },
+    {
+      "route": "/ar/arena/profile",
+      "status": 200,
+      "resolved": "/ar/profile"
+    },
+    {
+      "route": "/ar/auth/continue",
+      "status": 200,
+      "resolved": "/ar/login"
+    },
+    {
+      "route": "/ar/bootcamp",
+      "status": 200,
+      "resolved": "/ar/bootcamp"
+    },
+    {
+      "route": "/ar/bootcamp/excel-foundations",
+      "status": 200,
+      "resolved": "/ar/bootcamp/excel-foundations"
+    },
+    {
+      "route": "/ar/bootcamp/financial-statements",
+      "status": 200,
+      "resolved": "/ar/bootcamp/financial-statements"
+    },
+    {
+      "route": "/ar/campaign",
+      "status": 200,
+      "resolved": "/ar/campaign"
+    },
+    {
+      "route": "/ar/campaign/desk",
+      "status": 200,
+      "resolved": "/ar/campaign/desk"
+    },
+    {
+      "route": "/ar/career",
+      "status": 200,
+      "resolved": "/ar/career"
+    },
+    {
+      "route": "/ar/career-league/companies",
+      "status": 200,
+      "resolved": "/ar/career-league/companies"
+    },
+    {
+      "route": "/ar/career-league/corporate-bridge",
+      "status": 200,
+      "resolved": "/ar/career-league/corporate-bridge"
+    },
+    {
+      "route": "/ar/career-league/gap",
+      "status": 200,
+      "resolved": "/ar/career-league/gap"
+    },
+    {
+      "route": "/ar/career-league/jobs",
+      "status": 200,
+      "resolved": "/ar/career-league/jobs"
+    },
+    {
+      "route": "/ar/career-league/map",
+      "status": 200,
+      "resolved": "/ar/career-league/map"
+    },
+    {
+      "route": "/ar/career-league/placement",
+      "status": 200,
+      "resolved": "/ar/career-league/placement"
+    },
+    {
+      "route": "/ar/career-league/promotion",
+      "status": 200,
+      "resolved": "/ar/career-league/promotion"
+    },
+    {
+      "route": "/ar/career-profile",
+      "status": 200,
+      "resolved": "/ar/career-profile"
+    },
+    {
+      "route": "/ar/career-profile/cv",
+      "status": 200,
+      "resolved": "/ar/career-profile/cv"
+    },
+    {
+      "route": "/ar/career-profile/edit",
+      "status": 200,
+      "resolved": "/ar/career-profile/edit"
+    },
+    {
+      "route": "/ar/career-profile/employer-preview",
+      "status": 200,
+      "resolved": "/ar/career-profile/employer-preview"
+    },
+    {
+      "route": "/ar/career-profile/skills",
+      "status": 200,
+      "resolved": "/ar/career-profile/skills"
+    },
+    {
+      "route": "/ar/challenges",
+      "status": 200,
+      "resolved": "/ar/challenges"
+    },
+    {
+      "route": "/ar/companies",
+      "status": 200,
+      "resolved": "/ar/employers"
+    },
+    {
+      "route": "/ar/companies/talent",
+      "status": 200,
+      "resolved": "/ar/employer/candidates"
+    },
+    {
+      "route": "/ar/competition",
+      "status": 200,
+      "resolved": "/ar/competition"
+    },
+    {
+      "route": "/ar/daily",
+      "status": 200,
+      "resolved": "/ar/arena"
+    },
+    {
+      "route": "/ar/detective",
+      "status": 200,
+      "resolved": "/ar/detective"
+    },
+    {
+      "route": "/ar/employer",
+      "status": 200,
+      "resolved": "/ar/employer"
+    },
+    {
+      "route": "/ar/employer/candidates",
+      "status": 200,
+      "resolved": "/ar/employer/candidates"
+    },
+    {
+      "route": "/ar/employer/company",
+      "status": 200,
+      "resolved": "/ar/employer/company"
+    },
+    {
+      "route": "/ar/employer/shortlist",
+      "status": 200,
+      "resolved": "/ar/employer/shortlist"
+    },
+    {
+      "route": "/ar/employers",
+      "status": 200,
+      "resolved": "/ar/employers"
+    },
+    {
+      "route": "/ar/employers/demo",
+      "status": 200,
+      "resolved": "/ar/employers/demo"
+    },
+    {
+      "route": "/ar/employers/talent",
+      "status": 200,
+      "resolved": "/ar/employer/candidates"
+    },
+    {
+      "route": "/ar/financial-statements",
+      "status": 200,
+      "resolved": "/ar/financial-statements"
+    },
+    {
+      "route": "/ar/game",
+      "status": 200,
+      "resolved": "/ar/game"
+    },
+    {
+      "route": "/ar/game/bank",
+      "status": 200,
+      "resolved": "/ar/game/bank"
+    },
+    {
+      "route": "/ar/game/bank-reconciliation",
+      "status": 200,
+      "resolved": "/ar/game/bank-reconciliation"
+    },
+    {
+      "route": "/ar/game/customers",
+      "status": 200,
+      "resolved": "/ar/game/customers"
+    },
+    {
+      "route": "/ar/game/first-shift",
+      "status": 200,
+      "resolved": "/ar/game/first-shift"
+    },
+    {
+      "route": "/ar/game/inbox",
+      "status": 200,
+      "resolved": "/ar/game/inbox"
+    },
+    {
+      "route": "/ar/game/logistics",
+      "status": 200,
+      "resolved": "/ar/game/logistics"
+    },
+    {
+      "route": "/ar/game/month-end",
+      "status": 200,
+      "resolved": "/ar/game/month-end"
+    },
+    {
+      "route": "/ar/game/student",
+      "status": 200,
+      "resolved": "/ar/game/student"
+    },
+    {
+      "route": "/ar/game/suppliers",
+      "status": 200,
+      "resolved": "/ar/game/suppliers"
+    },
+    {
+      "route": "/ar/journal",
+      "status": 200,
+      "resolved": "/ar/journal"
+    },
+    {
+      "route": "/ar/journal-entry",
+      "status": 200,
+      "resolved": "/ar/journal"
+    },
+    {
+      "route": "/ar/journey",
+      "status": 200,
+      "resolved": "/ar/journey"
+    },
+    {
+      "route": "/ar/leaderboard",
+      "status": 200,
+      "resolved": "/ar/leaderboard"
+    },
+    {
+      "route": "/ar/learn",
+      "status": 200,
+      "resolved": "/ar/journey"
+    },
+    {
+      "route": "/ar/learning-map",
+      "status": 200,
+      "resolved": "/ar/journey"
+    },
+    {
+      "route": "/ar/ledger",
+      "status": 200,
+      "resolved": "/ar/ledger"
+    },
+    {
+      "route": "/ar/login",
+      "status": 200,
+      "resolved": "/ar/login"
+    },
+    {
+      "route": "/ar/missions",
+      "status": 200,
+      "resolved": "/ar/journey"
+    },
+    {
+      "route": "/ar/missions/daily",
+      "status": 200,
+      "resolved": "/ar/arena"
+    },
+    {
+      "route": "/ar/missions/progress",
+      "status": 200,
+      "resolved": "/ar/career-profile"
+    },
+    {
+      "route": "/ar/money-flow",
+      "status": 200,
+      "resolved": "/ar/money-flow"
+    },
+    {
+      "route": "/ar/onboarding",
+      "status": 200,
+      "resolved": "/ar/onboarding"
+    },
+    {
+      "route": "/ar/practice",
+      "status": 200,
+      "resolved": "/ar/academy"
+    },
+    {
+      "route": "/ar/pricing",
+      "status": 200,
+      "resolved": "/ar/pricing"
+    },
+    {
+      "route": "/ar/profile",
+      "status": 200,
+      "resolved": "/ar/profile"
+    },
+    {
+      "route": "/ar/reset-password",
+      "status": 200,
+      "resolved": "/ar/reset-password"
+    },
+    {
+      "route": "/ar/signup",
+      "status": 200,
+      "resolved": "/ar/signup"
+    },
+    {
+      "route": "/ar/skills",
+      "status": 200,
+      "resolved": "/ar/career-profile/skills"
+    },
+    {
+      "route": "/ar/student",
+      "status": 200,
+      "resolved": "/ar/student"
+    },
+    {
+      "route": "/ar/student-profile",
+      "status": 200,
+      "resolved": "/ar/student-profile"
+    },
+    {
+      "route": "/ar/trial-balance",
+      "status": 200,
+      "resolved": "/ar/trial-balance"
+    },
+    {
+      "route": "/en",
+      "status": 200,
+      "resolved": "/en"
+    },
+    {
+      "route": "/en/academy",
+      "status": 200,
+      "resolved": "/en/academy"
+    },
+    {
+      "route": "/en/academy/account-guide",
+      "status": 200,
+      "resolved": "/en/account-guide"
+    },
+    {
+      "route": "/en/academy/detective",
+      "status": 200,
+      "resolved": "/en/campaign"
+    },
+    {
+      "route": "/en/academy/practice",
+      "status": 200,
+      "resolved": "/en/academy"
+    },
+    {
+      "route": "/en/account",
+      "status": 200,
+      "resolved": "/en/account"
+    },
+    {
+      "route": "/en/account-guide",
+      "status": 200,
+      "resolved": "/en/account-guide"
+    },
+    {
+      "route": "/en/accounting-arena",
+      "status": 200,
+      "resolved": "/en/account"
+    },
+    {
+      "route": "/en/admin",
+      "status": 200,
+      "resolved": "/en/admin"
+    },
+    {
+      "route": "/en/arena",
+      "status": 200,
+      "resolved": "/en/arena"
+    },
+    {
+      "route": "/en/arena/account-guide",
+      "status": 200,
+      "resolved": "/en/account-guide"
+    },
+    {
+      "route": "/en/arena/career",
+      "status": 200,
+      "resolved": "/en/career-profile"
+    },
+    {
+      "route": "/en/arena/daily",
+      "status": 200,
+      "resolved": "/en/arena"
+    },
+    {
+      "route": "/en/arena/detective",
+      "status": 200,
+      "resolved": "/en/detective"
+    },
+    {
+      "route": "/en/arena/leaderboard",
+      "status": 200,
+      "resolved": "/en/competition"
+    },
+    {
+      "route": "/en/arena/missions",
+      "status": 200,
+      "resolved": "/en/journey"
+    },
+    {
+      "route": "/en/arena/money-flow",
+      "status": 200,
+      "resolved": "/en/money-flow"
+    },
+    {
+      "route": "/en/arena/profile",
+      "status": 200,
+      "resolved": "/en/profile"
+    },
+    {
+      "route": "/en/auth/continue",
+      "status": 200,
+      "resolved": "/en/login"
+    },
+    {
+      "route": "/en/bootcamp",
+      "status": 200,
+      "resolved": "/en/bootcamp"
+    },
+    {
+      "route": "/en/bootcamp/excel-foundations",
+      "status": 200,
+      "resolved": "/en/bootcamp/excel-foundations"
+    },
+    {
+      "route": "/en/bootcamp/financial-statements",
+      "status": 200,
+      "resolved": "/en/bootcamp/financial-statements"
+    },
+    {
+      "route": "/en/campaign",
+      "status": 200,
+      "resolved": "/en/campaign"
+    },
+    {
+      "route": "/en/campaign/desk",
+      "status": 200,
+      "resolved": "/en/campaign/desk"
+    },
+    {
+      "route": "/en/career",
+      "status": 200,
+      "resolved": "/en/career"
+    },
+    {
+      "route": "/en/career-league/companies",
+      "status": 200,
+      "resolved": "/en/career-league/companies"
+    },
+    {
+      "route": "/en/career-league/corporate-bridge",
+      "status": 200,
+      "resolved": "/en/career-league/corporate-bridge"
+    },
+    {
+      "route": "/en/career-league/gap",
+      "status": 200,
+      "resolved": "/en/career-league/gap"
+    },
+    {
+      "route": "/en/career-league/jobs",
+      "status": 200,
+      "resolved": "/en/career-league/jobs"
+    },
+    {
+      "route": "/en/career-league/map",
+      "status": 200,
+      "resolved": "/en/career-league/map"
+    },
+    {
+      "route": "/en/career-league/placement",
+      "status": 200,
+      "resolved": "/en/career-league/placement"
+    },
+    {
+      "route": "/en/career-league/promotion",
+      "status": 200,
+      "resolved": "/en/career-league/promotion"
+    },
+    {
+      "route": "/en/career-profile",
+      "status": 200,
+      "resolved": "/en/career-profile"
+    },
+    {
+      "route": "/en/career-profile/cv",
+      "status": 200,
+      "resolved": "/en/career-profile/cv"
+    },
+    {
+      "route": "/en/career-profile/edit",
+      "status": 200,
+      "resolved": "/en/career-profile/edit"
+    },
+    {
+      "route": "/en/career-profile/employer-preview",
+      "status": 200,
+      "resolved": "/en/career-profile/employer-preview"
+    },
+    {
+      "route": "/en/career-profile/skills",
+      "status": 200,
+      "resolved": "/en/career-profile/skills"
+    },
+    {
+      "route": "/en/challenges",
+      "status": 200,
+      "resolved": "/en/challenges"
+    },
+    {
+      "route": "/en/companies",
+      "status": 200,
+      "resolved": "/en/employers"
+    },
+    {
+      "route": "/en/companies/talent",
+      "status": 200,
+      "resolved": "/en/employer/candidates"
+    },
+    {
+      "route": "/en/competition",
+      "status": 200,
+      "resolved": "/en/competition"
+    },
+    {
+      "route": "/en/daily",
+      "status": 200,
+      "resolved": "/en/arena"
+    },
+    {
+      "route": "/en/detective",
+      "status": 200,
+      "resolved": "/en/detective"
+    },
+    {
+      "route": "/en/employer",
+      "status": 200,
+      "resolved": "/en/employer"
+    },
+    {
+      "route": "/en/employer/candidates",
+      "status": 200,
+      "resolved": "/en/employer/candidates"
+    },
+    {
+      "route": "/en/employer/company",
+      "status": 200,
+      "resolved": "/en/employer/company"
+    },
+    {
+      "route": "/en/employer/shortlist",
+      "status": 200,
+      "resolved": "/en/employer/shortlist"
+    },
+    {
+      "route": "/en/employers",
+      "status": 200,
+      "resolved": "/en/employers"
+    },
+    {
+      "route": "/en/employers/demo",
+      "status": 200,
+      "resolved": "/en/employers/demo"
+    },
+    {
+      "route": "/en/employers/talent",
+      "status": 200,
+      "resolved": "/en/employer/candidates"
+    },
+    {
+      "route": "/en/financial-statements",
+      "status": 200,
+      "resolved": "/en/financial-statements"
+    },
+    {
+      "route": "/en/game",
+      "status": 200,
+      "resolved": "/en/game"
+    },
+    {
+      "route": "/en/game/bank",
+      "status": 200,
+      "resolved": "/en/game/bank"
+    },
+    {
+      "route": "/en/game/bank-reconciliation",
+      "status": 200,
+      "resolved": "/en/game/bank-reconciliation"
+    },
+    {
+      "route": "/en/game/customers",
+      "status": 200,
+      "resolved": "/en/game/customers"
+    },
+    {
+      "route": "/en/game/first-shift",
+      "status": 200,
+      "resolved": "/en/game/first-shift"
+    },
+    {
+      "route": "/en/game/inbox",
+      "status": 200,
+      "resolved": "/en/game/inbox"
+    },
+    {
+      "route": "/en/game/logistics",
+      "status": 200,
+      "resolved": "/en/game/logistics"
+    },
+    {
+      "route": "/en/game/month-end",
+      "status": 200,
+      "resolved": "/en/game/month-end"
+    },
+    {
+      "route": "/en/game/student",
+      "status": 200,
+      "resolved": "/en/game/student"
+    },
+    {
+      "route": "/en/game/suppliers",
+      "status": 200,
+      "resolved": "/en/game/suppliers"
+    },
+    {
+      "route": "/en/journal",
+      "status": 200,
+      "resolved": "/en/journal"
+    },
+    {
+      "route": "/en/journal-entry",
+      "status": 200,
+      "resolved": "/en/journal"
+    },
+    {
+      "route": "/en/journey",
+      "status": 200,
+      "resolved": "/en/journey"
+    },
+    {
+      "route": "/en/leaderboard",
+      "status": 200,
+      "resolved": "/en/leaderboard"
+    },
+    {
+      "route": "/en/learn",
+      "status": 200,
+      "resolved": "/en/journey"
+    },
+    {
+      "route": "/en/learning-map",
+      "status": 200,
+      "resolved": "/en/journey"
+    },
+    {
+      "route": "/en/ledger",
+      "status": 200,
+      "resolved": "/en/ledger"
+    },
+    {
+      "route": "/en/login",
+      "status": 200,
+      "resolved": "/en/login"
+    },
+    {
+      "route": "/en/missions",
+      "status": 200,
+      "resolved": "/en/journey"
+    },
+    {
+      "route": "/en/missions/daily",
+      "status": 200,
+      "resolved": "/en/arena"
+    },
+    {
+      "route": "/en/missions/progress",
+      "status": 200,
+      "resolved": "/en/career-profile"
+    },
+    {
+      "route": "/en/money-flow",
+      "status": 200,
+      "resolved": "/en/money-flow"
+    },
+    {
+      "route": "/en/onboarding",
+      "status": 200,
+      "resolved": "/en/onboarding"
+    },
+    {
+      "route": "/en/practice",
+      "status": 200,
+      "resolved": "/en/academy"
+    },
+    {
+      "route": "/en/pricing",
+      "status": 200,
+      "resolved": "/en/pricing"
+    },
+    {
+      "route": "/en/profile",
+      "status": 200,
+      "resolved": "/en/profile"
+    },
+    {
+      "route": "/en/reset-password",
+      "status": 200,
+      "resolved": "/en/reset-password"
+    },
+    {
+      "route": "/en/signup",
+      "status": 200,
+      "resolved": "/en/signup"
+    },
+    {
+      "route": "/en/skills",
+      "status": 200,
+      "resolved": "/en/career-profile/skills"
+    },
+    {
+      "route": "/en/student",
+      "status": 200,
+      "resolved": "/en/student"
+    },
+    {
+      "route": "/en/student-profile",
+      "status": 200,
+      "resolved": "/en/student-profile"
+    },
+    {
+      "route": "/en/trial-balance",
+      "status": 200,
+      "resolved": "/en/trial-balance"
+    },
+    {
+      "route": "/offline",
+      "status": 200,
+      "resolved": "/offline"
+    },
+    {
+      "route": "/offline",
+      "status": 200,
+      "resolved": "/offline"
+    }
+  ],
+  "dynamicTemplatesWithoutUniversalFixture": [
+    "/[locale]/academy/[course]/[lesson]",
+    "/[locale]/academy/[course]",
+    "/[locale]/academy/detective/[slug]",
+    "/[locale]/career-league/jobs/[jobId]",
+    "/[locale]/career-profile/skills/[skillId]",
+    "/[locale]/companies/candidate/[id]",
+    "/[locale]/detective/[slug]",
+    "/[locale]/employer/candidates/[id]",
+    "/[locale]/employers/candidate/[id]",
+    "/[locale]/missions/[slug]",
+    "/[locale]/money-flow/[slug]",
+    "/[locale]/portfolio/[token]",
+    "/[locale]/talent/[slug]"
+  ]
+}

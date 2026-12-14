@@ -1,0 +1,15 @@
+{
+  "passed": [
+    "Dashboard starts actual first guest mission and all eight routes are implemented",
+    "Five dashboard shortcuts reach the existing canonical tools",
+    "Arabic aliases, English synonyms and Arabic digits find the same selected supplier",
+    "Favorites persist, filter, and can be removed",
+    "Focused mode shares account and preserves a draft through Arabic and English",
+    "Supplier rejects reversed entry, posts in order, prevents duplicate posting and derives balances",
+    "Challenge feedback, variation and independent case use actual account data",
+    "Posted entries survive reload and mode switching, and reset leaves other data intact",
+    "Eight city destinations remain actionable with keyboard and dashboard progress refreshes from guest results",
+    "All requested sizes, both languages, both themes, no document overflow"
+  ],
+  "errors": []
+}

@@ -32,7 +32,7 @@ try {
   for (const locale of process.argv.includes("--flows-only") ? [] : ["ar", "en"]) {
     for (const route of routes) {
       await page.goto(`${base}/${locale}/${route}`, { waitUntil: "domcontentloaded" });
-      await page.locator("main, .student-training-page").first().waitFor();
+      await page.locator("main, .student-training-page, #main-content, h1").first().waitFor();
       check(`${locale} guest can open ${route}`, new URL(page.url()).pathname === `/${locale}/${route}`);
     }
     for (const width of [320, 390, 430, 768, 1024, 1440, 1920]) {
@@ -90,10 +90,9 @@ try {
   check("Guest builds an income statement and receives acceptance", true);
 
   await page.goto(base + "/en/account-guide");
-  await page.getByRole("button", { name: "Find by name or account code", exact: true }).click();
-  await page.locator(".ac-search input").fill("1100");
-  await page.locator(".ac-search button").filter({ hasText: "1100" }).first().click();
-  await page.getByText("Practice this account", { exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search the chart of accounts" }).fill("1100");
+  await page.locator(".fg-catalog li button").filter({ hasText: "1100" }).first().click();
+  await page.getByRole("button", { name: "03 Work as an accountant", exact: true }).click();
   const pilot = page.getByRole("region", { name: "Account practice" });
   await pilot.getByLabel("Debit", { exact: true }).selectOption("1100");
   await pilot.getByLabel("Credit", { exact: true }).selectOption("1120");
@@ -145,8 +144,8 @@ try {
     check(`${locale} decision lab fits ${width}px`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   }
   await page.goto(base + "/en/account-guide?account=2203");
-  await page.getByText(/Treatment under review/).waitFor();
-  check("Held city treatment retains a reachable account code", await page.getByRole("dialog").isVisible());
+  await page.locator('[data-treatment="held"]').getByText(/Treatment under review/).waitFor();
+  check("Held city treatment retains a reachable account code", await page.locator('main[data-account="2203"] [data-treatment="held"]').isVisible());
   const downloadGuide = await context.request.get(base + "/docs/nature-of-accounts.md");
   const guide = await downloadGuide.text();
   check("Downloaded guide retains the held code and review status",
@@ -154,6 +153,7 @@ try {
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + "/en/journey");
+  await page.locator("#free-practice ol a").first().waitFor();
   const levelLinks = await page.locator("#free-practice ol a").evaluateAll((links) =>
     links.map((link) => ({ title: link.textContent.trim(), url: link.href })));
   assert.equal(levelLinks.length, 8);

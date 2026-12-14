@@ -81,10 +81,10 @@ export function GameHub({ locale, showJourney = false }: { locale: Locale; showJ
     );
   if (showJourney) return <GuestJourney locale={locale} />;
   return (
-    <main className="platform-page command-game">
-      <PlatformNav locale={locale} />
-      <GameDashboard locale={locale} guest={!studentJourney} journey={studentJourney?.journey ?? guestJourney} pending={Boolean(studentJourney?.loading)} />
-      <section className="command-shell">
+    <main className="platform-page command-game fg-world">
+      <PlatformNav locale={locale} gameHeader />
+      <GameDashboard locale={locale} guest={!studentJourney} journey={studentJourney?.journey ?? guestJourney} pending={Boolean(studentJourney?.loading)} activities={player.activities} />
+      <section className="fg-company-section" aria-label={say("Mizan company workspace and tools", "مكتب شركة ميزان وأدوات العمل")}><section className="command-shell">
         <div className="command-main">
           <header className="command-heading">
             <div>
@@ -275,7 +275,7 @@ export function GameHub({ locale, showJourney = false }: { locale: Locale; showJ
           </section>
         </aside>
         </div>
-      </section>
+      </section></section>
     </main>
   );
 }

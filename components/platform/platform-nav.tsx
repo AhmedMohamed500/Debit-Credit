@@ -30,7 +30,7 @@ export function ActivityLanguageLink({ locale }: { locale: Locale }) {
   >{other === "en" ? "EN" : "ع"}</a>;
 }
 
-export function PlatformNav({ locale, marketing = false }: { locale: Locale; marketing?: boolean }) {
+export function PlatformNav({ locale, marketing = false, gameHeader = false }: { locale: Locale; marketing?: boolean; gameHeader?: boolean }) {
   const ar = locale === "ar";
   const path = usePathname() || `/${locale}`;
   const active = sectionFor(path);
@@ -83,6 +83,7 @@ export function PlatformNav({ locale, marketing = false }: { locale: Locale; mar
         <Link href={identity ? `/${locale}/account` : `/${locale}/login?next=${encodeURIComponent(path)}`}
           aria-label={identity ? (ar ? "إعدادات الحساب والخصوصية" : "Account and privacy settings") : (ar ? "تسجيل الدخول" : "Sign in")}>
           <CircleUserRound aria-hidden="true" />
+          {gameHeader && <span className="fg-header-account">{identity?.profile.displayName ?? (ar ? "وضع الضيف" : "Guest mode")}</span>}
         </Link>
         <ThemeToggle compact />
         <ActivityLanguageLink locale={locale} />

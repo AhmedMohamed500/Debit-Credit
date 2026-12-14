@@ -507,11 +507,11 @@
 .ag-competition-tabs { display:flex;flex-wrap:wrap;gap:5px;padding:6px;border-radius:10px;background:#081d31; }
 .ag-competition-tabs a { display:flex;align-items:center;gap:5px;padding:8px 12px;min-height:44px;color:#e6effb;border:1px solid transparent;border-radius:6px; }
 .ag-competition-tabs a[aria-current],.ag-competition-tabs a:hover { color:#ffd678;border-color:#c99943;background:#172f48; }
-.ag-competition-tabs svg,.ag-championship h2 svg { inline-size:1.1em;vertical-align:middle; }
-.ag-championship { background:radial-gradient(ellipse at 75% 0%,#20405a,#081d31 68%);color:#eff5ff;padding:clamp(14px,3vw,28px);border:1px solid #b88740;border-radius:12px;min-width:0; }
-.ag-championship h2 { color:#ffd678;font-size:clamp(1.15rem,2.3vw,1.7rem);margin:0 0 8px; }
-.ag-championship a { text-decoration:underline;text-underline-offset:3px; }
-.ag-championship .ag-gold { text-decoration:none; }
+.ag-competition-tabs svg,.ag-competition-pane h2 svg { inline-size:1.1em;vertical-align:middle; }
+.ag-competition-pane { background:radial-gradient(ellipse at 75% 0%,#20405a,#081d31 68%);color:#eff5ff;padding:clamp(14px,3vw,28px);border:1px solid #b88740;border-radius:12px;min-width:0; }
+.ag-competition-pane h2 { color:#ffd678;font-size:clamp(1.15rem,2.3vw,1.7rem);margin:0 0 8px; }
+.ag-competition-pane a { text-decoration:underline;text-underline-offset:3px; }
+.ag-competition-pane .ag-gold { text-decoration:none; }
 .ag-competition-actions { display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-block-start:16px; }
 .ag-official-competition { display:grid;gap:10px;min-width:0; }
 .ag-official-competition .cloud-card { min-width:0; }

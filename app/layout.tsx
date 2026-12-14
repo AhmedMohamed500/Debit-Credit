@@ -42,7 +42,7 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
   viewportFit: "cover",
 };
-const themeBoot = `(function(){try{var q=new URLSearchParams(location.search).get('theme');if(q==='light'||q==='dark'||q==='system')localStorage.setItem('debit-credit-theme-v1',q);var p=q||localStorage.getItem('debit-credit-theme-v1')||'light';var d=p==='system'?matchMedia('(prefers-color-scheme: dark)').matches:p==='dark';document.documentElement.dataset.theme=d?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})()`;
+const themeBoot = `(function(){try{var q=new URLSearchParams(location.search).get('theme');if(q==='light'||q==='dark'||q==='system')localStorage.setItem('debit-credit-theme-v1',q);var p=q||localStorage.getItem('debit-credit-theme-v1')||'light';var d=p==='system'?matchMedia('(prefers-color-scheme: dark)').matches:p==='dark';document.documentElement.dataset.themeExplicit=String(Boolean(q||localStorage.getItem('debit-credit-theme-v1')));document.documentElement.dataset.theme=d?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})()`;
 
 export default function RootLayout({
   children,

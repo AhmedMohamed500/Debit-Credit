@@ -30,7 +30,7 @@ async function waitForScene(page, asset) {
 
 async function open(page, locale) {
   const root = page.locator(".reality");
-  const response = await page.goto(base + (standalone ? `/${locale}/` : `/${locale}/bootcamp/accounting-reality`));
+  const response = await page.goto(`${base}/${locale}/bootcamp/accounting-reality${standalone ? "/" : ""}`);
   assert.equal(response?.status(), 200);
   await root.and(page.locator('[aria-busy="false"]')).waitFor();
   assert.equal(await root.evaluate((element) => getComputedStyle(element).direction), locale === "ar" ? "rtl" : "ltr");
@@ -55,6 +55,14 @@ async function enter(page, debit, credit, amount, prediction, creditAmount = amo
 try {
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   desktop.on("pageerror", (error) => errors.push(error.message));
+  if (standalone) {
+    for (const [path, locale] of [["/", "ar"], ["/ar", "ar"], ["/ar/", "ar"], ["/en", "en"], ["/en/", "en"]]) {
+      const response = await desktop.request.get(base + path, { maxRedirects: 0 });
+      assert.equal(response.status(), 307, path);
+      assert.equal(response.headers().location, `https://debit-credit-nine.vercel.app/${locale}`);
+    }
+    checks.push("Public root and both language roots route to the official landing page");
+  }
   if (!standalone) {
     await desktop.goto(base + "/ar/bootcamp?mission=business-world&practice=free");
     await desktop.getByRole("link", { name: "جرّب واقع المحاسبة · تدريب اختياري" }).click();

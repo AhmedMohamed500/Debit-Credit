@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { build } from "esbuild";
 
@@ -46,14 +46,22 @@ for (const [lang, title] of [["ar", "واقع المحاسبة"], ["en", "Accoun
   <body><div id="accounting-reality"></div></body>
 </html>
 `;
-  await mkdir(join(root, lang), { recursive: true });
-  await writeFile(join(root, lang, "index.html"), html);
+  await rm(join(root, lang, "index.html"), { force: true });
+  const destination = join(root, lang, "bootcamp", "accounting-reality");
+  await mkdir(destination, { recursive: true });
+  await writeFile(join(destination, "index.html"), html);
 }
 await writeFile(join(root, "vercel.json"), JSON.stringify({
   framework: null,
   buildCommand: null,
   installCommand: null,
   outputDirectory: ".",
-  redirects: [{ source: "/", destination: "/ar/", permanent: false }],
+  redirects: [
+    { source: "/", destination: "https://debit-credit-nine.vercel.app/ar", permanent: false },
+    { source: "/ar", destination: "https://debit-credit-nine.vercel.app/ar", permanent: false },
+    { source: "/ar/", destination: "https://debit-credit-nine.vercel.app/ar", permanent: false },
+    { source: "/en", destination: "https://debit-credit-nine.vercel.app/en", permanent: false },
+    { source: "/en/", destination: "https://debit-credit-nine.vercel.app/en", permanent: false },
+  ],
 }, null, 2) + "\n");
 console.log(root);

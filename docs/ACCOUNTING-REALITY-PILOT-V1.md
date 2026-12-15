@@ -1,6 +1,8 @@
 # Accounting Reality Pilot V1
 
-[Public Arabic pilot](https://debit-credit-accounting-reality.vercel.app/ar/) · [Public English pilot](https://debit-credit-accounting-reality.vercel.app/en/) · [Draft PR #60](https://github.com/AhmedMohamed500/Debit-Credit/pull/60)
+[Public Arabic pilot](https://debit-credit-accounting-reality.vercel.app/ar/bootcamp/accounting-reality/) · [Public English pilot](https://debit-credit-accounting-reality.vercel.app/en/bootcamp/accounting-reality/) · [Draft PR #60](https://github.com/AhmedMohamed500/Debit-Credit/pull/60)
+
+The public pilot's home and language roots redirect to the [official landing page](https://debit-credit-nine.vercel.app/ar). Use the direct activity links above to share the simulation.
 
 ## Scenario
 
@@ -31,6 +33,6 @@ After five postings, the balance is EGP **116,000 assets = 13,000 liabilities + 
 
 ## Public and integrated releases
 
-The public Vercel project contains the static bilingual pilot, its five existing images and the existing Arabic font. It uses the same React component and accounting core as the integrated route at `/{locale}/bootcamp/accounting-reality`. It has no backend or database configuration. The integrated app is deployed through the existing protected Preview on PR #60. The PR checks identify the integrated commit and deployment. [Static export script](../scripts/build-accounting-reality-public.mjs) · [Public deployment](https://vercel.com/ahmed-mohameds-projects-c51bc2cc/debit-credit-accounting-reality/4sBzhZaR49yvuFwR2mB1qGUKGXjD)
+The public Vercel project contains the static bilingual pilot, its five existing images and the existing Arabic font. It uses the same React component and accounting core as the integrated route at `/{locale}/bootcamp/accounting-reality`. It has no backend or database configuration. The integrated app is deployed through the existing protected Preview on PR #60. The PR checks identify the integrated commit and deployment. [Static export script](../scripts/build-accounting-reality-public.mjs) · [Public deployment](https://vercel.com/ahmed-mohameds-projects-c51bc2cc/debit-credit-accounting-reality/6VdBjAx8zgiQcMue6AWvDTky1EeH)
 
 Progress is local to the browser and origin. Guided and independent runs save separately, and reset affects the active mode only. The pilot counts no core missions, First Shift stations or professional evidence. Visual acceptance and feedback from real learners are pending. Added paid services, asset licenses and database costs for this pilot were EGP 0.

@@ -154,7 +154,7 @@ export function AccountingReality({ locale, standalone = false }: { locale: Loca
     <header className="reality-nav">
       <div><a className="reality-back" href={standalone ? `https://debit-credit-nine.vercel.app/${locale}` : `/${locale}/bootcamp?mission=business-world&practice=free`}><BookOpen aria-hidden />{standalone ? "Debit & Credit" : say("Accounting foundations", "أساسيات المحاسبة")}</a>
         <span className="reality-company">Mizan Trading &amp; Services</span></div>
-      <a className="reality-language" href={`/${ar ? "en" : "ar"}${standalone ? "/" : "/bootcamp/accounting-reality"}`} lang={ar ? "en" : "ar"}>{ar ? "English" : "العربية"}</a>
+      <a className="reality-language" href={`/${ar ? "en" : "ar"}/bootcamp/accounting-reality${standalone ? "/" : ""}`} lang={ar ? "en" : "ar"}>{ar ? "English" : "العربية"}</a>
     </header>
     <div className="reality-wrap">
       <div className="reality-intro">

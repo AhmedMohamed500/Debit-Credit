@@ -11,7 +11,7 @@ const routes=[["dashboard","/ar/game"],["explorer","/ar/account-guide?account=21
 const sizes=[[1366,768],[1440,900],[1920,1080],[768,900],[390,844],[320,690],[1672,941]];
 await mkdir(cwd,{recursive:true});
 async function ready(page,route){
- const response = await page.goto(base+route,{waitUntil:"networkidle",timeout:90000});
+ const response = await page.goto(base+route,{waitUntil:"load",timeout:90000});
  assert.equal(response?.status(),200,route);
  await page.locator(".fg-world").waitFor();
  await page.evaluate(()=>document.fonts.ready);
@@ -38,6 +38,15 @@ try {
   for(const [width,height] of sizes){
    const page=await browser.newPage({viewport:{width,height}});
    await ready(page,route);
+   if (name === "dashboard" && width === 390) {
+     const shortcuts = await page.locator(".fg-shortcuts").boundingBox();
+     const progress = await page.locator(".fg-dashboard-info").boundingBox();
+     assert(shortcuts && progress && shortcuts.y < progress.y, "Mobile training links must come before progress");
+   }
+   if (name === "focused" && width === 1366) {
+     const challenge = await page.locator(".fg-challenge").boundingBox();
+     assert(challenge && challenge.y + challenge.height <= height, "The initial challenge and its prerequisite must fit in the 768px viewport");
+   }
    if(name!=="dashboard" && width===1672) await settle(page);
    const state=await page.evaluate(()=>{
     const region=(sel)=>{const el=document.querySelector(sel);if(!el)return null;const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)};

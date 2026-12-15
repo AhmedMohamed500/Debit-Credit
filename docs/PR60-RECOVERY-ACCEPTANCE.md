@@ -17,6 +17,8 @@ Recovery opened from rejected commit [7971ced](https://github.com/AhmedMohamed50
 
 The comparison assets still differ in the available company-office/actor crop, the exact season building illustration, warehouse foreground props, and rendered target/transaction illustrations. The existing project artwork was reused and the references were kept separate from the live interface. Regional positions, type scale and the journal are functional CSS and markup. Owner visual approval is open.
 
+The follow-up puts the desktop account title and breadcrumb in one row and keeps the stage controls beside the artwork. The journal, ledger and financial result panels size to their contents. The supplier result groups the balance sheet and income statement, with the bank and inventory reconciliation available in a disclosure. At 1366 × 768 the initial challenge panel and its prerequisite fit above the fold. Mobile training shortcuts appear immediately below the map. [Focused workstation](pr60-recovery-evidence/focused-1366.webp) · [Mobile dashboard](pr60-recovery-evidence/dashboard-390.webp) · [Desktop and mobile measurements](pr60-recovery-evidence/layout.json)
+
 ## Evidence and acceptance
 
 - **PASS**. 87 auth checks across Arabic and English at 1920, 1440 and 390px, including real signup and sign-in, account menu sign-out, safe continuations, dashboard entry and HttpOnly sessions on isolated PostgreSQL. [Results](pr60-recovery-evidence/auth-results.json).

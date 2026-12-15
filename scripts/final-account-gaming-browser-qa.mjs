@@ -75,8 +75,11 @@ await check('Supplier rejects reversed entry, posts in order, prevents duplicate
  assert.equal(await p.locator('.fg-closing').getAttribute('data-closing'),'10000');
  await p.getByRole('button',{name:'Next transaction'}).click();await enter('2100','1200',3000);
  assert.equal(await p.locator('.fg-closing').getAttribute('data-closing'),'7000');
+ await p.getByText('Bank and inventory details').click();
  assert.match(await p.locator('.fg-impact').innerText(),/12,000 EGP/);
  assert.match(await p.locator('.fg-impact').innerText(),/-5,000 EGP/);
+ assert.match(await p.locator('.fg-impact').innerText(),/15,000 EGP/);
+ await p.getByText('Bank and inventory details').click();
  assert.match(await p.locator('.fg-table').last().innerText(),/8,000/);
  await p.getByRole('button',{name:'Review the result'}).click();await p.waitForURL(/focus=4/);
  assert.match(await p.locator('.fg-impact').innerText(),/27,000 EGP/);

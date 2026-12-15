@@ -180,17 +180,28 @@ export function SupplierSimulation({ locale, stage, state, transaction, onChange
         <p className="fg-closing" data-closing={Math.abs(closing)}>{say("Closing balance", "الرصيد النهائي")} <bdi>{egp(Math.abs(closing))} EGP</bdi> {closing < 0 && say("(credit)", "(دائن)")}</p>
       </section>
       <section className="fg-panel"><h2><TrendingUp aria-hidden />{say("Financial impact", "الأثر على القوائم")}</h2>
-        <dl className="fg-impact">
-          {[
-            [say("Inventory movement", "حركة المخزون"), projection.rows.find((line) => line.code === "1200")?.closing ?? 0],
-            [say("Bank movement", "حركة البنك"), projection.totals.cash],
-            [say("Bank closing balance", "رصيد البنك النهائي"), projection.rows.find((line) => line.code === "1110")?.closing ?? 0],
-            [say("Total assets", "إجمالي الأصول"), projection.closing.assets],
-            [say("Total liabilities", "إجمالي الالتزامات"), projection.closing.liabilities],
-            [say("Total equity", "إجمالي حقوق الملكية"), projection.closing.equity],
-            [say("Profit change", "التغيّر في الربح"), projection.totals.profit],
-          ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd><bdi>{egp(Number(value))} EGP</bdi></dd></div>)}
-        </dl>
+        <div className="fg-impact">
+          <section aria-labelledby="supplier-position-heading">
+            <h3 id="supplier-position-heading"><Landmark aria-hidden />{say("Financial position", "قائمة المركز المالي")}</h3>
+            <dl>
+              <ImpactAmount label={say("Total assets", "إجمالي الأصول")} value={projection.closing.assets} />
+              <ImpactAmount label={say("Total liabilities", "إجمالي الالتزامات")} value={projection.closing.liabilities} />
+              <ImpactAmount label={say("Total equity", "إجمالي حقوق الملكية")} value={projection.closing.equity} />
+            </dl>
+          </section>
+          <section aria-labelledby="supplier-income-heading">
+            <h3 id="supplier-income-heading"><TrendingUp aria-hidden />{say("Income statement", "قائمة الدخل")}</h3>
+            <dl><ImpactAmount label={say("Profit change", "التغيّر في الربح")} value={projection.totals.profit} /></dl>
+          </section>
+          <details>
+            <summary>{say("Bank and inventory details", "تفاصيل البنك والمخزون")}</summary>
+            <dl>
+              <ImpactAmount label={say("Inventory movement", "حركة المخزون")} value={projection.rows.find((line) => line.code === "1200")?.closing ?? 0} />
+              <ImpactAmount label={say("Bank movement", "حركة البنك")} value={projection.totals.cash} />
+              <ImpactAmount label={say("Bank closing balance", "رصيد البنك النهائي")} value={projection.rows.find((line) => line.code === "1110")?.closing ?? 0} />
+            </dl>
+          </details>
+        </div>
       </section>
     </div>
     <div className="fg-exercise-footer">
@@ -224,6 +235,10 @@ export function SupplierSimulation({ locale, stage, state, transaction, onChange
     {saveFailed && <p role="status">{say("Browser storage is unavailable. Practice continues for this visit.", "التخزين في المتصفح غير متاح. تقدر تكمل التدريب خلال الزيارة الحالية.")}</p>}
     {state.posted > 0 && <button type="button" className="fg-quiet" onClick={reset}><RotateCcw aria-hidden />{say("Reset transaction ledger", "ابدأ دفتر العمليات من جديد")}</button>}
   </div>;
+}
+
+function ImpactAmount({ label, value }: { label: string; value: number }) {
+  return <div><dt>{label}</dt><dd><bdi>{egp(value)} EGP</bdi></dd></div>;
 }
 
 function IndependentChallenge({ locale, onCorrect }: { locale: Locale; onCorrect: () => void }) {

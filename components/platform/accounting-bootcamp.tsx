@@ -263,6 +263,9 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
               </span>
               <h1 id="foundation-title">{mission.title[locale]}</h1>
               <p>{mission.brief[locale]}</p>
+              {mission.id === "business-world" && <Link className="fdn-back" href={`/${locale}/bootcamp/accounting-reality`}>
+                {say("Try Accounting Reality · optional practice", "جرّب واقع المحاسبة · تدريب اختياري")}
+              </Link>}
               <div className="fdn-mission-meter">
                 <progress
                   max={mission.tasks.length}

@@ -32,13 +32,17 @@ try {
   const before = await fetch(`https://raw.githubusercontent.com/AhmedMohamed500/Debit-Credit/${beforeRevision}/docs/owner-approved-landing-evidence/landing-ar-1199.webp`);
   assert(before.ok);
   const old = Buffer.from(await before.arrayBuffer());
+  const current = await page.screenshot({ animations: "disabled", fullPage: true });
   const bounds = [0, 60, 383, 520, 714, 892, 1284, 1368];
   const column = 560;
   for (const [index, [name, selector, top, height]] of sections.entries()) {
     const owner = await sharp(reference).extract({ left: 0, top, width: 1199, height }).resize(column).toBuffer();
     const earlier = await sharp(old).extract({ left: 0, top: bounds[index], width: 1199, height: bounds[index + 1] - bounds[index] }).resize(column).toBuffer();
-    const current = await page.locator(selector).screenshot({ animations: "disabled" });
-    const after = await sharp(current).resize(column).toBuffer();
+    const region = await page.locator(selector).boundingBox();
+    assert(region, selector);
+    const sectionTitleBleed = ["comparison", "features"].includes(name) ? 22 : 0;
+    const y = Math.max(0, Math.floor(region.y) - sectionTitleBleed);
+    const after = await sharp(current).extract({ left: 0, top: y, width: 1199, height: Math.ceil(region.y + region.height) - y }).resize(column).toBuffer();
     const canvasHeight = Math.max(...await Promise.all([owner, earlier, after].map(async (image) => (await sharp(image).metadata()).height)));
     await sharp({ create: { width: 3 * column + 20, height: canvasHeight, channels: 3, background: "#071c36" } })
       .composite([owner, earlier, after].map((input, i) => ({ input, top: 0, left: i * (column + 10) })))

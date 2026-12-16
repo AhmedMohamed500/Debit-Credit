@@ -76,10 +76,11 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
 
     <main>
       <section className="ol-hero" aria-labelledby="ol-title">
-        <nav className="ol-highlights" aria-label={say("اختصارات التدريب", "Training shortcuts")}>{highlights.map(([Icon, title, href], index) =>
-          <a href={href} key={title}><Icon aria-hidden /><span>{title}{index === 4 && <small lang="en">CV + Portfolio</small>}</span></a>)}</nav>
-        <div className="ol-stage">
+        <div className="ol-world-art" aria-hidden="true">
           <Art className="ol-studio" name="studio-scene" priority />
+          <Art className="ol-city-scene" name="city-scene" priority />
+        </div>
+        <div className="ol-stage">
           <div className="ol-hero-copy"><Gamepad2 aria-hidden /><h1 id="ol-title">{say("منصة التعلم المحاسبي الاحترافي", "The professional accounting learning platform")}</h1>
             <strong>{say("تعلم .. طبق .. تنافس .. طور نفسك .. وأنجز أسرع", "Learn · Practise · Compete · Develop your skills")}</strong>
             <p>{say("للطلاب والمحاسبين المحترفين وكل من يعمل في المجال", "For students, professional accountants and everyone in the field")}</p>
@@ -87,20 +88,20 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
           <div className="ol-player-labels"><span><GraduationCap aria-hidden />{say("الطلاب", "Students")}</span><bdi aria-hidden>VS</bdi><span><BriefcaseBusiness aria-hidden />{say("المحاسبون", "Accountants")}</span></div>
           <a className="ol-match" href={route("/competition")}><Users aria-hidden />{say("منافسة بين الطلاب والمحاسبين", "Competition for students and accountants")}</a>
         </div>
+        <nav className="ol-highlights" aria-label={say("اختصارات التدريب", "Training shortcuts")}>{highlights.map(([Icon, title, href], index) =>
+          <a href={href} key={title}><Icon aria-hidden /><span>{title}{index === 4 && <small lang="en">CV + Portfolio</small>}</span></a>)}</nav>
         <aside className="ol-rank">
           <a href={route("/competition")}><h2><Trophy aria-hidden />{say("ترتيب المتنافسين", "Competition rankings")}</h2>
             <p>{say("نموذج توضيحي للمنافسة", "Illustrative leaderboard")}</p>
             <ol>{["first", "second", "third", "fourth", "fifth"].map((name, i) => <li key={name}><Art name={name} /><span>{say("مشارك تجريبي", "Sample participant")} {i + 1}</span><bdi>—</bdi></li>)}</ol>
           </a>
         </aside>
-      </section>
-
-      <section className="ol-topics" id="tracks" aria-label={say("موضوعات المحاسبة", "Accounting topics")}>
-        <Art className="ol-city-scene" name="city-scene" />
-        {topics.map(([name, title, href]) => {
-          const content = <><Art name={name} /><span>{title}{!href && <small>{say("قيد المراجعة", "Under review")}</small>}</span></>;
-          return href ? <a key={name} href={href}>{content}</a> : <div key={name}>{content}</div>;
-        })}
+        <div className="ol-topics" id="tracks" role="group" aria-label={say("موضوعات المحاسبة", "Accounting topics")}>
+          {topics.map(([name, title, href]) => {
+            const content = <><Art name={name} /><span>{title}{!href && <small>{say("قيد المراجعة", "Under review")}</small>}</span></>;
+            return href ? <a key={name} href={href}>{content}</a> : <div key={name}>{content}</div>;
+          })}
+        </div>
       </section>
 
       <section className="ol-comparison" id="about" aria-label={say("عن المنصة", "About the platform")}>

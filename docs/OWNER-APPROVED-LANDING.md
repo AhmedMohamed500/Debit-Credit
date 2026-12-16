@@ -2,6 +2,25 @@
 
 [Public Arabic landing](https://debit-credit-accounting-reality.vercel.app/landing/ar/) · [Public English landing](https://debit-credit-accounting-reality.vercel.app/landing/en/) · [PR #60](https://github.com/AhmedMohamed500/Debit-Credit/pull/60)
 
+## Current review gate — header, hero and city
+
+Review begins from `a2e923a`. The hero and seven city topics share one layered stage. The studio and city reuse the two artwork restorations already committed before this stage. The headings, panels, topic links and controls are HTML. The other marketing sections are outside this revision.
+
+| Reference geometry | Source measurement at 1199 px |
+| --- | --- |
+| Header and overall scene | Header ends around y=50. The gaming world runs from y=50 to y=462, including the city. |
+| Side panels | Shortcuts start at x=23, y=84 and are 142 px wide. Ranking starts near x=995, y=84 and is 197 px wide. |
+| Competitors and trophy | Competitors occupy the visual flanks around x=165–445 and x=753–994. The trophy and flags occupy the center around x=478–716, y=179–298. |
+| City | The building strip starts near x=137 and reaches x=1163. Topic labels begin around y=335; the shared path reaches y=451. |
+
+The review captures at 1440×900, 1920×1080 and 390×844 are collected from the production-mode application build. Comparisons put the original attachment crop on the left and the rendered stage on the right. [Full-resolution captures and measurements](owner-hero-review)
+
+The desktop header and stage span the viewport. The header and stage measure about 60 and 496 px tall at 1440 px, and 80 and 661 px at 1920 px. Chromium verified the Arabic and English layouts without horizontal overflow, the mobile menu by keyboard, the existing CTA and competition destinations, and the visible VAT review status. The build and TypeScript validation succeeded, ESLint passed, and all 792 automated tests passed.
+
+The original layered assets are unavailable. The reused restoration differs from the owner image in the character likeness and pose, crown and lighting detail, trophy geometry, and several building details. The mobile layout reflows the side controls and topics below the scene for legibility. Visual acceptance is awaiting the owner. The public demo continues to serve its existing deployment.
+
+## Previous release record
+
 The recovery replaces the three overlapping hero crops with one continuous studio scene, removes character clipping polygons and topic stretching, restores a single golden path at desktop, balances the comparison cards and sets lighter Arabic weights. The laptop and CV illustration uses transparent device art, with nine separate metallic icons. The seven topics, five illustrative ranking rows, audience and feature links remain live HTML. VAT remains under review.
 
 ## Artwork inventory and provenance

@@ -1,4 +1,5 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { build } from "esbuild";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -67,7 +68,12 @@ const landingSource = await build({
   write: false,
 });
 const landingElement = (await import("data:text/javascript;base64," + Buffer.from(landingSource.outputFiles[0].contents).toString("base64"))).default;
-await cp("public/landing/owner-approved", join(root, "landing", "owner-approved"), { recursive: true });
+const landingRevision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const landingAssets = join(root, "landing", "owner-approved");
+for (const file of ["student.webp", "accountant.webp", "trophy.webp"]) {
+  await rm(join(landingAssets, file), { force: true });
+}
+await cp("public/landing/owner-approved", landingAssets, { recursive: true });
 await mkdir(join(root, "foundations"), { recursive: true });
 await cp("public/foundations/cairo.ttf", join(root, "foundations", "cairo.ttf"));
 await writeFile(join(root, "owner-landing.css"), 'html {background:#071c36} body{margin:0} ' + await readFile("app/owner-landing.css", "utf8"));
@@ -76,7 +82,7 @@ for (const locale of ["ar", "en"]) {
   await mkdir(output, { recursive: true });
   const title = locale === "ar" ? "منصة التعلم المحاسبي الاحترافي" : "The professional accounting learning platform";
   await writeFile(join(output, "index.html"), `<!doctype html><html lang="${locale}" dir="${locale === "ar" ? "rtl" : "ltr"}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="landing-revision" content="${landingRevision}">
 <title>${title} | Debit &amp; Credit</title><link rel="stylesheet" href="/owner-landing.css"></head>
 <body>${renderToStaticMarkup(landingElement(locale))}</body></html>`);
 }

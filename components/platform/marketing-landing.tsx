@@ -1,6 +1,6 @@
 import {
-  ArrowLeft, Award, BarChart3, BookOpen, BriefcaseBusiness, ChartNoAxesColumnIncreasing, Check, ChevronRight,
-  CirclePlay, FileText, Gamepad2, GraduationCap, Home, Laptop, Layers3, Menu, Trophy, Users, X,
+  ArrowLeft, BarChart3, BriefcaseBusiness, ChartNoAxesColumnIncreasing, Check, ChevronRight,
+  CirclePlay, Gamepad2, GraduationCap, Home, Layers3, Menu, Trophy, Users, X,
 } from "lucide-react";
 import type { Locale } from "@/types";
 
@@ -46,15 +46,15 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
     ["employer", say("للشركات وأصحاب العمل", "Companies and employers"), say("اطّلع على المهارات والأعمال اللي يختار أصحابها مشاركتها.", "Explore skills and work that learners choose to share."), employer],
   ] as const;
   const features = [
-    [Laptop, say("تعلم تفاعلي ممتع", "Interactive learning"), say("تمارين داخل شركة افتراضية", "Exercises in a simulated company"), route("/academy")],
-    [Layers3, say("مسارات تعلم متدرجة", "Structured learning"), say("من الأساسيات إلى القوائم", "From fundamentals to statements"), learningPath],
-    [BookOpen, say("تطبيق عملي واقعي", "Practical accounting"), say("اشتغل على عمليات ومستندات", "Work with events and documents"), start],
-    [Trophy, say("منافسات وترتيب", "Competition and ranking"), say("تدرّب واطّلع على المنافسة الفردية", "Practise and explore individual competition"), route("/competition")],
-    [BarChart3, say("متابعة التقدم", "Track your progress"), say("راجع مستواك والمهام التالية", "See your progress and next tasks"), standalone ? route("/game") : learningPath],
-    [FileText, say("سيرة ذاتية احترافية", "Professional CV"), say("سيرة إنجليزية من بياناتك وتدريبك", "An English CV based on your profile and training"), route("/career-profile/cv")],
-    [BriefcaseBusiness, say("ملف مهني متكامل", "Career portfolio"), say("اعرض أعمالك التدريبية المؤهلة", "Showcase eligible training work"), route("/career-profile")],
-    [Award, say("مهارات وإنجازات", "Skills and achievements"), say("راجع أدلة تعلمك وتطبيقك", "See evidence of learning and practice"), route("/career-profile/skills")],
-    [Users, say("بوابة للشركات", "Employer portal"), say("استكشف تجربة بوابة أصحاب العمل", "Explore the employer experience"), employer],
+    ["icon-interactive", say("تعلم تفاعلي ممتع", "Interactive learning"), say("تمارين داخل شركة افتراضية", "Exercises in a simulated company"), route("/academy")],
+    ["icon-path", say("مسارات تعلم متدرجة", "Structured learning"), say("من الأساسيات إلى القوائم", "From fundamentals to statements"), learningPath],
+    ["icon-practice", say("تطبيق عملي واقعي", "Practical accounting"), say("اشتغل على عمليات ومستندات", "Work with events and documents"), start],
+    ["icon-competition", say("منافسات وترتيب", "Competition and ranking"), say("تدرّب واطّلع على المنافسة الفردية", "Practise and explore individual competition"), route("/competition")],
+    ["icon-progress", say("متابعة التقدم", "Track your progress"), say("راجع مستواك والمهام التالية", "See your progress and next tasks"), standalone ? route("/game") : learningPath],
+    ["icon-cv", say("سيرة ذاتية احترافية", "Professional CV"), say("حوّل التدريب المؤهل والمهارات لملف مهني وسيرة إنجليزية قابلة للتعديل والتصدير", "Turn eligible training and skills into a profile and editable English CV"), route("/career-profile/cv")],
+    ["icon-portfolio", say("ملف مهني متكامل", "Career portfolio"), say("اعرض أعمالك التدريبية المؤهلة", "Showcase eligible training work"), route("/career-profile")],
+    ["icon-skills", say("مهارات وإنجازات", "Skills and achievements"), say("راجع أدلة تعلمك وتطبيقك", "See evidence of learning and practice"), route("/career-profile/skills")],
+    ["icon-employers", say("بوابة للشركات", "Employer portal"), say("استكشف تجربة بوابة أصحاب العمل", "Explore the employer experience"), employer],
   ] as const;
   const obstacles = ar ? ["طرق تقليدية ومملة", "حفظ دون فهم", "صعوبة ربط المفاهيم بالواقع", "بطء في تطوير المهارات", "قلة الاستعداد العملي لسوق العمل"]
     : ["Traditional, repetitive lessons", "Memorising without understanding", "Difficulty applying concepts", "Slow skills development", "Limited preparation for practical work"];
@@ -79,26 +79,26 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
         <nav className="ol-highlights" aria-label={say("اختصارات التدريب", "Training shortcuts")}>{highlights.map(([Icon, title, href], index) =>
           <a href={href} key={title}><Icon aria-hidden /><span>{title}{index === 4 && <small lang="en">CV + Portfolio</small>}</span></a>)}</nav>
         <div className="ol-stage">
+          <Art className="ol-studio" name="studio-scene" priority />
           <div className="ol-hero-copy"><Gamepad2 aria-hidden /><h1 id="ol-title">{say("منصة التعلم المحاسبي الاحترافي", "The professional accounting learning platform")}</h1>
             <strong>{say("تعلم .. طبق .. تنافس .. طور نفسك .. وأنجز أسرع", "Learn · Practise · Compete · Develop your skills")}</strong>
             <p>{say("للطلاب والمحاسبين المحترفين وكل من يعمل في المجال", "For students, professional accountants and everyone in the field")}</p>
           </div>
-          <figure className="ol-player ol-student"><Art name="student" w={273} h={204} priority /><figcaption><GraduationCap aria-hidden />{say("الطلاب", "Students")}</figcaption></figure>
-          <Art className="ol-trophy" name="trophy" w={243} h={121} priority />
-          <figure className="ol-player ol-accountant"><Art name="accountant" w={236} h={204} priority /><figcaption><BriefcaseBusiness aria-hidden />{say("المحاسبون", "Accountants")}</figcaption></figure>
+          <div className="ol-player-labels"><span><GraduationCap aria-hidden />{say("الطلاب", "Students")}</span><bdi aria-hidden>VS</bdi><span><BriefcaseBusiness aria-hidden />{say("المحاسبون", "Accountants")}</span></div>
           <a className="ol-match" href={route("/competition")}><Users aria-hidden />{say("منافسة بين الطلاب والمحاسبين", "Competition for students and accountants")}</a>
         </div>
         <aside className="ol-rank">
           <a href={route("/competition")}><h2><Trophy aria-hidden />{say("ترتيب المتنافسين", "Competition rankings")}</h2>
             <p>{say("نموذج توضيحي للمنافسة", "Illustrative leaderboard")}</p>
-            <ol>{["first", "second", "third", "fourth", "fifth"].map((name, i) => <li key={name}><Art name={name} w={44} h={44} /><span>{say("مشارك تجريبي", "Sample participant")} {i + 1}</span><bdi>—</bdi></li>)}</ol>
+            <ol>{["first", "second", "third", "fourth", "fifth"].map((name, i) => <li key={name}><Art name={name} /><span>{say("مشارك تجريبي", "Sample participant")} {i + 1}</span><bdi>—</bdi></li>)}</ol>
           </a>
         </aside>
       </section>
 
       <section className="ol-topics" id="tracks" aria-label={say("موضوعات المحاسبة", "Accounting topics")}>
+        <Art className="ol-city-scene" name="city-scene" />
         {topics.map(([name, title, href]) => {
-          const content = <><span>{title}{!href && <small>{say("قيد المراجعة", "Under review")}</small>}</span><Art name={name} w={134} h={76} /></>;
+          const content = <><Art name={name} /><span>{title}{!href && <small>{say("قيد المراجعة", "Under review")}</small>}</span></>;
           return href ? <a key={name} href={href}>{content}</a> : <div key={name}>{content}</div>;
         })}
       </section>
@@ -106,25 +106,25 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
       <section className="ol-comparison" id="about" aria-label={say("عن المنصة", "About the platform")}>
         <article className="ol-compare-card ol-old">
           <h2>{say("لماذا تحتاج منصة مختلفة؟", "Why learn differently?")}</h2>
-          <Art name="traditional" w={243} h={120} /><ul>{obstacles.map((item) => <li key={item}><X aria-hidden />{item}</li>)}</ul>
+          <Art name="traditional" /><ul>{obstacles.map((item) => <li key={item}><X aria-hidden />{item}</li>)}</ul>
         </article>
         <div className="ol-chevrons" aria-hidden><ChevronRight /><ChevronRight /><ChevronRight /></div>
         <article className="ol-compare-card ol-new" id="how">
           <h2>Debit <em>&amp;</em> Credit <Gamepad2 aria-hidden /></h2>
-          <Art name="practical" w={185} h={137} /><ul>{benefits.map((item) => <li key={item}><Check aria-hidden />{item}</li>)}</ul>
+          <Art name="practical" /><ul>{benefits.map((item) => <li key={item}><Check aria-hidden />{item}</li>)}</ul>
         </article>
       </section>
 
       <section className="ol-audience" aria-labelledby="ol-audience-title">
         <h2 className="ol-section-title" id="ol-audience-title"><Users aria-hidden />{say("لمن تناسب المنصة؟", "Who is it for?")}</h2>
-        <div>{audience.map(([name, title, text, href]) => <a href={href} key={name}><Art name={name} w={112} h={126} /><span><b>{title}</b><small>{text}</small></span></a>)}</div>
+        <div>{audience.map(([name, title, text, href]) => <a href={href} key={name}><Art name={name} /><span><b>{title}</b><small>{text}</small></span></a>)}</div>
       </section>
 
       <section className="ol-features" id="features" aria-labelledby="ol-features-title">
         <h2 className="ol-section-title" id="ol-features-title"><BriefcaseBusiness aria-hidden />{say("أهم مميزات المنصة", "Platform features")}</h2>
-        <a href={route("/career-profile/cv")} className="ol-devices" aria-label={say("اعرض مثال السيرة الذاتية", "Explore the CV builder")}><Art name="devices" w={513} h={345} /><small>{say("عرض توضيحي", "Illustrative preview")}</small></a>
-        <div className="ol-feature-grid">{features.map(([Icon, title, text, href]) =>
-          <a href={href} key={title}><Icon aria-hidden /><span><b>{title}</b><small>{text}</small></span></a>)}</div>
+        <a href={route("/career-profile/cv")} className="ol-devices" aria-label={say("اعرض مثال السيرة الذاتية", "Explore the CV builder")}><Art name="devices" /><small>{say("معاينة توضيحية للملف والـCV", "Illustrative profile and CV preview")}</small></a>
+        <div className="ol-feature-grid">{features.map(([icon, title, text, href]) =>
+          <a href={href} key={title}><Art name={icon} /><span><b>{title}</b><small>{text}</small></span></a>)}</div>
       </section>
 
       <section className="ol-closing" aria-label={say("ابدأ رحلتك", "Start your journey")}>
@@ -136,10 +136,9 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
   </div>;
 }
 
-function Art({ name, w, h, className, priority }: { name: string; w: number; h: number; className?: string; priority?: boolean }) {
-  // These are tightly cropped decorative illustrations from the owner's composite.
+function Art({ name, className, priority }: { name: string; className?: string; priority?: boolean }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- shared HTML also runs in the static public export
-    <img src={art + name + ".webp"} className={className} alt="" width={w} height={h} loading={priority ? "eager" : "lazy"} decoding="async" />
+    <img src={art + name + ".webp"} className={className} alt="" loading={priority ? "eager" : "lazy"} decoding="async" />
   );
 }

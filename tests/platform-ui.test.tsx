@@ -26,7 +26,7 @@ describe("platform UI", () => {
     expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.className)).toEqual([
       "ol-hero", "ol-topics", "ol-comparison", "ol-audience", "ol-features", "ol-closing",
     ]);
-    expect(container.querySelectorAll(".ol-topics > *")).toHaveLength(7);
+    expect(container.querySelectorAll(".ol-topics > :is(a,div)")).toHaveLength(7);
     expect(container.querySelector(".ol-topics > div")).toHaveTextContent(locale === "ar" ? "قيد المراجعة" : "Under review");
     expect(container.querySelectorAll(".ol-rank li")).toHaveLength(5);
     expect(container.querySelector(".ol-rank p")).toHaveTextContent(locale === "ar" ? "نموذج توضيحي" : "Illustrative leaderboard");

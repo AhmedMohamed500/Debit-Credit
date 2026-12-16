@@ -38,7 +38,7 @@ try {
     for (const width of [320, 390, 430, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${base}/${locale}`);
-      await page.locator(".lf-hero .lf-outline").click();
+      await page.locator(".ol-highlights a[href$='/journey']").click();
       await page.locator("[data-guest-journey]").waitFor();
       check(`${locale} guest journey at ${width}px`,
         await page.evaluate((rtl) =>

@@ -355,7 +355,7 @@ try {
         label = `${production ? "production" : "local"}-${locale}-${viewport.width}`;
       const response = await page.goto(base + "/" + locale);
       assert.equal(response.status(), 200);
-      const starts = page.locator(".lf-hero a[href*='mission=business-world']");
+      const starts = page.locator(".ol-start[href*='mission=business-world']");
       const links = await page
         .locator("a[href]")
         .evaluateAll((elements) =>
@@ -535,10 +535,13 @@ try {
         await page.locator(".account-settings-account-menu summary").click();
         await page.getByRole("button", { name: ar ? "تسجيل الخروج" : "Sign out", exact: true }).last().click();
         await page.waitForURL((url) => url.pathname === `/${locale}`);
-        const menu = page.locator("header.marketing-nav button.platform-menu");
-        const login = page.locator("header.marketing-nav a.marketing-login");
-        if (!(await login.isVisible()) && await menu.isVisible()) await menu.click();
-        await login.click();
+        const login = page.locator(".ol-login");
+        if (await login.isVisible()) {
+          await login.click();
+        } else {
+          await page.locator(".ol-menu summary").click();
+          await page.locator(".ol-menu a[href$='/login']").click();
+        }
         await page.waitForURL(`**/${locale}/login`);
         await page.waitForLoadState("networkidle");
         record(label + " Logout -> localized landing -> Login");

@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { build } from "esbuild";
+import { renderToStaticMarkup } from "react-dom/server";
 
 // Export only the same pilot component used by the integrated app. This project
 // has no application API routes, origin credentials, auth or database settings.
@@ -50,6 +51,34 @@ for (const [lang, title] of [["ar", "واقع المحاسبة"], ["en", "Accoun
   const destination = join(root, lang, "bootcamp", "accounting-reality");
   await mkdir(destination, { recursive: true });
   await writeFile(join(destination, "index.html"), html);
+}
+// The approved marketing page shares the public demo project and keeps its own
+// path. The existing root redirect and the standalone exercise URLs still work.
+const landingSource = await build({
+  stdin: {
+    contents: `import { MarketingLanding } from "./components/platform/marketing-landing";
+      export default (locale) => <MarketingLanding locale={locale} standalone />;`,
+    loader: "tsx",
+    resolveDir: process.cwd(),
+  },
+  bundle: true,
+  jsx: "automatic",
+  format: "esm",
+  write: false,
+});
+const landingElement = (await import("data:text/javascript;base64," + Buffer.from(landingSource.outputFiles[0].contents).toString("base64"))).default;
+await cp("public/landing/owner-approved", join(root, "landing", "owner-approved"), { recursive: true });
+await mkdir(join(root, "foundations"), { recursive: true });
+await cp("public/foundations/cairo.ttf", join(root, "foundations", "cairo.ttf"));
+await writeFile(join(root, "owner-landing.css"), 'html {background:#071c36} body{margin:0} ' + await readFile("app/owner-landing.css", "utf8"));
+for (const locale of ["ar", "en"]) {
+  const output = join(root, "landing", locale);
+  await mkdir(output, { recursive: true });
+  const title = locale === "ar" ? "منصة التعلم المحاسبي الاحترافي" : "The professional accounting learning platform";
+  await writeFile(join(output, "index.html"), `<!doctype html><html lang="${locale}" dir="${locale === "ar" ? "rtl" : "ltr"}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>${title} | Debit &amp; Credit</title><link rel="stylesheet" href="/owner-landing.css"></head>
+<body>${renderToStaticMarkup(landingElement(locale))}</body></html>`);
 }
 await writeFile(join(root, "vercel.json"), JSON.stringify({
   framework: null,

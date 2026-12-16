@@ -19,47 +19,30 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("platform UI", () => {
-  it.each(["ar", "en"] as const)("renders the approved %s layout with eight real training links", (locale) => {
+  it.each(["ar", "en"] as const)("renders the owner-approved %s landing and safe topic links", (locale) => {
     const { container } = render(<MarketingLanding locale={locale} />);
-    expect(container.querySelector(".landing-final")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(locale === "ar" ? "رحلة محاسبية تفاعلية" : "An interactive accounting journey");
-    expect(decodeURIComponent(container.querySelector(".lf-hero-art")?.getAttribute("src") ?? "")).toContain("/landing/final-v2/hero.webp");
-    expect(container.querySelectorAll(".lf-levels a")).toHaveLength(8);
-    expect(container.querySelectorAll(".season-training-grid a")).toHaveLength(6);
-    expect(container.querySelector(".lf-levels a[href*='financial-statements']")).toHaveAttribute("href", `/${locale}/bootcamp/financial-statements?mission=classify-balances`);
-    expect(container.querySelector(".lf-arena a")).toHaveAttribute("href", `/${locale}/competition`);
-    expect(container.querySelector(".lf-hero .lf-gold")).toHaveAttribute("href", `/${locale}/bootcamp?mission=business-world&practice=free`);
-    expect(container.querySelector(".lf-outline")).toHaveAttribute("href", `/${locale}/journey`);
-    expect(container.querySelector(".lf-cv-sample")).toHaveAttribute("dir", "ltr");
-    expect(container.querySelector(".lf-cv-sample img")).toBeNull();
-    expect(container.querySelector(".lf-cv-sample")).toHaveTextContent("Practical Accounting Training");
-    expect(container.querySelector(".lf-employer-sample")?.textContent).not.toContain("%");
-    expect(container.querySelector("#employer-discovery .lf-gold")).toHaveAttribute("href", `/${locale}/signup?next=${encodeURIComponent(`/${locale}/employer/company`)}`);
+    expect(container.querySelector(".owner-landing")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(locale === "ar" ? "منصة التعلم المحاسبي الاحترافي" : "The professional accounting learning platform");
+    expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.className)).toEqual([
+      "ol-hero", "ol-comparison", "ol-audience", "ol-features", "ol-closing",
+    ]);
+    expect(container.querySelectorAll(".ol-topics > :is(a,div)")).toHaveLength(7);
+    expect(container.querySelector(".ol-hero .ol-topics")).toBeInTheDocument();
+    expect(container.querySelectorAll(".ol-hero .ol-world-art img")).toHaveLength(2);
+    expect(container.querySelector(".ol-topics > div")).toHaveTextContent(locale === "ar" ? "قيد المراجعة" : "Under review");
+    expect(container.querySelectorAll(".ol-rank li")).toHaveLength(5);
+    expect(container.querySelector(".ol-rank p")).toHaveTextContent(locale === "ar" ? "نموذج توضيحي" : "Illustrative leaderboard");
+    expect(container.querySelector(".ol-rank a")).toHaveAttribute("href", `/${locale}/competition`);
+    expect(container.querySelector(".ol-start")).toHaveAttribute("href", `/${locale}/bootcamp?mission=business-world&practice=free`);
+    expect(container.querySelector(".ol-devices")).toHaveAttribute("href", `/${locale}/career-profile/cv`);
+    expect(container.querySelectorAll(".ol-audience a")).toHaveLength(4);
+    expect(container.querySelectorAll(".ol-feature-grid a")).toHaveLength(9);
   });
-  it("uses the published training case and retains working module entry points", () => {
-    const { container } = render(<MarketingLanding locale="en" />);
-    expect(container.querySelector(".season-statements")).toHaveTextContent("190,000");
-    expect(container.querySelector(".season-statements")).toHaveTextContent("300,000");
-    expect(screen.getByRole("link", { name: "Explore Excel Lab" })).toHaveAttribute("href", "/en/bootcamp/excel-foundations");
-    expect(screen.getByRole("link", { name: "Explore First Shift" })).toHaveAttribute("href", "/en/game/first-shift");
-  });
-  it("keeps future seasons informational and provides eight native FAQ disclosures", () => {
-    const { container } = render(<MarketingLanding locale="en" />);
-    expect(container.querySelector(".season-current")).toHaveTextContent("Season 01 — The Beginning");
-    expect(container.querySelectorAll(".season-roadmap li")).toHaveLength(6);
-    expect(container.querySelectorAll(".season-future a, .season-future button")).toHaveLength(0);
-    expect(container.querySelectorAll(".season-faq details")).toHaveLength(8);
-    expect(screen.getByText("Is training free?").closest("details")).toHaveTextContent("Start as a guest");
-  });
-  it("opens and closes the landing navigation and keeps exports on the existing CV flow", () => {
-    render(<MarketingLanding locale="en" />);
-    const menu = screen.getByRole("button", { name: "Menu" });
-    fireEvent.click(menu);
-    expect(menu).toHaveAttribute("aria-expanded", "true");
-    fireEvent.keyDown(screen.getByRole("navigation", { name: "Main navigation" }), { key: "Escape" });
-    expect(menu).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByRole("link", { name: "Export PDF" })).toHaveAttribute("href", "/en/career-profile/cv?download=pdf");
-    expect(screen.getByRole("link", { name: "Plain text TXT" })).toHaveAttribute("href", "/en/career-profile/cv");
+  it("keeps the public copy on the demo host for language and free practice", () => {
+    const { container } = render(<MarketingLanding locale="en" standalone />);
+    expect(container.querySelector(".ol-start")).toHaveAttribute("href", "/en/bootcamp/accounting-reality/");
+    expect(container.querySelector(".ol-language")).toHaveAttribute("href", "/landing/ar/");
+    expect(container.querySelector(".ol-rank a")).toHaveAttribute("href", "https://debit-credit-nine.vercel.app/en/competition");
   });
   it("closes the student menu from the toggle with Escape and restores focus", () => {
     render(<GameHub locale="en" />);

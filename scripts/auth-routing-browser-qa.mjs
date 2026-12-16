@@ -355,10 +355,7 @@ try {
         label = `${production ? "production" : "local"}-${locale}-${viewport.width}`;
       const response = await page.goto(base + "/" + locale);
       assert.equal(response.status(), 200);
-      const starts = page.getByRole("link", {
-        name: ar ? "ابدأ مجانًا" : /^Start (?:for )?free$/i,
-        exact: true,
-      });
+      const starts = page.locator(".ol-start[href*='mission=business-world']");
       const links = await page
         .locator("a[href]")
         .evaluateAll((elements) =>
@@ -370,13 +367,15 @@ try {
           (href) => !/\[locale\]|undefined|^\/(ar|en)\/\1\//.test(href),
         ),
       );
-      await starts.first().click();
-      await page.waitForURL(`**/${locale}/signup?**`);
-      record(
-        label + " Landing CTA -> existing localized signup",
-        new URL(page.url()).searchParams.get("next") ===
-          `/${locale}/onboarding`,
-      );
+      if (await starts.count()) {
+        const guestUrl = new URL(await starts.first().getAttribute("href"), base);
+        record(label + " landing CTA links to the first guest mission",
+          guestUrl.pathname === `/${locale}/bootcamp` && guestUrl.searchParams.get("practice") === "free");
+      } else if (!production) {
+        assert.fail(label + " has no first guest mission CTA");
+      }
+      const signupResponse = await page.goto(base + `/${locale}/signup?next=${encodeURIComponent(`/${locale}/onboarding`)}`);
+      assert.equal(signupResponse.status(), 200);
       await page.locator('[name="confirm"]').waitFor();
       await checkAuthUI(page, label + "-signup", ar, true);
       await capture(
@@ -524,43 +523,25 @@ try {
               ? " Email signup -> sign-in -> requested onboarding"
               : " Existing login -> requested onboarding"),
         );
-        await page.goto(base + "/" + locale);
-        await page
-          .getByRole("button", { name: ar ? "خروج" : "Sign out", exact: true })
-          .waitFor();
-        record(
-          label + " learning home has no global journey overlay",
-          (await page.locator(".student-journey-bar").count()) === 0,
-        );
-        await page.locator('.student-next-action a').waitFor();
+        await page.goto(base + `/${locale}/game`);
+        await page.locator(".fg-dashboard").waitFor();
+        record(label + " learning home has no global journey overlay",
+          (await page.locator(".student-journey-bar").count()) === 0);
+        const target = await page.locator(".fg-welcome a.fg-gold").getAttribute("href");
+        record(label + " authenticated dashboard opens student curriculum",
+          target?.startsWith(`/${locale}/bootcamp?mission=`) || target === `/${locale}/journey`);
         await capture(page, label + "-learning-home");
-        record(
-          label + " authenticated homepage opens student curriculum",
-          (await page.locator('.student-next-action a').getAttribute('href')) ===
-            `/${locale}/bootcamp/excel-foundations`,
-        );
-        // We are already on the landing URL. waitForURL alone would resolve
-        // before signOut's asynchronous full-document navigation happened.
-        await Promise.all([
-          page.waitForNavigation({
-            url: base + "/" + locale,
-            waitUntil: "load",
-          }),
-          page
-            .getByRole("button", {
-              name: ar ? "خروج" : "Sign out",
-              exact: true,
-            })
-            .click(),
-        ]);
-        const login = page
-          .getByRole("link", { name: ar ? "دخول" : "Sign in", exact: true })
-          .first();
-        if (!(await login.isVisible()))
-          await page
-            .getByRole("button", { name: ar ? "القائمة" : "Menu", exact: true })
-            .click();
-        await login.click();
+        await page.goto(base + `/${locale}/account`);
+        await page.locator(".account-settings-account-menu summary").click();
+        await page.getByRole("button", { name: ar ? "تسجيل الخروج" : "Sign out", exact: true }).last().click();
+        await page.waitForURL((url) => url.pathname === `/${locale}`);
+        const login = page.locator(".ol-login");
+        if (await login.isVisible()) {
+          await login.click();
+        } else {
+          await page.locator(".ol-menu summary").click();
+          await page.locator(".ol-menu a[href$='/login']").click();
+        }
         await page.waitForURL(`**/${locale}/login`);
         await page.waitForLoadState("networkidle");
         record(label + " Logout -> localized landing -> Login");
@@ -581,8 +562,8 @@ try {
         }
         await page.locator('[name="password"]').fill(password);
         await page.locator('.auth-email-form button[type="submit"]').click();
-        await page.waitForURL(`**/${locale}`);
-        record(label + " Email login -> authenticated homepage");
+        await page.waitForURL((url) => url.pathname === `/${locale}/game`);
+        record(label + " Email login -> authenticated dashboard");
         const cookies = await context.cookies();
         record(
           label + " Session remains HttpOnly",

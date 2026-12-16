@@ -40,7 +40,7 @@ const screenshots = [
 try {
   await page.setViewportSize({ width: 1440, height: 980 });
   await open("/en");
-  await page.locator(".lf-hero .lf-gold").click();
+  await page.locator(".ol-start").click();
   await page.waitForURL("**/en/bootcamp?mission=business-world&practice=free");
   await page.getByRole("button", { name: "Move the money" }).click();
   await page.getByRole("button", { name: "I saw the movement · continue" }).click();

@@ -80,7 +80,7 @@ async function signUp(p, email, name, locale) {
 try {
   const [ca, a] = await context();
   await a.goto(base + "/ar");
-  await a.locator(".lf-hero .lf-gold").click();
+  await a.locator(".ol-start").click();
   await a.waitForURL("**/ar/bootcamp?mission=business-world&practice=free");
   await a.getByRole("button", { name: "حرّك المال", exact: true }).waitFor();
   await record("Arabic logged-out CTA opens the first accounting mission");

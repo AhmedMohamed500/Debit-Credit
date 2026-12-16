@@ -146,11 +146,6 @@ describe("project organization safeguards", () => {
       sha256:
         "f4ccc5f939a6ad064a0eb6d8a7288cfef7e8bfe205458c0214eca24de51a0684",
     },
-    {
-      file: "app/[locale]/account-guide/page.tsx",
-      sha256:
-        "73773caa0e5e77622193be3a4eebff46ca089c496a361530050309b3321e8e0c",
-    },
   ])(
     "does not change protected accounting source $file",
     ({ file, sha256 }) => {

@@ -309,7 +309,7 @@ export function CloudCompetition({ locale, view }: { locale: Locale; view: Compe
             <p>{say("No waiting players.", "لا يوجد لاعبون منتظرون.")}</p>
           )}
         </section>}
-        {view === "leaderboard" && standings && <section className="ag-championship">
+        {view === "leaderboard" && standings && <section className="ag-competition-pane">
           <header><h2><Trophy aria-hidden /> {say("Weekly standings", "الترتيب الأسبوعي")}</h2>
             <p>{say("League", "الدوري")} · <bdi>{lobby?.challenge.league}</bdi></p></header>
           {ranked.length === 0 ? <p>{say("No recorded official results yet. Practise while you prepare to compete.", "لم تُسجل نتائج رسمية حتى الآن. ابدأ التدريب واستعد للمنافسة.")}</p> :

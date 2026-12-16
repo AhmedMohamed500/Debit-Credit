@@ -14,11 +14,11 @@ const day = 86_400_000;
 type Mode = (typeof modes)[number];
 type PracticeHistory = Record<string, { rounds: number; due: number }>;
 
-export function AccountCityPractice({ code, locale }: { code: string; locale: Locale }) {
+export function AccountCityPractice({ code, locale, initialMode = "guided" }: { code: string; locale: Locale; initialMode?: Mode }) {
   const exercise = pilotByAccount.get(code)!;
   const ar = locale === "ar";
   const say = (en: string, arabic: string) => ar ? arabic : en;
-  const [mode, setMode] = useState<Mode>("guided");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [debit, setDebit] = useState("");
   const [credit, setCredit] = useState("");
   const [amount, setAmount] = useState("");

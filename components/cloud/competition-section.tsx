@@ -42,7 +42,7 @@ export function CompetitionSection({ locale, official }: { locale: Locale; offic
           <Icon aria-hidden />{say(en, arabic)}
         </Link>)}
       </nav>
-      {view === "overview" && <section className="ag-championship">
+      {view === "overview" && <section className="ag-competition-pane">
         <h2>{say("Choose how to compete", "اختار طريقة المشاركة")}</h2>
         <p>{say("Practise as often as you like. Official matches have separate rules and recorded results.", "تدرّب براحتك. المباريات الرسمية لها قواعدها ونتائجها المسجّلة.")}</p>
         <div className="ag-competition-actions">
@@ -54,12 +54,12 @@ export function CompetitionSection({ locale, official }: { locale: Locale; offic
       {(openedPractice || view === "practice") && <div hidden={view !== "practice"}>
         <CompetitionPractice locale={locale} onResult={setResult} />
       </div>}
-      {!official && (view === "official" || view === "leaderboard") && <section className="ag-championship">
+      {!official && (view === "official" || view === "leaderboard") && <section className="ag-competition-pane">
         <h2><Medal aria-hidden />{view === "official" ? say("Official competition", "المنافسة الرسمية") : say("Official standings", "الترتيب الرسمي")}</h2>
         <p>{say("Sign in to access official matches and weekly league standings.", "سجّل الدخول لفتح المباريات الرسمية وترتيب الدوري الأسبوعي.")}</p>
         <Link className="ag-gold" href={signIn}>{say("Sign in for official competition", "سجّل الدخول للمنافسة الرسمية")}</Link>
       </section>}
-      {view === "results" && <section className="ag-championship">
+      {view === "results" && <section className="ag-competition-pane">
         <h2>{say("Latest practice result in this session", "آخر نتيجة تدريب في الجلسة")}</h2>
         {result ? <>
           <p>{say("Practice score", "نتيجة التدريب")} <strong><bdi>{result.score}/100</bdi></strong></p>

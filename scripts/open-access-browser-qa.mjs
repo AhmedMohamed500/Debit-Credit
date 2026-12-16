@@ -32,13 +32,13 @@ try {
   for (const locale of process.argv.includes("--flows-only") ? [] : ["ar", "en"]) {
     for (const route of routes) {
       await page.goto(`${base}/${locale}/${route}`, { waitUntil: "domcontentloaded" });
-      await page.locator("main, .student-training-page").first().waitFor();
+      await page.locator("main, .student-training-page, #main-content, h1").first().waitFor();
       check(`${locale} guest can open ${route}`, new URL(page.url()).pathname === `/${locale}/${route}`);
     }
     for (const width of [320, 390, 430, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${base}/${locale}`);
-      await page.locator(".lf-hero .lf-outline").click();
+      await page.locator(".ol-highlights a[href$='/journey']").click();
       await page.locator("[data-guest-journey]").waitFor();
       check(`${locale} guest journey at ${width}px`,
         await page.evaluate((rtl) =>
@@ -90,16 +90,20 @@ try {
   check("Guest builds an income statement and receives acceptance", true);
 
   await page.goto(base + "/en/account-guide");
-  await page.getByRole("button", { name: "Find by name or account code", exact: true }).click();
-  await page.locator(".ac-search input").fill("1100");
-  await page.locator(".ac-search button").filter({ hasText: "1100" }).first().click();
-  await page.getByText("Practice this account", { exact: true }).click();
-  const pilot = page.getByRole("region", { name: "Account practice" });
-  await pilot.getByLabel("Debit", { exact: true }).selectOption("1100");
-  await pilot.getByLabel("Credit", { exact: true }).selectOption("1120");
-  await pilot.getByLabel("Amount (EGP)", { exact: true }).fill("10000");
-  await pilot.getByRole("button", { name: "Check the journal entry" }).click();
-  await pilot.getByText("Correct. Follow the changes below.").waitFor();
+  await page.getByRole("searchbox", { name: "Search the chart of accounts" }).fill("1100");
+  await page.locator(".fg-catalog li button").filter({ hasText: "1100" }).first().click();
+  await page.getByRole("button", { name: "03 Work as an accountant", exact: true }).click();
+  const cash = page.locator('[data-simulation="1100"] .ag-case-file');
+  await cash.getByText("Open the source file", { exact: true }).click();
+  await cash.getByLabel("Accounting decision", { exact: true }).selectOption("post");
+  await cash.getByLabel("Account 1", { exact: true }).selectOption("1100");
+  await cash.getByLabel("Account 2", { exact: true }).selectOption("1120");
+  await cash.locator('input[type="number"]').nth(0).fill("2000");
+  await cash.locator('input[type="number"]').nth(1).fill("2000");
+  await cash.getByRole("button", { name: "Check my decision and entry" }).click();
+  await cash.getByLabel("Explain why").selectOption("supported");
+  await cash.getByRole("button", { name: "Check my explanation" }).click();
+  await page.locator('[data-simulation="1100"][data-posted="1"]').waitFor();
   check("Account City search and cash entry run interactively", true);
   await page.setViewportSize({ width: 390, height: 900 });
   await page.screenshot({ path: path.join(output, "city-en-390.png"), fullPage: true });
@@ -145,8 +149,8 @@ try {
     check(`${locale} decision lab fits ${width}px`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   }
   await page.goto(base + "/en/account-guide?account=2203");
-  await page.getByText(/Treatment under review/).waitFor();
-  check("Held city treatment retains a reachable account code", await page.getByRole("dialog").isVisible());
+  await page.locator('[data-treatment="held"]').getByText(/Treatment under review/).waitFor();
+  check("Held city treatment retains a reachable account code", await page.locator('main[data-account="2203"] [data-treatment="held"]').isVisible());
   const downloadGuide = await context.request.get(base + "/docs/nature-of-accounts.md");
   const guide = await downloadGuide.text();
   check("Downloaded guide retains the held code and review status",
@@ -154,6 +158,7 @@ try {
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + "/en/journey");
+  await page.locator("#free-practice ol a").first().waitFor();
   const levelLinks = await page.locator("#free-practice ol a").evaluateAll((links) =>
     links.map((link) => ({ title: link.textContent.trim(), url: link.href })));
   assert.equal(levelLinks.length, 8);

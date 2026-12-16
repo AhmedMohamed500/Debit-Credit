@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 
-const base = "http://127.0.0.1:3126";
+const base = process.env.GAMING_QA_URL ?? "http://127.0.0.1:3126";
 const output = "artifacts/accounting-assurance-v3";
 const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
 const checks = [];

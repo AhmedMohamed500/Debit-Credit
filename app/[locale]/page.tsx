@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/server/auth/guards";
 import { HttpError } from "@/lib/server/security/http";
 import { personalFor } from "@/lib/server/profiles/personal";
 import "@/app/student.css";
+import "@/app/owner-landing.css";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
     openGraph: {
       type: "website", siteName: "Debit & Credit", title, description,
       url: `/${locale}`, locale: locale === "ar" ? "ar_EG" : "en_US",
-      images: [{ url: "/landing/final-v2/hero.webp", width: 1920, height: 819, alt: title }],
+      images: [{ url: "/landing/owner-approved/studio-scene.webp", width: 2172, height: 724, alt: title }],
     },
   };
 }

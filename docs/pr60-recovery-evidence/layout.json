@@ -1,0 +1,620 @@
+{
+  "measurements": [
+    {
+      "name": "dashboard",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "rail": [
+        11,
+        66,
+        180,
+        744
+      ],
+      "catalog": null,
+      "hero": [
+        200,
+        66,
+        829,
+        276
+      ],
+      "journal": null,
+      "challenge": null
+    },
+    {
+      "name": "dashboard",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "rail": [
+        12,
+        66,
+        190,
+        772
+      ],
+      "catalog": null,
+      "hero": [
+        210,
+        66,
+        875,
+        283
+      ],
+      "journal": null,
+      "challenge": null
+    },
+    {
+      "name": "dashboard",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "rail": [
+        15,
+        66,
+        253,
+        933
+      ],
+      "catalog": null,
+      "hero": [
+        278,
+        66,
+        1172,
+        346
+      ],
+      "journal": null,
+      "challenge": null
+    },
+    {
+      "name": "dashboard",
+      "width": 768,
+      "height": 900,
+      "overflow": 0,
+      "rail": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "catalog": null,
+      "hero": [
+        8,
+        66,
+        517,
+        275
+      ],
+      "journal": null,
+      "challenge": null
+    },
+    {
+      "name": "dashboard",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "rail": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "catalog": null,
+      "hero": [
+        8,
+        66,
+        374,
+        255
+      ],
+      "journal": null,
+      "challenge": null
+    },
+    {
+      "name": "dashboard",
+      "width": 320,
+      "height": 690,
+      "overflow": 0,
+      "rail": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "catalog": null,
+      "hero": [
+        8,
+        66,
+        304,
+        268
+      ],
+      "journal": null,
+      "challenge": null
+    },
+    {
+      "name": "dashboard",
+      "width": 1672,
+      "height": 941,
+      "overflow": 0,
+      "rail": [
+        13,
+        66,
+        220,
+        843
+      ],
+      "catalog": null,
+      "hero": [
+        243,
+        66,
+        1019,
+        303
+      ],
+      "journal": null,
+      "challenge": null
+    },
+    {
+      "name": "explorer",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "rail": [
+        11,
+        65,
+        141,
+        866
+      ],
+      "catalog": [
+        161,
+        65,
+        185,
+        866
+      ],
+      "hero": [
+        356,
+        65,
+        1000,
+        215
+      ],
+      "journal": [
+        565,
+        400,
+        790,
+        259
+      ],
+      "challenge": [
+        787,
+        666,
+        568,
+        69
+      ]
+    },
+    {
+      "name": "explorer",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "rail": [
+        12,
+        65,
+        149,
+        879
+      ],
+      "catalog": [
+        169,
+        65,
+        196,
+        875
+      ],
+      "hero": [
+        374,
+        65,
+        1055,
+        233
+      ],
+      "journal": [
+        595,
+        434,
+        834,
+        281
+      ],
+      "challenge": [
+        828,
+        723,
+        601,
+        74
+      ]
+    },
+    {
+      "name": "explorer",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "rail": [
+        15,
+        65,
+        198,
+        899
+      ],
+      "catalog": [
+        223,
+        65,
+        261,
+        847
+      ],
+      "hero": [
+        492,
+        65,
+        1412,
+        251
+      ],
+      "journal": [
+        786,
+        471,
+        1119,
+        283
+      ],
+      "challenge": [
+        1096,
+        762,
+        809,
+        76
+      ]
+    },
+    {
+      "name": "explorer",
+      "width": 768,
+      "height": 900,
+      "overflow": 0,
+      "rail": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "catalog": [
+        8,
+        66,
+        165,
+        818
+      ],
+      "hero": [
+        182,
+        66,
+        578,
+        253
+      ],
+      "journal": [
+        182,
+        448,
+        578,
+        325
+      ],
+      "challenge": [
+        346,
+        782,
+        414,
+        69
+      ]
+    },
+    {
+      "name": "explorer",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "rail": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "catalog": [
+        8,
+        1500,
+        374,
+        759
+      ],
+      "hero": [
+        8,
+        66,
+        374,
+        330
+      ],
+      "journal": [
+        8,
+        546,
+        374,
+        666
+      ],
+      "challenge": [
+        8,
+        1338,
+        374,
+        69
+      ]
+    },
+    {
+      "name": "explorer",
+      "width": 320,
+      "height": 690,
+      "overflow": 0,
+      "rail": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "catalog": [
+        8,
+        1523,
+        304,
+        759
+      ],
+      "hero": [
+        8,
+        66,
+        304,
+        342
+      ],
+      "journal": [
+        8,
+        569,
+        304,
+        666
+      ],
+      "challenge": [
+        8,
+        1361,
+        304,
+        69
+      ]
+    },
+    {
+      "name": "explorer",
+      "width": 1672,
+      "height": 941,
+      "overflow": 0,
+      "rail": [
+        13,
+        65,
+        173,
+        978
+      ],
+      "catalog": [
+        195,
+        65,
+        227,
+        836
+      ],
+      "hero": [
+        431,
+        65,
+        1227,
+        248
+      ],
+      "journal": [
+        687,
+        461,
+        972,
+        264
+      ],
+      "challenge": [
+        957,
+        733,
+        701,
+        176
+      ]
+    },
+    {
+      "name": "focused",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "rail": [
+        11,
+        65,
+        157,
+        807
+      ],
+      "catalog": null,
+      "hero": [
+        177,
+        65,
+        1178,
+        215
+      ],
+      "journal": [
+        423,
+        400,
+        932,
+        259
+      ],
+      "challenge": [
+        683,
+        666,
+        672,
+        69
+      ]
+    },
+    {
+      "name": "focused",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "rail": [
+        12,
+        65,
+        166,
+        879
+      ],
+      "catalog": null,
+      "hero": [
+        186,
+        65,
+        1242,
+        233
+      ],
+      "journal": [
+        445,
+        434,
+        983,
+        281
+      ],
+      "challenge": [
+        719,
+        723,
+        710,
+        74
+      ]
+    },
+    {
+      "name": "focused",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "rail": [
+        15,
+        65,
+        221,
+        899
+      ],
+      "catalog": null,
+      "hero": [
+        245,
+        65,
+        1659,
+        251
+      ],
+      "journal": [
+        589,
+        471,
+        1316,
+        283
+      ],
+      "challenge": [
+        952,
+        762,
+        953,
+        76
+      ]
+    },
+    {
+      "name": "focused",
+      "width": 768,
+      "height": 900,
+      "overflow": 0,
+      "rail": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "catalog": null,
+      "hero": [
+        8,
+        66,
+        752,
+        253
+      ],
+      "journal": [
+        8,
+        448,
+        752,
+        275
+      ],
+      "challenge": [
+        219,
+        732,
+        541,
+        69
+      ]
+    },
+    {
+      "name": "focused",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "rail": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "catalog": null,
+      "hero": [
+        8,
+        66,
+        374,
+        305
+      ],
+      "journal": [
+        8,
+        522,
+        374,
+        666
+      ],
+      "challenge": [
+        8,
+        1314,
+        374,
+        69
+      ]
+    },
+    {
+      "name": "focused",
+      "width": 320,
+      "height": 690,
+      "overflow": 0,
+      "rail": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "catalog": null,
+      "hero": [
+        8,
+        66,
+        304,
+        342
+      ],
+      "journal": [
+        8,
+        569,
+        304,
+        666
+      ],
+      "challenge": [
+        8,
+        1361,
+        304,
+        69
+      ]
+    },
+    {
+      "name": "focused",
+      "width": 1672,
+      "height": 941,
+      "overflow": 0,
+      "rail": [
+        13,
+        65,
+        192,
+        978
+      ],
+      "catalog": null,
+      "hero": [
+        215,
+        65,
+        1444,
+        248
+      ],
+      "journal": [
+        515,
+        461,
+        1144,
+        264
+      ],
+      "challenge": [
+        831,
+        733,
+        827,
+        176
+      ]
+    }
+  ]
+}

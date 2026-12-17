@@ -35,3 +35,9 @@ VAT is visibly under review. Excel Lab is the professional tool advertised. The 
 The change is limited to public landing presentation and its checks. The production deployment, accounting engines, authentication routes, data schemas, training content and saved progress are preserved. No paid dependency, service upgrade or additional deployment plan was introduced. Incremental spend authorized and incurred for this implementation was $0.
 
 Visual acceptance is pending owner review of the isolated Preview.
+
+## Review links
+
+- Implementation commit [`4f336f24c07a8c63e7e31d36e0ad4a3aab1806bf`](https://github.com/AhmedMohamed500/Debit-Credit/commit/4f336f24c07a8c63e7e31d36e0ad4a3aab1806bf)
+- [Draft PR #61](https://github.com/AhmedMohamed500/Debit-Credit/pull/61)
+- [Protected Arabic Vercel Preview](https://debit-credit-git-codex-07fd42-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar) · [English Preview](https://debit-credit-git-codex-07fd42-ahmed-mohameds-projects-c51bc2cc.vercel.app/en). Access requires an authorized Vercel account.

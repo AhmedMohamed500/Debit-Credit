@@ -69,18 +69,15 @@ const landingSource = await build({
 });
 const landingElement = (await import("data:text/javascript;base64," + Buffer.from(landingSource.outputFiles[0].contents).toString("base64"))).default;
 const landingRevision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-const landingAssets = join(root, "landing", "owner-approved");
-for (const file of ["student.webp", "accountant.webp", "trophy.webp"]) {
-  await rm(join(landingAssets, file), { force: true });
-}
-await cp("public/landing/owner-approved", landingAssets, { recursive: true });
+const landingAssets = join(root, "landing", "approved-implementation");
+await cp("public/landing/approved-implementation", landingAssets, { recursive: true });
 await mkdir(join(root, "foundations"), { recursive: true });
 await cp("public/foundations/cairo.ttf", join(root, "foundations", "cairo.ttf"));
 await writeFile(join(root, "owner-landing.css"), 'html {background:#071c36} body{margin:0} ' + await readFile("app/owner-landing.css", "utf8"));
 for (const locale of ["ar", "en"]) {
   const output = join(root, "landing", locale);
   await mkdir(output, { recursive: true });
-  const title = locale === "ar" ? "منصة التعلم المحاسبي الاحترافي" : "The professional accounting learning platform";
+  const title = locale === "ar" ? "تعلّم المحاسبة عمليًا" : "Learn accounting by doing";
   await writeFile(join(output, "index.html"), `<!doctype html><html lang="${locale}" dir="${locale === "ar" ? "rtl" : "ltr"}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="landing-revision" content="${landingRevision}">
 <title>${title} | Debit &amp; Credit</title><link rel="stylesheet" href="/owner-landing.css"></head>

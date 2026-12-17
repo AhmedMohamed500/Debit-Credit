@@ -46,6 +46,8 @@ try {
       assert.equal(await page.locator(".ol-district a").count(), 5);
       assert.equal(await page.locator(".ol-vat a").count(), 0);
       assert.equal(await page.locator(".ol-feature-grid a").count(), 12);
+      assert.equal(await page.locator(".ol-phone-screen progress").count(), 2);
+      assert.match(await page.locator(".ol-phone-screen").innerText(), /Sample[\s\S]*Portfolio[\s\S]*Achievements[\s\S]*PDF/);
       assert.deepEqual(errors, []);
       if (locale === "ar") {
         const file = join(output, "landing-ar-" + width + ".webp");

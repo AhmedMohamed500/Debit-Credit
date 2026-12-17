@@ -71,6 +71,10 @@ const landingElement = (await import("data:text/javascript;base64," + Buffer.fro
 const landingRevision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const landingAssets = join(root, "landing", "approved-implementation");
 await cp("public/landing/approved-implementation", landingAssets, { recursive: true });
+await cp("public/landing/owner-approved", join(root, "landing", "owner-approved"), {
+  recursive: true,
+  filter: (source) => !source.endsWith(".webp") || /[\\/]icon-[^\\/]+\.webp$/.test(source),
+});
 await mkdir(join(root, "foundations"), { recursive: true });
 await cp("public/foundations/cairo.ttf", join(root, "foundations", "cairo.ttf"));
 await writeFile(join(root, "owner-landing.css"), 'html {background:#071c36} body{margin:0} ' + await readFile("app/owner-landing.css", "utf8"));

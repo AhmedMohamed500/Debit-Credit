@@ -1,9 +1,10 @@
 import {
   ArrowLeft, Award, BarChart3, BookOpen, BriefcaseBusiness, Building2, Calculator,
-  ChevronLeft, CirclePlay, Coins, Crown, FileText, FolderOpen, Gamepad2,
-  Landmark, Layers3, Menu, Package, Route, Search, ShieldCheck, Star, Target, Trophy, Users,
+  CirclePlay, Coins, FileText, FolderOpen, Gamepad2,
+  Landmark, Layers3, Menu, Package, Route, Search, ShieldCheck, Target, Trophy, Users,
 } from "lucide-react";
 import type { Locale } from "@/types";
+import { LandingNarrative, LandingPreview, LandingQuestions, LandingValue } from "./landing-value";
 
 const official = "https://debit-credit-nine.vercel.app";
 const firstMission = "/bootcamp?mission=business-world&practice=free";
@@ -22,7 +23,6 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
   const academy = route("/academy");
   const journey = route("/journey");
   const city = route("/account-guide");
-  const shift = route("/game/first-shift");
   const evidence = route("/career-profile/skills");
   const switchLanguage = standalone ? `/landing/${ar ? "en" : "ar"}/` : ar ? "/en" : "/ar";
 
@@ -43,32 +43,18 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
     [BriefcaseBusiness, t("بناء ملف مهني", "Build a career profile"), "ATS CV + Portfolio", career],
   ] as const;
   const districts = [
-    ["ledgers", BookOpen, t("القيود اليومية والدفاتر", "Journal entries and ledgers"), route("/game/student?focus=journal-service&practice=free")],
-    ["banks", Landmark, t("الخزينة والبنوك والتسويات", "Cash, banking and reconciliation"), route("/game/bank-reconciliation")],
-    ["collections", Coins, t("التحصيل والإيرادات", "Collections and revenue"), route("/game/customers")],
-    ["vat", Calculator, t("الضرائب (VAT)", "Tax (VAT)"), null],
-    ["inventory", Package, t("التكاليف والمخزون", "Costs and inventory"), route("/account-guide?account=1200")],
-    ["reports", BarChart3, t("التقارير المالية", "Financial reporting"), route(standalone ? "/financial-statements" : "/bootcamp/financial-statements?mission=classify-balances&practice=free")],
+    ["ledgers", BookOpen, t("القيود اليومية والدفاتر", "Journal entries and ledgers"), t("سجّل معاملة وراجع طرفي القيد.", "Post a transaction and review both sides of the entry."), route("/game/student?focus=journal-service&practice=free")],
+    ["banks", Landmark, t("البنوك والتسويات", "Banking and reconciliation"), t("طابق كشف البنك مع الدفاتر.", "Match a bank statement to the books."), route("/game/bank-reconciliation")],
+    ["collections", Coins, t("العملاء والتحصيل", "Customers and collections"), t("راجع سند قبض وتسوية مديونية.", "Review a receipt and a customer settlement."), route("/game/customers")],
+    ["vat", Calculator, t("الضرائب (VAT)", "Tax (VAT)"), t("قيد المراجعة", "Under review"), null],
+    ["inventory", Package, t("المخزون والتكاليف", "Inventory and costs"), t("راجع طبيعة المخزون وقيد التكلفة.", "Review inventory recognition and the cost entry."), route("/account-guide?account=1200")],
+    ["reports", BarChart3, t("القوائم المالية", "Financial statements"), t("صنّف الأرصدة وحدّد مكان عرضها.", "Classify balances for the statements."), route(standalone ? "/financial-statements" : "/bootcamp/financial-statements?mission=classify-balances&practice=free")],
   ] as const;
   const stages = [
-    [1, Calculator, t("مبتدئ", "Beginner"), "Beginner"],
-    [2, Calculator, t("محاسب", "Accountant"), "Accountant"],
-    [3, BarChart3, t("محاسب أول", "Senior"), "Senior Accountant"],
-    [4, Crown, t("المدير المالي", "CFO"), "CFO"],
-  ] as const;
-  const features = [
-    ["icon-path", t("مسارات تعلم متكاملة", "Structured learning"), t("من الأساسيات إلى الموضوعات المتقدمة", "From fundamentals to advanced topics"), journey],
-    ["icon-interactive", t("مهام محاسبية يومية", "Daily accounting missions"), t("تحديات مستوحاة من مواقف العمل", "Challenges drawn from everyday accounting"), route("/missions/daily")],
-    ["icon-employers", t("محاكاة بيئة الشركات", "Company simulation"), t("تعامل مع مستندات وعمليات افتراضية", "Work with simulated documents and transactions"), shift],
-    ["icon-portfolio", t("مشاريع عملية ومحفظة أعمال", "Projects and portfolio"), t("اعرض أعمال التدريب المؤهلة", "Showcase eligible training work"), career],
-    ["icon-progress", t("أدوات المحاسب الاحترافية", "Professional tools"), t("تطبيق محاسبي في معمل Excel", "Accounting practice in Excel Lab"), route("/bootcamp/excel-foundations")],
-    ["icon-employers", t("بوابة الشركات والتوظيف", "Employer portal"), t("استكشف الملفات التي يشاركها أصحابها", "Explore profiles shared by their owners"), employer],
-    ["icon-practice", t("مدينة الحسابات التفاعلية", "Interactive Accounting City"), t("افهم الحسابات وتدرّب على استخدامها", "Understand accounts and practise using them"), city],
-    ["icon-skills", t("الإنجازات والمكافآت", "Achievements and rewards"), t("راجع الإنجازات المدعومة بأدلة", "Review achievements backed by evidence"), evidence],
-    ["icon-competition", t("مسابقات وترتيب المتنافسين", "Competition and rankings"), t("تحديات وتقييم لأدائك", "Challenges and performance feedback"), competition],
-    ["icon-progress", t("متابعة الأداء والمهارات", "Performance and skills"), t("اعرف تقدمك والخطوة التالية", "See your progress and next step"), journey],
-    ["icon-cv", t("تطوير السيرة الذاتية", "Develop your CV"), t("سيرة ذاتية إنجليزية قابلة للتحرير", "Build an editable English CV"), cv],
-    ["icon-interactive", t("التعلم المستمر", "Ongoing learning"), t("للطلاب والخريجين والمحاسبين العاملين", "For students, graduates and working accountants"), academy],
+    [t("مبتدئ", "Beginner"), t("تدريب متاح", "Training available"), t("أساسيات المحاسبة · المدين والدائن · دليل الحسابات · القيود اليومية", "Fundamentals · Debits and credits · Account guide · Journal entries"), academy],
+    [t("محاسب", "Accountant"), t("تطبيقات متاحة", "Practice available"), t("الدورة المحاسبية · العملاء والموردون · التسويات · ميزان المراجعة", "Accounting cycle · Customers and suppliers · Reconciliation · Trial balance"), route("/trial-balance")],
+    [t("محاسب أول", "Senior accountant"), t("تدريبات متاحة وتوسّع مخطَّط", "Practice available, with planned expansion"), t("مراجعة وتسويات وقوائم مالية متاحة. تدريب الإقفال الدوري داخل الشركة ما زال مقفولًا، وتحليل النتائج ضمن خارطة التوسّع.", "Review, reconciliation and statement practice are available. The company close is locked and results analysis is on the expansion roadmap."), route("/game/bank-reconciliation")],
+    [t("مسار المدير المالي", "CFO learning track"), t("على خارطة التطوير", "On the roadmap"), t("التحليل المالي · إدارة السيولة · قراءة المؤشرات · دعم القرارات المالية", "Financial analysis · Liquidity · Financial indicators · Decision support"), null],
   ] as const;
   const cvBenefits = [
     [FileText, t("سيرة إنجليزية بتنسيق مناسب لـ ATS", "English CV in an ATS-friendly format")],
@@ -114,9 +100,9 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
       <section className="ol-hero" aria-labelledby="ol-title">
         <Art name="arena" className="ol-arena" priority />
         <div className="ol-hero-copy">
-          <Art name="debit-credit" className="ol-hero-brand" priority />
-          <h1 id="ol-title">{t("تعلّم المحاسبة عمليًا", "Learn accounting by doing")}<span>{t("من خلال اللعب والتحدي", "Play and challenge yourself")}</span></h1>
-          <p>{t("منصة تفاعلية تجمع بين التعلم والتطبيق والمنافسة، لبناء محاسب جاهز لسوق العمل.", "Learn, practise and compete on an interactive platform to prepare for accounting work.")}</p>
+          <Art name="debit-credit-hero" className="ol-hero-brand" priority />
+          <h1 id="ol-title">{t("من أول قيد يومية", "From your first journal entry")}<span>{t("إلى أول قرار مالي", "to your first financial decision")}</span></h1>
+          <p>{t("اتعلّم وطبّق ونافس، وابنِ ملفك المهني داخل تجربة واحدة للطلاب والخريجين والمحاسبين العاملين.", "Learn, practise, compete and build a career profile in one place, whether you study accounting or already work in it.")}</p>
           <div className="ol-hero-buttons">
             <a className="ol-gold" href={start}><Gamepad2 aria-hidden />{t("ابدأ اللعب الآن", "Start playing")}</a>
             <a className="ol-secondary" href={experience}><CirclePlay aria-hidden />{t("شاهد تجربة المنصة", "Try the platform")}</a>
@@ -137,6 +123,8 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
         {pillars.map(([Icon, title, detail, href]) => <a key={title} href={href}><Icon aria-hidden /><strong>{title}</strong><small>{detail}</small></a>)}
       </nav>
 
+      <LandingNarrative locale={locale} route={route} experience={experience} />
+
       <section className="ol-city ol-shell" id="tracks" aria-labelledby="ol-city-title">
         <div className="ol-city-copy">
           <Gamepad2 aria-hidden /><h2 id="ol-city-title">{t("مدينة الحسابات", "Accounting City")}</h2>
@@ -146,12 +134,19 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
         <div className="ol-map">
           <Art name="city" />
           <ul className="ol-districts">
-            {districts.map(([id, Icon, label, href]) => <li key={id} className={`ol-district ol-${id}`}>
-              {href ? <a href={href}><Icon aria-hidden />{label}</a>
-                : <span><Icon aria-hidden />{label}<small>{t("قيد المراجعة", "Under review")}</small></span>}
+            {districts.map(([id, Icon, label, description, href]) => <li key={id} className={`ol-district ol-${id}`}>
+              {href ? <a href={href} title={description}><Icon aria-hidden />{label}</a>
+                : <span><Icon aria-hidden />{label}<small>{description}</small></span>}
             </li>)}
           </ul>
         </div>
+        <ul className="ol-city-guide">
+          {districts.filter(([, , , , href]) => href).map(([id, Icon, label, description, href]) =>
+            <li key={id}><Icon aria-hidden /><a href={href!}>{label}</a><p>{description}</p></li>)}
+          <li><BookOpen aria-hidden /><a href={city}>{t("دليل الحسابات", "Account guide")}</a><p>{t("ابحث بالاسم والكود وافهم طبيعة الحساب.", "Search by name or code and understand what an account does.")}</p></li>
+          <li><FileText aria-hidden /><a href={route("/game/suppliers")}>{t("الموردون والمدفوعات", "Suppliers and payments")}</a><p>{t("راجع فاتورة مورد. جرّب السداد في واقع المحاسبة.", "Review a supplier invoice. Practise payment in Accounting Reality.")} <a href={experience}>{t("واقع المحاسبة", "Accounting Reality")}</a></p></li>
+          <li><ShieldCheck aria-hidden /><a href={route("/game/month-end")}>{t("الإقفال الدوري · مقفول", "Month-end close · locked")}</a><p>{t("التسويات والتقارير متاحة كتدريب منفصل.", "Reconciliation and reporting are available as separate practice.")}</p></li>
+        </ul>
       </section>
 
       <section className="ol-career ol-shell" id="career" aria-labelledby="ol-career-title">
@@ -160,28 +155,18 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
           <p>{t("طوّر مهاراتك بالتدريب من الأساسيات إلى مهام القيادة المالية.", "Develop your skills through training, from the fundamentals to financial leadership tasks.")}</p>
           <small>{t("مراحل تدريبية داخل المنصة", "Training stages within the platform")}</small>
         </div>
-        <ol className="ol-stages">
-          {stages.map(([number, Icon, name, english]) => <li key={name}>
-            <span className="ol-stars" aria-hidden>{Array.from({ length: Math.min(number, 3) }, (_, i) => <Star key={i} />)}</span>
-            <strong>{name}{ar && <small lang="en">{english}</small>}</strong>
-            <span className="ol-stage-base"><Icon aria-hidden /></span>
-            {number < 4 && <ChevronLeft className="ol-stage-next" aria-hidden />}
-          </li>)}
-        </ol>
+        <ol className="ol-roadmap">{stages.map(([title, status, detail, href], index) =>
+          <li key={title}><span aria-hidden>{String(index + 1).padStart(2, "0")}</span><div><small>{status}</small><h3>{title}</h3><p>{detail}</p>
+            {href && <a className="ol-link" href={href}>{t("افتح التدريب المرتبط", "Open related practice")}</a>}</div></li>)}</ol>
       </section>
 
-      <section className="ol-features ol-shell" id="features" aria-labelledby="ol-features-title">
-        <h2 id="ol-features-title">{t("مميزات المنصة", "Platform features")}</h2>
-        <div className="ol-feature-grid">{features.map(([icon, title, detail, href]) =>
-          <a href={href} key={title}><Art name={icon} collection="owner-approved" /><span><strong>{title}</strong><small>{detail}</small></span></a>)}</div>
-        <p className="ol-audiences">{t("للطلاب وحديثي التخرج والمحاسبين العاملين والراغبين في تطوير مهاراتهم، وللشركات وأصحاب العمل.", "For students, graduates, practising accountants, learners developing their skills, and employers.")}</p>
-      </section>
+      <LandingValue locale={locale} route={route} experience={experience} start={start} employer={employer} cv={cv} />
 
       <section className="ol-showcase ol-cv ol-shell" aria-labelledby="ol-cv-title">
         <div className="ol-showcase-copy">
-          <h2 id="ol-cv-title"><BriefcaseBusiness aria-hidden />{t("ابنِ ملفك المهني واستعد لسوق العمل", "Build your career profile and prepare for work")}</h2>
+          <h2 id="ol-cv-title"><BriefcaseBusiness aria-hidden />{t("مش بس هتتعلم… هتبني ملفك المهني كمان", "Build a professional profile as you learn")}</h2>
           <strong className="ol-cv-subtitle" lang="en">ATS CV + Professional Portfolio</strong>
-          <p>{t("حوّل تعلمك وتطبيقاتك العملية وإنجازاتك داخل المنصة إلى ملف مهني يوضح مهاراتك.", "Turn your learning, practical projects and achievements into a professional profile that shows your skills.")}</p>
+          <p>{t("حوّل تدريباتك ومشاريعك وإنجازاتك إلى ملف مهني يعكس مهاراتك العملية ويساعدك على الاستعداد لسوق العمل.", "Turn your training, projects and achievements into a professional profile that demonstrates your practical skills and helps you prepare for work.")}</p>
           <ul>{cvBenefits.map(([Icon, label]) => <li key={label}><Icon aria-hidden />{label}</li>)}</ul>
           <a className="ol-gold" href={career}><ArrowLeft aria-hidden />{t("أنشئ ملفك المهني الآن", "Create your career profile")}</a>
         </div>
@@ -202,21 +187,28 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
             <div className="ol-phone-export"><b>My CV</b><small>PDF · DOCX · TXT</small></div>
           </div>
         </a>
+        <div className="ol-portfolio-strip"><FolderOpen aria-hidden /><div><strong>{t("من التدريب إلى محفظة أعمال", "From practice to portfolio")}</strong><p>{t("مثال توضيحي: مراجعة فاتورة مورد ومطابقتها مع أمر الشراء وإذن الاستلام.", "Sample project: review a supplier invoice against the purchase order and goods receipt.")}</p></div><a className="ol-link" href={career}>{t("افتح ملفك المهني", "Open your profile")}</a></div>
       </section>
 
       <section className="ol-showcase ol-companies ol-shell" id="companies" aria-labelledby="ol-companies-title">
         <div className="ol-showcase-copy">
-          <h2 id="ol-companies-title"><Building2 aria-hidden />{t("بوابة الشركات وأصحاب العمل", "Companies and employers portal")}</h2>
-          <p>{t("اكتشف المواهب المحاسبية وراجع مهارات المرشحين وأعمالهم التدريبية التي اختاروا مشاركتها.", "Find accounting talent and review the skills and training projects candidates choose to share.")}</p>
+          <h2 id="ol-companies-title"><Building2 aria-hidden />{t("اكتشف المهارات قبل ما تختار المرشح", "See the skills before choosing a candidate")}</h2>
+          <p>{t("راجع الأعمال والمهارات والإنجازات التي يختار المرشحون مشاركتها، لتكوين صورة أوضح عن قدراتهم العملية.", "Review the work, skills and achievements candidates choose to share for a clearer picture of what they can do.")}</p>
           <ul>{companyBenefits.map(([Icon, label]) => <li key={label}><Icon aria-hidden />{label}</li>)}</ul>
         </div>
         <div className="ol-employer-scene">
           <Art name="employers" />
-          <a className="ol-gold" href={employer}><Users aria-hidden />{t("دخول بوابة الشركات", "Open employer portal")}</a>
+          <a className="ol-gold" href={employer}><Users aria-hidden />{t("استكشف بوابة الشركات", "Explore the employer portal")}</a>
+        </div>
+        <div className="ol-employer-preview">
+          <div><h3>{t("جرّب البحث والفلترة", "Try candidate search and filters")}</h3><p>{t("لقطة من الديمو بمرشحين خياليين. طلبات التواصل فيه محاكاة. في البوابة الفعلية، العرض والتواصل حسب إعدادات المشاركة وموافقة صاحب الملف.", "Screenshot from the demo with fictional candidates and simulated requests. In the live portal, visibility and contact follow the candidate’s sharing and consent settings.")}</p><a className="ol-link" href={route("/employers/demo")}>{t("افتح الديمو", "Open the demo")}</a></div>
+          <LandingPreview name="employer" locale={locale} label={t("لقطة من الديمو · بيانات خيالية", "Demo screenshot · fictional data")} href={route("/employers/demo")} />
         </div>
       </section>
 
-      <footer className="ol-closing" aria-labelledby="ol-closing-title">
+      <LandingQuestions locale={locale} route={route} experience={experience} start={start} employer={employer} cv={cv} />
+
+      <section className="ol-closing" aria-labelledby="ol-closing-title">
         <div className="ol-reasons ol-shell">
           <h2 id="ol-closing-title">{t("لماذا Debit & Credit؟", "Why Debit & Credit?")}</h2>
           <ul>{reasons.map(([Icon, label]) => <li key={label}><Icon aria-hidden />{label}</li>)}</ul>
@@ -224,8 +216,12 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
         <a className="ol-gold" href={start}><Gamepad2 aria-hidden />{t("ابدأ تجربتك مجانًا الآن", "Try it free now")}</a>
         <p>{t("تعلّم، طبّق، نافس، وطوّر مسارك المهني.", "Learn, practise, compete and develop your career.")}</p>
         <a className="ol-footer-login" href={route("/login")}>{t("تسجيل الدخول", "Sign in")}</a>
-      </footer>
+      </section>
     </main>
+    <footer className="ol-site-footer ol-shell">
+      <div><strong>Debit &amp; Credit by Money Coder</strong><p>{t("تعلّم المحاسبة بالممارسة وطوّر مهاراتك خطوة بخطوة.", "Learn accounting by doing and build your skills step by step.")}</p></div>
+      <nav aria-label={t("روابط أسفل الصفحة", "Footer links")}><a href="#purpose">{t("عن المنصة", "About")}</a><a href="#faq">{t("الأسئلة الشائعة", "FAQs")}</a><a href={route("/login")}>{t("تسجيل الدخول", "Sign in")}</a><a href={switchLanguage}>{t("English", "العربية")}</a></nav>
+    </footer>
   </div>;
 }
 
@@ -238,9 +234,21 @@ function Player({ side, name, level, progress }: { side: "left" | "right"; name:
   </div>;
 }
 
-function Art({ name, className, priority, collection = "approved-implementation" }: { name: string; className?: string; priority?: boolean; collection?: "approved-implementation" | "owner-approved" }) {
+const imageWidths: Record<string, readonly [number, number, string]> = {
+  arena: [1086, 2172, "100vw"],
+  city: [1086, 2172, "(max-width: 700px) 100vw, 75vw"],
+  "devices-review": [840, 1683, "(max-width: 700px) 100vw, 53vw"],
+  employers: [800, 1600, "(max-width: 700px) 100vw, 45vw"],
+  shield: [255, 510, "(max-width: 700px) 24vw, 15vw"],
+};
+
+function Art({ name, className, priority }: { name: string; className?: string; priority?: boolean }) {
+  const path = "/landing/approved-implementation/" + name;
+  const variants = imageWidths[name];
+  const src = variants ? path + "-v2-" + variants[1] + ".webp" : path + ".webp";
+  const srcSet = variants?.slice(0, 2).map(width => path + "-v2-" + width + ".webp " + width + "w").join(", ");
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- used by the shared standalone HTML export
-    <img src={`/landing/${collection}/${name}.webp`} className={className} alt="" loading={priority ? "eager" : "lazy"} decoding="async" />
+    // eslint-disable-next-line @next/next/no-img-element -- shared with the static export
+    <img src={src} srcSet={srcSet} sizes={variants?.[2]} className={className} alt="" loading={priority ? "eager" : "lazy"} decoding="async" />
   );
 }

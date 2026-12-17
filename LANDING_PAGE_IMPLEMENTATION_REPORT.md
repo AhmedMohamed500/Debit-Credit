@@ -1,5 +1,38 @@
 # Debit & Credit by Money Coder — Landing Page Implementation Report
 
+## V2 — platform value and visual correction
+
+Release status remains **NO-GO for Production until owner approval**. The previous visual revision was `7ebf6bbb29bd62ab46ad91618a2efb896fcfefaa`. V2 continues on `codex/approved-landing-implementation` in [draft PR #61](https://github.com/AhmedMohamed500/Debit-Credit/pull/61). [Protected branch Preview](https://debit-credit-git-codex-07fd42-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar)
+
+### What changed
+
+- Kept the existing Money Coder and Debit & Credit identity, illustrated arena, 1-vs-1 demonstration, accounting city, and navy, blue and gold palette. The headline introduces the journey from an entry to a financial decision. Problems and responses are presented as three paired editorial rows.
+- Added a practical walkthrough and an arena section. The **EGP 5,000** credit purchase is a separate educational example using perpetual inventory and excluding VAT. Inventory is debited and Accounts Payable is credited. The Accounting Reality screenshot comes from the existing **EGP 15,000** exercise. The arena screenshot shows the existing supplier invoice feedback in a guest session. Neither is a new exercise or a new source of professional evidence.
+- Replaced the identical feature tiles with six product showcases. The Arabic and English product screenshots show the actual Academy, Accounting Reality, individual Arena, Excel Foundations and fictional employer demo. The career showcase illustrates the English ATS CV and links to the builder. Added a four-audience section, learning resource comparison, eight FAQs, current CTAs and footer.
+- Added the named Accounting City practice routes. Supplier invoice review is available. The walkthrough also links to payment practice. The Month End workspace is marked locked and VAT is under review. The professional roadmap separates available fundamentals, workpapers, reconciliation and statements from the CFO learning track and expanded close and analysis topics.
+- Expanded the standalone CV area with Portfolio and clearly labeled sample training evidence. The plain-English CV has no photo or charts. The phone shows sample skill progress, projects and achievements, with PDF, DOCX and TXT listed. Employer previews use fictional data and simulated contact within the demo. The existing real portal applies sharing and consent rules.
+- No change to assessment engines, curricula, authentication, guest access, saved data or database schemas. No subscriptions, external libraries or paid services were added. Additional cost for this change was $0.
+
+### Asset audit
+
+| Asset | Source and resolution |
+| --- | --- |
+| Money Coder and Debit & Credit wordmarks | Repository and Git history contain the app icon, but no matching high-resolution or vector originals for these two wordmarks. Kept the lossless transparent header extracts (190×36 and 149×35). The hero uses the larger original-reference extract (211×41). Display sizes avoid substantial enlargement. On high-DPI screens the source still limits edge sharpness. |
+| Arena, Accounting City, devices and employers | Re-encoded the prior full-resolution artwork, rather than transcoding compressed WebP. The large widths are 2172, 2172, 1683 and 1600 px. Browser-selectable reduced variants are supplied. Characters and scene compositions use the existing masters. |
+| Shield, avatars, skyline | Shield re-encoded from the existing transparent master with 255 and 510 px variants. Existing 160 px portraits and the 1600 px footer skyline remain in use at appropriate display sizes. |
+| Product screen previews | Captured in two languages on a local Chromium guest session at 2×, then encoded to 760 and 1520 px WebP. No customer data appears. |
+
+The three screenshots mentioned in the V2 request were absent from its attachment. This review used the prior owner-approved image, the committed comparison evidence, and fresh Chromium captures. Exact high-DPI brand sharpness still requires the original logo source files.
+
+### Verification and evidence
+
+ESLint, TypeScript, the production build and all 792 automated tests succeeded. Chromium checked Arabic and English at 360, 390, 768, 1280, 1440 and 1920 px at device scales 1 and 2, with browser zoom at 100%. Checks cover image decoding, overflow, FAQ and menu keyboard controls, language switching and HTTP responses for landing destinations. The two guest product screenshot states were captured by submitting the existing sample transaction or challenge; they used local browser storage and the isolated loopback environment.
+
+- [Desktop full page](docs/landing-value-v2/landing-ar-1440.webp) · [Tablet full page](docs/landing-value-v2/landing-ar-768.webp) · [Mobile full page](docs/landing-value-v2/landing-ar-390.webp)
+- [Section and HiDPI detail captures](docs/landing-value-v2)
+
+## Prior visual revisions
+
 ## Current review — visual correction after owner rejection
 
 **NO-GO for Production. The owner rejected PR #61 at `be1c656`.** This revision keeps the same branch, section order and destinations. It is a correction for another visual review.

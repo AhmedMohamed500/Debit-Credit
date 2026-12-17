@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
     openGraph: {
       type: "website", siteName: "Debit & Credit", title, description,
       url: `/${locale}`, locale: locale === "ar" ? "ar_EG" : "en_US",
-      images: [{ url: "/landing/approved-implementation/arena.webp", width: 2172, height: 724, alt: title }],
+      images: [{ url: "/landing/approved-implementation/arena-v2-2172.webp", width: 2172, height: 724, alt: title }],
     },
   };
 }

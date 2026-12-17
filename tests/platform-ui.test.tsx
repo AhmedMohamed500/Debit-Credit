@@ -22,10 +22,10 @@ describe("platform UI", () => {
   it.each(["ar", "en"] as const)("renders the approved %s competition, city and career landing", (locale) => {
     const { container } = render(<MarketingLanding locale={locale} />);
     expect(container.querySelector(".owner-landing")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(locale === "ar" ? "تعلّم المحاسبة عمليًا" : "Learn accounting by doing");
-    expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.className)).toEqual([
-      "ol-hero", "ol-city ol-shell", "ol-career ol-shell", "ol-features ol-shell",
-      "ol-showcase ol-cv ol-shell", "ol-showcase ol-companies ol-shell",
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(locale === "ar" ? "من أول قيد يومية" : "From your first journal entry");
+    expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.className.split(" ")[0])).toEqual([
+      "ol-hero", "ol-purpose", "ol-problems", "ol-product-section", "ol-product-section", "ol-city",
+      "ol-career", "ol-capabilities", "ol-audience-list", "ol-cost", "ol-showcase", "ol-showcase", "ol-faq", "ol-closing",
     ]);
     expect(container.querySelectorAll(".ol-district")).toHaveLength(6);
     expect(container.querySelector(".ol-vat a")).not.toBeInTheDocument();
@@ -36,7 +36,9 @@ describe("platform UI", () => {
     expect(container.querySelector(".ol-start")).toHaveAttribute("href", `/${locale}/bootcamp?mission=business-world&practice=free`);
     expect(container.querySelector(".ol-device-scene")).toHaveAttribute("href", `/${locale}/career-profile/cv`);
     expect(container.querySelector(".ol-laptop-screen")).toHaveTextContent("Sample CV");
-    expect(container.querySelectorAll(".ol-feature-grid a")).toHaveLength(12);
+    expect(container.querySelectorAll(".ol-capability")).toHaveLength(6);
+    expect(container.querySelectorAll(".ol-faq details")).toHaveLength(8);
+    expect(container.querySelector(".ol-journal")).toHaveTextContent("5,000");
   });
   it("keeps the public copy on the demo host for language and free practice", () => {
     const { container } = render(<MarketingLanding locale="en" standalone />);

@@ -4,6 +4,8 @@
 
 **NO-GO for Production until the owner approves the visual result.** V3 starts from `695acb821614eb087de31f018ada56dd789ff76c` on `codex/approved-landing-implementation`. It uses [draft PR #61](https://github.com/AhmedMohamed500/Debit-Credit/pull/61) and the [protected branch Preview](https://debit-credit-git-codex-07fd42-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar). The Preview requires an authorized Vercel account.
 
+[Implementation commit dbb41ffee4598a0a85dc45f163943e0669deb114](https://github.com/AhmedMohamed500/Debit-Credit/commit/dbb41ffee4598a0a85dc45f163943e0669deb114)
+
 ### Before and after
 
 The pre-edit Chromium audit examined 16 blocks in each language on desktop and mobile. It found repeated treatments on a nearly uniform navy background, product screenshots clipped by fixed aspect ratios, duplicate capability records, a miniature CV, and text-only audience rows. The owner attachment contained the written brief only. The committed V2 browser screenshots served as additional baseline evidence.

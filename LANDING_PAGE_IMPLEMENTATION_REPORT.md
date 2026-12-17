@@ -4,6 +4,8 @@
 
 Release status remains **NO-GO for Production until owner approval**. The previous visual revision was `7ebf6bbb29bd62ab46ad91618a2efb896fcfefaa`. V2 continues on `codex/approved-landing-implementation` in [draft PR #61](https://github.com/AhmedMohamed500/Debit-Credit/pull/61). [Protected branch Preview](https://debit-credit-git-codex-07fd42-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar)
 
+Implementation commit [f3bd22595ee6912b439399fc64f85c27cb8e5ce5](https://github.com/AhmedMohamed500/Debit-Credit/commit/f3bd22595ee6912b439399fc64f85c27cb8e5ce5). The separate browser regression completed all five Accounting Reality events in guided Arabic and independent English sessions.
+
 ### What changed
 
 - Kept the existing Money Coder and Debit & Credit identity, illustrated arena, 1-vs-1 demonstration, accounting city, and navy, blue and gold palette. The headline introduces the journey from an entry to a financial decision. Problems and responses are presented as three paired editorial rows.

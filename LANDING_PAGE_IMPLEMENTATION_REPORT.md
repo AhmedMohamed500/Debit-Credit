@@ -1,5 +1,49 @@
 # Debit & Credit by Money Coder — Landing Page Implementation Report
 
+## V3 — below-hero transformation
+
+**NO-GO for Production until the owner approves the visual result.** V3 starts from `695acb821614eb087de31f018ada56dd789ff76c` on `codex/approved-landing-implementation`. It uses [draft PR #61](https://github.com/AhmedMohamed500/Debit-Credit/pull/61) and the [protected branch Preview](https://debit-credit-git-codex-07fd42-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar). The Preview requires an authorized Vercel account.
+
+### Before and after
+
+The pre-edit Chromium audit examined 16 blocks in each language on desktop and mobile. It found repeated treatments on a nearly uniform navy background, product screenshots clipped by fixed aspect ratios, duplicate capability records, a miniature CV, and text-only audience rows. The owner attachment contained the written brief only. The committed V2 browser screenshots served as additional baseline evidence.
+
+- Desktop [before](docs/landing-v3/before-ar-1440.webp) · [after](docs/landing-v3/landing-ar-1440.webp) · [side-by-side](docs/landing-v3/before-after-1440.webp)
+- Mobile [before](docs/landing-v3/before-ar-390.webp) · [after](docs/landing-v3/landing-ar-390.webp) · [side-by-side](docs/landing-v3/before-after-390.webp)
+- [Full-page and individual section captures](docs/landing-v3) · [Excel](docs/landing-v3/excel-ar-1440.webp) · [CV laptop](docs/landing-v3/laptop-ar-1440.webp) · [sample phone](docs/landing-v3/phone-ar-390.webp)
+
+The existing hero markup, styling, image, branding and competitive composition are unchanged. Chromium compares identical raster dimensions and the RGB values of the hero interior to the V2 baseline at 1440 and 390 px in Arabic and English. A single fractional bottom edge row can sample the redesigned section and is excluded from the interior measurement.
+
+### New layouts and verified behavior
+
+- The product index links to six distinct areas. The mission pairs learning and hiring problems with practical responses. Academy, simulation and Arena each use existing product content in a different layout. The EGP 5,000 purchase is a separate worked example (perpetual inventory, no VAT), while the Accounting Reality screenshot shows its original EGP 15,000 exercise.
+- Excel Foundations has a dedicated light section and an actual guest workbook preview. The captured practice stage has corrected categories, two SUM formulas and two evaluated 200,000 totals. The capture expands its scrolling region locally to show every row. The application workbook and its feedback logic stay intact.
+- The accounting city keeps the approved illustration and current module links. VAT is under review, Month End is locked, and the roadmap clearly separates current practice from expanded close, analysis and the CFO learning track.
+- The career center contains one plain English ATS-style sample CV, a separate readable HTML phone profile, and a portfolio with labeled training examples. The contact address uses example.com. The phone indicates PDF, DOCX and TXT supported by the CV tool. No ATS match or hiring claims are presented.
+- The audience section has distinct student, graduate, working accountant and employer stories. The employer area combines office photography and the existing fictional demo. Actual sharing and contact continue to rely on candidate settings and consent. Official competition and leaderboard access require a signed-in account.
+- The footer uses the existing competition privacy settings and the GitHub issue tracker. No new support address or service was introduced. Authentication, accounting, progress and training behavior remain outside the change. Incremental cost was $0.
+
+### Artwork and interface sources
+
+Built-in ImageGen produced six 1536×1024 photographic masters. The site uses 720 and 1440 px WebP variants in [public/landing/v3](public/landing/v3). Photographs illustrate audiences and work settings. These models are fictional. The browser device frames and CV surfaces are HTML/CSS. The Academy, Accounting Reality, Arena and employer previews use the existing real captures at their natural aspect ratios. Excel was recaptured in both languages at 2× and encoded to 850 and 1700 px. Device previews link to the full app experiences through their associated CTAs.
+
+The photographic prompts shared this art direction: independent editorial photography for an accounting training site, landscape 3:2, modern Egyptian setting, natural poses and daylight, muted navy, teal and champagne, no overlays or added branding. The subjects were:
+
+- students — University commerce student around age 21 in a Cairo university library, working through an accounting notebook with open textbook, single Egyptian young woman with dark shoulder-length hair, candid learning moment.
+- graduates — Recent Egyptian commerce graduate in his mid twenties preparing for first accounting role, checking printed CV and rehearsal notes at a table in a bright shared workspace, single subject.
+- accountants — Experienced Egyptian woman accountant around 38 in a contemporary Cairo financial office, working with a printed reconciliation sheet and silver laptop, natural pose and editorial crop.
+- companies — Two credible Egyptian hiring professionals reviewing a printed work sample together at a modern Cairo office, natural expressions, unposed, desktop paperwork and laptop toward foreground.
+- practice — Close editorial photograph of an Egyptian accountant's hands reviewing a supplier invoice and selected ledger sheets at a wood workstation, a brushed metal desktop monitor and subdued warm lighting, no legible writing needed.
+- portfolio — Editorial photograph of an Egyptian early-career accountant's organized work samples on desk, tabbed invoice reconciliation worksheet, banker’s calculator, a trial balance and a slim dark binder, angled view, no legible invented words, professional documentary realism.
+
+Raster logos still have the source resolution limits recorded in V2. Laptop and phone surfaces outside the hero are illustrative product compositions. The complete Excel worksheet and readable HTML CV make the key content available separately from product screenshots.
+
+### Verification
+
+Chromium preview QA at 100% zoom covered 1920, 1440, 1280, 768, 390 and 360 px in Arabic and English, with standard and 2× pixel densities. It checked image decode, navigation and route responses, locale changes, text overflow, the mobile menu, FAQ keyboard access and the preserved hero. Production build, ESLint, TypeScript, the existing static export and 792 tests across 96 files passed.
+
+## Previous landing revisions
+
 ## V2 — platform value and visual correction
 
 Release status remains **NO-GO for Production until owner approval**. The previous visual revision was `7ebf6bbb29bd62ab46ad91618a2efb896fcfefaa`. V2 continues on `codex/approved-landing-implementation` in [draft PR #61](https://github.com/AhmedMohamed500/Debit-Credit/pull/61). [Protected branch Preview](https://debit-credit-git-codex-07fd42-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar)

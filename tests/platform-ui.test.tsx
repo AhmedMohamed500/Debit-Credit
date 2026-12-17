@@ -23,9 +23,8 @@ describe("platform UI", () => {
     const { container } = render(<MarketingLanding locale={locale} />);
     expect(container.querySelector(".owner-landing")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(locale === "ar" ? "من أول قيد يومية" : "From your first journal entry");
-    expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.className.split(" ")[0])).toEqual([
-      "ol-hero", "ol-purpose", "ol-problems", "ol-product-section", "ol-product-section", "ol-city",
-      "ol-career", "ol-capabilities", "ol-audience-list", "ol-cost", "ol-showcase", "ol-showcase", "ol-faq", "ol-closing",
+    expect(Array.from(container.querySelectorAll(".landing-v3 > section")).map((section) => section.id).filter(Boolean)).toEqual([
+      "purpose", "features", "practice-preview", "tools-lab", "arena-preview", "tracks", "career", "career-center", "companies",
     ]);
     expect(container.querySelectorAll(".ol-district")).toHaveLength(6);
     expect(container.querySelector(".ol-vat a")).not.toBeInTheDocument();
@@ -34,9 +33,9 @@ describe("platform UI", () => {
     expect(container.querySelector(".ol-shield small")).toHaveTextContent(locale === "ar" ? "عرض توضيحي" : "Demo");
     expect(container.querySelector(".ol-shield a")).toHaveAttribute("href", `/${locale}/competition`);
     expect(container.querySelector(".ol-start")).toHaveAttribute("href", `/${locale}/bootcamp?mission=business-world&practice=free`);
-    expect(container.querySelector(".ol-device-scene")).toHaveAttribute("href", `/${locale}/career-profile/cv`);
-    expect(container.querySelector(".ol-laptop-screen")).toHaveTextContent("Sample CV");
-    expect(container.querySelectorAll(".ol-capability")).toHaveLength(6);
+    expect(container.querySelector(".v3-cv-laptop a")).toHaveAttribute("href", `/${locale}/career-profile/cv`);
+    expect(container.querySelector(".v3-sample-cv")).toHaveTextContent("Sample CV");
+    expect(container.querySelectorAll(".v3-index a")).toHaveLength(6);
     expect(container.querySelectorAll(".ol-faq details")).toHaveLength(8);
     expect(container.querySelector(".ol-journal")).toHaveTextContent("5,000");
   });

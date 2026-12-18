@@ -33,8 +33,8 @@ describe("platform UI", () => {
     expect(container.querySelector(".ol-shield small")).toHaveTextContent(locale === "ar" ? "عرض توضيحي" : "Demo");
     expect(container.querySelector(".ol-shield a")).toHaveAttribute("href", `/${locale}/competition`);
     expect(container.querySelector(".ol-start")).toHaveAttribute("href", `/${locale}/bootcamp?mission=business-world&practice=free`);
-    expect(container.querySelector(".v3-cv-laptop a")).toHaveAttribute("href", `/${locale}/career-profile/cv`);
-    expect(container.querySelector(".v3-sample-cv")).toHaveTextContent("Sample CV");
+    expect(container.querySelector(".trio-ats a")).toHaveAttribute("href", `/${locale}/career-profile/cv`);
+    expect(container.querySelector(".trio-ats-paper")).toHaveTextContent("Sample CV");
     expect(container.querySelectorAll(".v3-index a")).toHaveLength(6);
     expect(container.querySelectorAll(".ol-faq details")).toHaveLength(8);
     expect(container.querySelector(".ol-journal")).toHaveTextContent("5,000");

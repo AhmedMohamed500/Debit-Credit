@@ -27,9 +27,9 @@ const sections = {
   audiences: ".v3-audiences",
   access: ".v3-access",
   career: "#career-center",
-  laptop: ".v3-cv-laptop",
-  phone: ".v3-phone",
-  portfolio: ".v3-portfolio",
+  laptop: ".trio-laptop",
+  phone: ".trio-phone-shell",
+  portfolio: ".trio-files",
   employers: "#companies",
   portal: ".v3-employer-work",
   faq: ".ol-faq",
@@ -54,7 +54,7 @@ try {
       assert.equal(await page.locator(".owner-landing").getAttribute("dir"), locale === "ar" ? "rtl" : "ltr");
       const overflow = await page.evaluate(() => ({
         page: document.documentElement.scrollWidth,
-        wide: [...document.querySelectorAll(".owner-landing :is(a,h1,h2,p,.v3-phone-body,.v3-sample-cv)")].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 3).map(el => el.textContent?.trim().slice(0,60)),
+        wide: [...document.querySelectorAll(".owner-landing :is(a,h1,h2,p,.trio-phone-shell,.trio-ats-paper)")].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 3).map(el => el.textContent?.trim().slice(0,60)),
       }));
       assert(overflow.page <= width && overflow.wide.length === 0, JSON.stringify(overflow));
       assert.equal(await page.evaluate(() => visualViewport?.scale), 1);
@@ -78,8 +78,8 @@ try {
       assert.equal(await page.locator(".ol-district a").count(), 5);
       assert.equal(await page.locator(".ol-vat a").count(), 0);
       assert.equal(await page.locator(".v3-index a").count(), 6);
-      assert.equal(await page.locator(".v3-phone-body progress").count(), 2);
-      assert.match(await page.locator(".v3-phone-body").innerText(), /Demo[\s\S]*Learning progress[\s\S]*completed projects[\s\S]*achievement[\s\S]*PDF/);
+      assert.equal(await page.locator(".trio-phone-shell span").count(), 3);
+      assert.equal(await page.locator(".trio-files details").count(), 3);
       assert.equal(await page.locator(".ol-faq details").count(), 8);
       assert.deepEqual(errors, []);
       if (width === 390) {
@@ -118,7 +118,7 @@ try {
         }
       }
       if (deviceScaleFactor > 1 && locale === "ar" && [1440,390].includes(width)) {
-        for (const [name, selector] of Object.entries({header: ".ol-header", hero: ".ol-hero", city: ".ol-map", devices: ".v3-career-devices", employers: ".v3-employer-work"})) {
+        for (const [name, selector] of Object.entries({header: ".ol-header", hero: ".ol-hero", city: ".ol-map", devices: ".trio-career-flow", employers: ".v3-employer-work"})) {
           const target = page.locator(selector);
           await target.scrollIntoViewIfNeeded();
           const pixels = await target.screenshot({animations: "disabled"});

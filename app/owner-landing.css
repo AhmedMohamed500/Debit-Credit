@@ -831,10 +831,227 @@
 .landing-v3 .v3-phone-body section p:not(.v3-exports), .landing-v3 .v3-portfolio li { display: flex; align-items: baseline; gap: .4em; }
 .landing-v3 .v3-portfolio li { padding-block: .34em; border-block-end: 1px solid #d4dfe2; }
 @media (min-width: 761px) {
-  .landing-v3 #tools-lab > div { display: grid; grid-template-columns: minmax(0,1.62fr) minmax(0,.9fr); column-gap: clamp(15px,4vw,56px); }
+  .landing-v3 #tools-lab.v3-teal > div { display: grid; grid-template-columns: minmax(0,1.62fr) minmax(0,.9fr); column-gap: clamp(15px,4vw,56px); }
   .landing-v3 #tools-lab .v3-wide-heading { grid-column: 2; grid-row: 1; align-self: end; margin-block-end: .85em; }
   .landing-v3 #tools-lab .v3-wide-heading h2 { font-size: clamp(1.85rem,3.18vw,3.25rem); }
   .landing-v3 .v3-lab-grid { display: contents; }
   .landing-v3 .v3-lab-grid > figure { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
   .landing-v3 .v3-lab-grid > div { grid-column: 2; grid-row: 2; align-self: start; }
+}
+
+/* Owner-reference scenes. Screen contents remain live HTML. */
+.landing-v3 .trio-three {
+  --scene-gold: #eda61f;
+  color: #0b1e3b;
+  background: #e8f2fb;
+}
+.landing-v3 .trio-three * { box-sizing: border-box; }
+.landing-v3 .trio-three :is(p,figure,ul,ol,dl,dd) { margin: 0; }
+.landing-v3 .trio-three svg { width: 1.1em; height: 1.1em; vertical-align: -.15em; flex: none; }
+.landing-v3 .trio-three :is(a,button,input,summary):focus-visible { outline: 3px solid #bb7206; outline-offset: 3px; }
+.landing-v3 .trio-stage {
+  max-width: 1670px;
+  margin-inline: auto;
+  padding: clamp(14px,1.5vw,24px) clamp(14px,2.55vw,42px) clamp(17px,2vw,32px);
+  background: var(--scene) center bottom / cover no-repeat;
+}
+.landing-v3 .trio-excel { --scene: url("/landing/reference-three/excel-1536.webp"); }
+.landing-v3 .trio-arena { --scene: url("/landing/reference-three/arena-1536.webp"); color: #f4f8ff; background: #062642; }
+.landing-v3 .trio-career { --scene: url("/landing/reference-three/career-1536.webp"); }
+.landing-v3 .trio-heading { padding-inline: 7%; margin-block-end: clamp(19px,2.5vw,37px); text-align: center; }
+.landing-v3 .trio-heading h2 { display: inline-block; position: relative; margin: 0; color: inherit; max-inline-size: none; font-size: clamp(1.45rem,3.2vw,3.1rem); line-height: 1.25; }
+.landing-v3 .trio-heading h2::after {
+  position: absolute;
+  bottom: -.34em;
+  left: 2%;
+  width: 37%;
+  height: .17em;
+  content: "";
+  border-top: .11em solid var(--scene-gold);
+  border-radius: 75% 100% 0 0;
+  transform: rotate(-3deg);
+}
+.landing-v3 .trio-heading p { margin-block-start: .78em; font-size: clamp(.95rem,1.65vw,1.52rem); }
+.landing-v3 .trio-arena .trio-heading h2::after { left: 60%; }
+.landing-v3 .trio-excel-layout, .landing-v3 .trio-arena-layout { display: grid; direction: ltr; align-items: center; gap: clamp(10px,1.35vw,23px); }
+.landing-v3 .trio-excel-layout { margin-left: 16%; grid-template-columns: minmax(0,1.56fr) minmax(0,1fr); }
+.landing-v3 .trio-arena-layout { margin-left: 21%; grid-template-columns: minmax(0,2.85fr) minmax(0,1fr); }
+.landing-v3 .trio-three [dir=rtl], .owner-landing[dir=rtl] .trio-three :is(.trio-video,.trio-sheet-steps,.trio-game-body > *, .trio-career-flow article:not(.trio-ats)) { direction: rtl; }
+.landing-v3 .trio-sheet {
+  border: 1px solid #a7b6c6;
+  border-radius: 14px;
+  background: #f1f6fa;
+  box-shadow: 0 4px 3px #0d23334a, 0 13px 25px #18324931;
+  font-size: clamp(.76rem,1.02vw,1rem);
+}
+.landing-v3 .trio-window-bar { direction: ltr; display: flex; align-items: center; gap: 5px; min-height: 25px; padding: 4px 9px; border-radius: 13px 13px 0 0; background: linear-gradient(#e1e8ee,#bdcbd8); }
+.landing-v3 .trio-window-bar strong { flex: 1; text-align: end; }
+.landing-v3 .trio-window-bar strong svg { margin-inline: .35em; color: #e9ad35; }
+.landing-v3 .trio-window-bar i { width: .55em; height: .55em; border-radius: 50%; background: #c92e37; }
+.landing-v3 .trio-window-bar i:nth-child(2) { background: #e8a70d; }
+.landing-v3 .trio-window-bar i:nth-child(3) { background: #20874f; }
+.landing-v3 .trio-address { display: flex; justify-content: space-between; gap: .5em; padding: .33em .65em; background: #f9fcff; border-bottom: 1px solid #bfced9; }
+.landing-v3 .trio-address svg, .landing-v3 .trio-sheet-steps li svg, .landing-v3 .trio-files svg { color: #176842; }
+.landing-v3 .trio-sheet-body { display: grid; grid-template-columns: minmax(0,.56fr) minmax(0,1fr); }
+.landing-v3 .trio-sheet-steps { padding: .67em; border-right: 1px solid #bfced9; }
+.landing-v3 .trio-sheet-steps ul, .landing-v3 .trio-arena-steps ol { list-style: none; padding: 0; }
+.landing-v3 .trio-sheet-steps p { margin-block: .44em; line-height: 1.36; }
+.landing-v3 .trio-sheet-steps li { display: flex; gap: .3em; margin-block: .42em; line-height: 1.35; }
+.landing-v3 .trio-sheet-steps button, .landing-v3 .trio-answer button {
+  padding: .31em .55em;
+  min-height: 30px;
+  border: 1px solid #0e3857;
+  border-radius: 5px;
+  background: #0e3857;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+}
+.landing-v3 .trio-workbook { min-width: 0; align-self: start; }
+.landing-v3 .trio-formula { display: flex; gap: .3em; align-items: center; padding: .29em .38em; background: #dce6ef; }
+.landing-v3 .trio-formula :is(span,i) { padding-inline: .17em; }
+.landing-v3 .trio-formula input { min-width: 0; width: 100%; padding: .32em .43em; border: 1px solid #9db4c1; border-radius: 4px; background: white; color: #102a42; font: inherit; }
+.landing-v3 .trio-workbook table { width: 100%; border-collapse: collapse; background: #f8fcff; }
+.landing-v3 .trio-workbook table :is(td,th) { border: 1px solid #bfcfdc; padding: .16em .29em; text-align: center; }
+.landing-v3 .trio-workbook table tbody tr:nth-child(even) { background: #eaf2f8; }
+.landing-v3 .trio-workbook table thead { background: #d3e5f2; }
+.landing-v3 .trio-workbook output { display: block; border: 2px solid #18794a; background: #e5f4e9; color: #13472b; font-weight: 800; }
+.landing-v3 .trio-video {
+  background: #062744;
+  color: white;
+  border: 1px solid #79c4ef;
+  border-radius: 13px;
+  padding: 5px;
+  box-shadow: 0 5px 16px #03162955;
+  font-size: clamp(.78rem,1vw,1rem);
+}
+.landing-v3 .trio-video figcaption { display: flex; align-items: center; gap: .45em; justify-content: space-between; padding: .35em .42em .5em; line-height: 1.3; }
+.landing-v3 .trio-video figcaption span, .landing-v3 .trio-gold-label { display: inline-block; padding: .19em .55em; border-radius: 6px; background: linear-gradient(#ffe39b,#f4b53c); color: #201608; font-weight: 800; text-align: center; }
+.landing-v3 .trio-video video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #041627; border-radius: 7px; }
+.landing-v3 .trio-video details { padding: .26em .43em; }
+.landing-v3 .trio-video summary, .landing-v3 .trio-files summary { cursor: pointer; }
+.landing-v3 .trio-video details p { margin-block: .4em; line-height: 1.5; }
+.landing-v3 .trio-excel-footer { display: flex; justify-content: center; align-items: center; gap: clamp(12px,3vw,46px); margin-block-start: clamp(20px,4.3vw,66px); padding: .45em; background: #f6fbffdb; }
+.landing-v3 .trio-excel-footer p { padding-inline-end: clamp(8px,2.3vw,33px); border-inline-end: 2px solid var(--scene-gold); font-size: clamp(.95rem,1.4vw,1.22rem); font-weight: 670; }
+.landing-v3 .trio-three .ol-gold { min-height: 40px; padding: .45em .85em; font-size: inherit; }
+.landing-v3 .trio-arena .trio-stage { padding-bottom: clamp(19px,3.2vw,51px); background-position: center 32%; }
+.landing-v3 .trio-game { border: 1px solid #88cbee; border-radius: 13px; background: #073658; box-shadow: 0 7px 18px #0007; font-size: clamp(.74rem,.99vw,1rem); }
+.landing-v3 .trio-game .trio-window-bar { color: #fff; background: #061e33; }
+.landing-v3 .trio-game-body { display: grid; grid-template-columns: minmax(0,.77fr) minmax(0,1.62fr) minmax(0,.7fr); gap: 5px; padding: 6px; }
+.landing-v3 .trio-game-body > * { min-width: 0; padding: .59em; border: 1px solid #176293; border-radius: 7px; background: linear-gradient(#0a3f66,#072742); }
+.landing-v3 .trio-game-body aside strong { display: block; margin-block-end: .5em; }
+.landing-v3 .trio-arena-links a { display: block; padding: .48em .35em; margin-block: .45em; border-radius: 5px; background: #154969; color: #fff; }
+.landing-v3 .trio-arena-links p { color: #d6ebf8; line-height: 1.4; }
+.landing-v3 .trio-bank-paper { margin-block-start: .35em; padding: .62em; color: #10324b; border-radius: 7px; background: #f1f7fa; }
+.landing-v3 .trio-bank-paper h3 { color: #0c2d46; margin: 0 0 .24em; font-size: 1.17em; }
+.landing-v3 .trio-bank-paper p { line-height: 1.4; }
+.landing-v3 .trio-bank-paper dl, .landing-v3 .trio-answer { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .34em; margin-block: .48em; }
+.landing-v3 .trio-bank-paper dl div { padding: .35em; background: #dceaf2; border-radius: 5px; text-align: center; line-height: 1.32; }
+.landing-v3 .trio-bank-paper dd { font-weight: 900; }
+.landing-v3 .trio-answer button[aria-pressed=true] { border-color: #ab6e00; background: #ffdc85; color: #211506; }
+.landing-v3 .trio-result:is([data-result=correct],[data-result=retry]) { padding: .4em; border-radius: 4px; font-weight: 680; }
+.landing-v3 .trio-result[data-result=correct] { color: #105633; background: #dcf1e4; }
+.landing-v3 .trio-result[data-result=retry] { color: #782c11; background: #fcebd7; }
+.landing-v3 .trio-arena-steps li { display: flex; align-items: center; gap: .33em; margin-block: .46em; line-height: 1.22; }
+.landing-v3 .trio-arena-steps li span { flex: none; display: grid; place-items: center; min-width: 1.43em; min-height: 1.43em; border: 1px solid #6399be; border-radius: 50%; }
+.landing-v3 .trio-arena-steps li:nth-child(3) span { background: #f4bd53; color: #301b08; border-color: #f4bd53; }
+.landing-v3 .trio-arena-steps .ol-gold { margin-block-start: .4em; }
+.landing-v3 .trio-career .trio-stage { background-position: center top; }
+.landing-v3 .trio-career-flow {
+  display: grid;
+  direction: ltr;
+  grid-template-columns: minmax(0,.75fr) minmax(0,.94fr) minmax(0,1.21fr) minmax(0,.74fr) minmax(0,1.45fr);
+  margin-left: 11%;
+  margin-right: 2%;
+  gap: clamp(9px,1.45vw,23px);
+}
+.landing-v3 .trio-career-flow article { min-width: 0; text-align: center; font-size: clamp(.74rem,1.02vw,.98rem); }
+.landing-v3 .trio-career-flow article > h3 { font-size: 1em; margin-block: .65em .33em; line-height: 1.25; }
+.landing-v3 .trio-career-flow article > p { line-height: 1.35; font-weight: 580; }
+.landing-v3 .trio-doc, .landing-v3 .trio-phone-shell, .landing-v3 .trio-laptop {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(155px,16.5vw,247px);
+  position: relative;
+  border: 1px solid #cedde7;
+  border-radius: 7px;
+  padding: .64em;
+  background: #faffff;
+  color: #10263a;
+  box-shadow: 0 5px 11px #12283a38;
+}
+.landing-v3 .trio-cv-paper { background: linear-gradient(148deg,#f7faff,#dfe8ee); }
+.landing-v3 .trio-doc small { font-size: .82em; color: #28526e; }
+.landing-v3 .trio-doc :is(b,strong) { display: block; margin-block: .43em .18em; }
+.landing-v3 .trio-doc p { line-height: 1.34; }
+.landing-v3 .trio-files { gap: .3em; text-align: start; }
+.landing-v3 .trio-files details { border-bottom: 1px solid #cbd9e4; padding-block: .34em; }
+.landing-v3 .trio-files details:last-child { border: 0; }
+.landing-v3 .trio-files summary { display: flex; gap: .22em; align-items: center; justify-content: space-between; min-height: 34px; }
+.landing-v3 .trio-files summary bdi { overflow-wrap: anywhere; font-size: .91em; font-weight: 720; }
+.landing-v3 .trio-files details:nth-child(2) summary svg:first-child { color: #a42b1c; }
+.landing-v3 .trio-ats-paper { text-align: left; font: 400 .93em/1.32 Arial,sans-serif; }
+.landing-v3 .trio-ats-paper h3 { margin: .43em 0 .09em; font-family: Arial,sans-serif; font-size: 1em; border-block-end: 1px solid #c6d6e2; }
+.landing-v3 .trio-ats-paper strong { margin-block: .14em 0; font-size: 1.18em; }
+.landing-v3 .trio-ats-paper b { margin-block-start: 0; }
+.landing-v3 .trio-phone-shell { border: 4px solid #11222f; border-radius: 15px; gap: .42em; justify-content: space-evenly; }
+.landing-v3 .trio-phone-shell::before { content: ""; width: 32%; height: 5px; border-radius: 10px; background: #11222f; position: absolute; top: 4px; left: 34%; }
+.landing-v3 .trio-phone-shell span { display: block; background: #eaf1f8; border-radius: 5px; padding: .28em; }
+.landing-v3 .trio-phone-shell svg { margin-inline: .15em; color: #9f6200; }
+.landing-v3 .trio-laptop { margin: clamp(28px,4.7vw,75px) 4% 0; min-height: 0; background: #1c2a39; border: 1px solid #8193a4; padding: .44em; }
+.landing-v3 .trio-laptop > div { padding: .63em; border-radius: 4px; background: #f1f7ff; }
+.landing-v3 .trio-laptop::after { content: ""; background: linear-gradient(#c5d2dd,#536c82); width: 108%; height: 8px; position: absolute; bottom: -5px; left: -4%; border-radius: 20% 15% 40% 40%; }
+.landing-v3 .trio-laptop h3 { margin: 0 0 .25em; font-size: 1.14em; }
+.landing-v3 .trio-laptop a { display: inline-block; margin-block: .5em .2em; color: #07553e; text-decoration: underline; font-weight: 750; }
+.landing-v3 .trio-career-road { display: flex; direction: ltr; align-items: center; gap: 17px; margin: clamp(25px,4.3vw,63px) 5% 0 8%; }
+.landing-v3 .trio-career-road ol { flex: 1; display: flex; justify-content: space-between; gap: .4em; padding: 0; list-style: none; border-block-start: 2px solid #e2a637; }
+.landing-v3 .trio-career-road li { flex: 1; font-size: clamp(.7rem,1vw,.98rem); line-height: 1.24; text-align: center; font-weight: 800; }
+.landing-v3 .trio-career-road li i { display: block; width: 18px; height: 18px; border-radius: 50%; background: #ecf5fa; border: 2px solid #114976; margin: -10px auto .44em; }
+.landing-v3 .trio-career-road li:nth-child(2) i { border-color: #bd7d09; }
+@media (max-width: 900px) {
+  .landing-v3 .trio-excel-layout, .landing-v3 .trio-arena-layout, .landing-v3 .trio-career-flow { margin-left: 0; margin-right: 0; }
+  .landing-v3 :is(.trio-three,.trio-arena) .trio-stage { background-size: 100% auto; background-position: center top; }
+  .landing-v3 .trio-heading { min-height: min(22vw,165px); padding-left: 18%; }
+  .landing-v3 .trio-career .trio-heading { padding-inline: 17%; }
+}
+@media (max-width: 640px) {
+  .landing-v3 .trio-excel { --scene: url("/landing/reference-three/excel-720.webp"); }
+  .landing-v3 .trio-arena { --scene: url("/landing/reference-three/arena-720.webp"); }
+  .landing-v3 .trio-career { --scene: url("/landing/reference-three/career-720.webp"); }
+  .landing-v3 .trio-heading { min-height: min(38vw,165px); padding-left: 19%; padding-right: 2%; margin-block-end: 13px; }
+  .landing-v3 .trio-career .trio-heading { padding-inline: 17%; }
+  .landing-v3 .trio-heading h2 { font-size: clamp(1.25rem,5vw,1.7rem); }
+  .landing-v3 .trio-heading p { font-size: .91rem; }
+  .landing-v3 .trio-excel-layout, .landing-v3 .trio-arena-layout, .landing-v3 .trio-sheet-body { grid-template-columns: minmax(0,1fr); }
+  .landing-v3 .trio-excel-footer { flex-direction: column; text-align: center; margin-block-start: 15px; }
+  .landing-v3 .trio-excel-footer p { padding: 0; border: 0; }
+  .landing-v3 .trio-sheet-steps { grid-row: 2; border-right: 0; border-top: 1px solid #bfced9; }
+  .landing-v3 .trio-sheet-steps button, .landing-v3 .trio-answer button, .landing-v3 .trio-video summary, .landing-v3 .trio-files summary { min-height: 44px; }
+  .landing-v3 .trio-video summary { align-content: center; }
+  .landing-v3 .trio-game-body { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .landing-v3 .trio-bank-case { grid-column: 1/-1; grid-row: 1; }
+  .landing-v3 .trio-career-flow { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .landing-v3 .trio-career-flow article { font-size: .82rem; }
+  .landing-v3 .trio-employer-device { grid-column: 1/-1; padding-inline: 10%; }
+  .landing-v3 .trio-laptop { margin-top: 0; }
+  .landing-v3 .trio-career-road { flex-direction: column; align-items: stretch; margin-inline: 0; }
+  .landing-v3 .trio-career-road > a { align-self: center; }
+}
+
+@media (min-width: 901px) {
+  .landing-v3 .trio-career-flow article:nth-child(-n+3) { position: relative; }
+  .landing-v3 .trio-career-flow article:nth-child(-n+3)::after {
+    position: absolute;
+    content: "";
+    left: calc(100% + .18em);
+    top: clamp(60px,7.4vw,110px);
+    width: .54em;
+    height: .54em;
+    border-top: 2px solid #c88307;
+    border-right: 2px solid #c88307;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
 }

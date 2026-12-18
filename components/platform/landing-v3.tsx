@@ -1,9 +1,10 @@
 import {
   ArrowLeft, ArrowRight, BookOpen, Building2, ChartNoAxesCombined, Check, ClipboardList,
-  FileCheck2, FileSpreadsheet, FolderOpen, GraduationCap, Landmark, Layers3, ShieldCheck, Trophy,
+  FileSpreadsheet, FolderOpen, Landmark, Layers3, ShieldCheck, Trophy,
 } from "lucide-react";
 import type { Locale } from "@/types";
 import type { ReactNode } from "react";
+import { CareerShowcase, CompetitionShowcase, ExcelTrainingShowcase } from "./landing-reference-three";
 
 const art = "/landing/v3/";
 const captures = "/landing/approved-implementation/";
@@ -16,12 +17,11 @@ export function Photo({ name, className }: { name: string; className?: string })
   );
 }
 
-function ProductScreen({ name, locale, caption, kind = "monitor" }: { name: string; locale: Locale; caption: string; kind?: "laptop" | "monitor" }) {
-  const excel = name === "excel";
-  const source = (excel ? art : captures + "ui-") + name + "-" + locale;
-  const small = excel ? 850 : 760;
-  const large = excel ? 1700 : 1520;
-  return <figure className={"v3-device v3-" + kind}>
+function ProductScreen({ name, locale, caption }: { name: string; locale: Locale; caption: string }) {
+  const source = captures + "ui-" + name + "-" + locale;
+  const small = 760;
+  const large = 1520;
+  return <figure className="v3-device v3-monitor">
     <div className="v3-device-frame">
       {/* eslint-disable-next-line @next/next/no-img-element -- show the complete captured product area */}
       <img src={source + "-" + small + ".webp"} srcSet={source + "-" + small + ".webp " + small + "w, " + source + "-" + large + ".webp " + large + "w"} sizes="(max-width: 760px) 94vw, 730px" alt="" loading="lazy" decoding="async" />
@@ -99,30 +99,8 @@ export function LandingShowcases({ locale, route, experience, start, employer, c
       </div>
     </div></section>
 
-    <section className="v3-band v3-teal" id="tools-lab" aria-labelledby="v3-tools"><div className="v3-shell">
-      <header className="v3-wide-heading"><p className="v3-kicker">Accounting Tools Lab</p><h2 id="v3-tools">{t("اتعلم أدوات المحاسب بالتطبيق، مش بالحفظ", "Learn accounting tools by using them")}</h2>
-        <p>{t("في Excel Foundations، بتشتغل على ورقة تدريبية فعلية من إدخال البيانات إلى التحقق من توازن المعادلة المحاسبية.", "In Excel Foundations, work through a real training worksheet, from entering data to checking the accounting equation.")}</p></header>
-      <div className="v3-lab-grid">
-        <ProductScreen name="excel" locale={locale} kind="laptop" caption={t("لقطة كاملة من ورقة المعمل · تمرين مفتوح ببيانات تدريبية وصيغ محسوبة", "Complete Lab worksheet · open practice with sample figures and evaluated formulas")} />
-        <div className="v3-lab-notes">
-          <h3>{t("من الخلية إلى الميزانية", "From a cell to a balance sheet")}</h3>
-          <ol><li>{t("اتعرّف على الخلايا وصنّف بنود الأصول والالتزامات وحقوق الملكية.", "Identify cells and classify assets, liabilities and equity.")}</li>
-          <li>{t("انقل البيانات من المستند لمكانها داخل الورقة.", "Transfer the source figures into the worksheet.")}</li>
-          <li>{t("احسب الإجماليات بـ SUM وراجع التوازن. المراحل المفتوحة للتقييم تعرض ملاحظات على إجابتك.", "Calculate totals with SUM and check the balance. Assessed stages give feedback on your answer.")}</li></ol>
-          <code dir="ltr">=SUM(B2:B5)</code>
-          <a className="ol-gold" href={route("/bootcamp/excel-foundations")}>{t("جرّب معمل الأدوات المحاسبية", "Try the Accounting Tools Lab")}<Arrow aria-hidden /></a>
-        </div>
-      </div>
-    </div></section>
-
-    <section className="v3-band v3-competition" id="arena-preview" aria-labelledby="v3-arena"><div className="v3-shell v3-split">
-      <div><p className="v3-kicker">{t("ساحة المنافسات", "Accounting Arena")}</p><h2 id="v3-arena">{t("العب، نافس، وكل تحدٍ يطوّر مهاراتك", "Play, compete and sharpen your skills with each challenge")}</h2>
-        <p className="v3-lead">{t("راجع المستندات، اختار قرارك واعرف دقة القيد وسبب التصحيح. تابع نقاط الخبرة والإنجازات في المسارات اللي بتدعمهم.", "Inspect evidence, make a decision and see how accurately you posted. Track XP and achievements in the paths that support them.")}</p>
-        <p>{t("التدريب الفردي مفتوح للضيف. المنافسة الرسمية ولوحة المتصدرين تحتاجان حسابًا.", "Guest individual practice is open. Official competition and the leaderboard require an account.")}</p>
-        <div className="v3-links"><a className="ol-gold" href={route("/competition?view=practice")}>{t("ابدأ تحديًا فرديًا", "Try a practice challenge")}</a><a className="v3-link" href={route("/competition?view=leaderboard")}>{t("لوحة المتصدرين", "Leaderboard")}</a><a className="v3-link" href={route("/challenges")}>{t("المهام والتحديات", "Missions and challenges")}</a></div>
-      </div>
-      <ProductScreen name="arena" locale={locale} caption={t("واجهة التحدي بعد مراجعة الإجابة · بيانات تدريب", "Challenge interface after answer review · training data")} />
-    </div></section>
+    <ExcelTrainingShowcase locale={locale} href={route("/bootcamp/excel-foundations")} />
+    <CompetitionShowcase locale={locale} practice={route("/competition?view=practice")} leaderboard={route("/competition?view=leaderboard")} challenges={route("/challenges")} />
 
     {children}
 
@@ -144,7 +122,7 @@ export function LandingShowcases({ locale, route, experience, start, employer, c
       <div className="v3-comparison"><div><h3>{t("تعلّم متفرّق", "Fragmented learning")}</h3><p>{t("مصادر وأدوات منفصلة، مسار محتاج ترتيبه بنفسك، وتقدم ومحفظة أعمال متفرقين.", "Separate resources and tools, a path to organise yourself and progress scattered across different places.")}</p></div>
       <div><h3>Debit &amp; Credit</h3><p>{t("مسار مرتب بالسرعة المناسبة لك، تطبيق ومنافسات وأدوات، ومكان تراجع فيه تقدمك وأعمالك المؤهلة.", "A path at your own pace, practical challenges and tools, plus a place to review progress and eligible work.")}</p></div></div>
     </div></section>
-    <CareerCenter locale={locale} career={career} cv={cv} />
+    <CareerShowcase locale={locale} career={career} cv={cv} employer={employer} />
     <section className="v3-band v3-light v3-employers" id="companies" aria-labelledby="v3-employer-title"><div className="v3-shell">
       <div className="v3-split"><div><p className="v3-kicker">{t("بوابة الشركات", "Employer Portal")}</p><h2 id="v3-employer-title">{t("اكتشف المهارات، مش مجرد أسماء في السيرة الذاتية", "Discover skills, not just names on a CV")}</h2>
         <p className="v3-lead">{t("راجع المشروعات والأعمال التدريبية والمهارات التي يختار أصحابها مشاركتها. تقدر تستخدم الفلاتر، والتواصل يخضع لإعدادات المشاركة وموافقة المرشح.", "Review training projects and skills candidates choose to share. Use filters, with contact subject to sharing settings and candidate consent.")}</p>
@@ -163,50 +141,6 @@ function SearchList({ locale }: { locale: Locale }) {
     <li><FolderOpen aria-hidden />{ar ? "أمثلة أعمال ومشاريع محاسبية" : "Examples of accounting work and projects"}</li>
     <li><ShieldCheck aria-hidden />{ar ? "مشاركة الملف والتواصل بموافقة صاحبه" : "Profile sharing and contact with candidate consent"}</li>
   </ul>;
-}
-
-function CareerCenter({ locale, career, cv }: { locale: Locale; career: string; cv: string }) {
-  const ar = locale === "ar";
-  const t = (a: string, e: string) => ar ? a : e;
-  const Arrow = ar ? ArrowLeft : ArrowRight;
-  return <section className="v3-band v3-career-center v3-light" id="career-center" aria-labelledby="v3-career-title"><div className="v3-shell">
-    <header className="v3-wide-heading"><p className="v3-kicker" lang="en">Your Career Starts Here</p><h2 id="v3-career-title">{t("مهاراتك تستحق أكتر من مجرد سيرة ذاتية", "Your skills deserve more than a résumé")}</h2>
-      <p>{t("حوّل تدريباتك ومشاريعك وإنجازاتك داخل المنصة إلى ملف مهني يساعدك على عرض مهاراتك والاستعداد لسوق العمل.", "Turn your training, projects and achievements into a professional profile that demonstrates your skills and helps you prepare for work.")}</p>
-      <a className="ol-gold" href={career}>{t("ابنِ ملفك المهني الآن", "Build your career profile")}<Arrow aria-hidden /></a>
-    </header>
-    <div className="v3-career-devices">
-      <figure className="v3-device v3-laptop v3-cv-laptop">
-        <div className="v3-device-frame"><article className="v3-sample-cv" lang="en" dir="ltr">
-          <p className="v3-cv-sample-label">Sample CV · Fictional contact</p>
-          <strong>Nour Hassan</strong><p>nour.hassan@example.com · Cairo, Egypt</p>
-          <h3>Professional Summary</h3><p>Accounting graduate with training in journal entries and reconciliation through simulated company exercises.</p>
-          <h3>Education</h3><p>Bachelor of Commerce, Accounting</p>
-          <h3>Accounting Skills</h3><p>Journal entries, ledger review, trial balance and Excel formulas.</p>
-          <h3>Practical Projects</h3><p>Matched a supplier invoice against an order and goods receipt in a training case. Reconciled a simulated bank statement.</p>
-        </article></div>
-        <figcaption><a className="v3-link" href={cv}>{t("افتح أداة السيرة الذاتية", "Open the CV builder")}<Arrow aria-hidden /></a></figcaption>
-      </figure>
-      <figure className="v3-phone">
-        <div lang="en" dir="ltr" className="v3-phone-body">
-          <span className="v3-phone-caption">Demo professional profile</span>
-          <strong>Nour Hassan</strong>
-          <span>Accounting learner</span>
-          <section><h3>Learning progress</h3><label>Journal entry practice <progress value={3} max={4} /></label><label>Excel practice <progress value={2} max={4} /></label></section>
-          <section><h3>Practice evidence</h3><p><FolderOpen aria-hidden /> 2 completed projects</p><p><FileCheck2 aria-hidden /> 1 training achievement</p></section>
-          <section><h3>My CV</h3><p className="v3-exports"><b>PDF</b><b>DOCX</b><b>TXT</b></p></section>
-        </div>
-      </figure>
-    </div>
-    <div className="v3-portfolio">
-      <Photo name="portfolio" />
-      <div><p className="v3-kicker">{t("معاينة محفظة أعمال · بيانات توضيحية", "Portfolio preview · sample data")}</p><h3>{t("اعرض الشغل اللي اتدرّبت عليه", "Show the work you’ve practised")}</h3>
-        <ul><li><ClipboardList aria-hidden />{t("مراجعة فاتورة مورد ومطابقة المستندات", "Supplier invoice review and document match")}</li>
-          <li><Landmark aria-hidden />{t("تسوية كشف بنك لشركة افتراضية", "Bank reconciliation for a fictional company")}</li>
-          <li><GraduationCap aria-hidden />{t("راجع أدلة المهارات واستعد لمناقشتها في المقابلة", "Review your evidence and prepare to discuss it in an interview")}</li></ul>
-        <p>{t("البروفايل يجمع الأعمال المؤهلة وأدلة تقدمك. إنت اللي بتحدد إيه اللي تشاركه.", "The profile gathers eligible work and evidence of your progress. You choose what you share.")}</p>
-        <a className="v3-link" href={career}>{t("افتح ملفك المهني", "Open your career profile")}<Arrow aria-hidden /></a></div>
-    </div>
-  </div></section>;
 }
 
 export const roadmapIcons = [BookOpen, ClipboardList, ChartNoAxesCombined, Landmark];

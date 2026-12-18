@@ -143,3 +143,12 @@ Visual acceptance is pending owner review of the isolated Preview.
 - Implementation commit [`4f336f24c07a8c63e7e31d36e0ad4a3aab1806bf`](https://github.com/AhmedMohamed500/Debit-Credit/commit/4f336f24c07a8c63e7e31d36e0ad4a3aab1806bf)
 - [Draft PR #61](https://github.com/AhmedMohamed500/Debit-Credit/pull/61)
 - [Protected Arabic Vercel Preview](https://debit-credit-git-codex-07fd42-ahmed-mohameds-projects-c51bc2cc.vercel.app/ar) · [English Preview](https://debit-credit-git-codex-07fd42-ahmed-mohameds-projects-c51bc2cc.vercel.app/en). Access requires an authorized Vercel account.
+
+## Final spacing and hero sizing
+
+The final request supplied the beginning of a stylesheet, ending inside the header declaration. The current stylesheet remains the base and the supplied header dimensions were applied there to preserve the existing section rules.
+
+- Desktop header uses the requested 78–112 px minimum range. The desktop hero targets 648 px at a 1440 px viewport, with its existing art displayed at its natural aspect ratio. Mobile uses content-based hero height.
+- Below the hero, the main scene and content wrappers cap at 1120 px. Section headings, artwork, tables and video panels keep their existing layout and all controls and destinations.
+- The existing logo, artwork and media are retained. The three embedded training videos stay local and continue to require playback interaction.
+- Browser review and deployment apply to the Draft PR #61 preview. Production promotion requires owner approval.

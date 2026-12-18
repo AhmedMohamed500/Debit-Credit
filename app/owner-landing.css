@@ -1041,8 +1041,8 @@
 }
 
 @media (min-width: 901px) {
-  .landing-v3 .trio-career-flow article:nth-child(-n+3) { position: relative; }
-  .landing-v3 .trio-career-flow article:nth-child(-n+3)::after {
+  .landing-v3 .trio-career-flow article:nth-child(-n+3) .trio-doc { position: relative; }
+  .landing-v3 .trio-career-flow article:nth-child(-n+3) .trio-doc::after {
     position: absolute;
     content: "";
     left: calc(100% + .18em);

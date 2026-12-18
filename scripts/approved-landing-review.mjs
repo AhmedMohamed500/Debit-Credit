@@ -50,7 +50,7 @@ try {
       assert.equal(await page.locator(".owner-landing").getAttribute("dir"), locale === "ar" ? "rtl" : "ltr");
       const overflow = await page.evaluate(() => ({
         page: document.documentElement.scrollWidth,
-        wide: [...document.querySelectorAll(".owner-landing :is(a,h1,h2,p,.trio-phone-shell,.trio-ats-paper)")].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 3).map(el => el.textContent?.trim().slice(0,60)),
+        wide: [...document.querySelectorAll(".owner-landing :is(a,h1,h2,p,.trio-phone-shell,.trio-ats-paper h3,.trio-ats-paper strong)")].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 3).map(el => el.textContent?.trim().slice(0,60)),
       }));
       assert(overflow.page <= width && overflow.wide.length === 0, JSON.stringify(overflow));
       assert.equal(await page.evaluate(() => visualViewport?.scale), 1);

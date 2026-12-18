@@ -152,3 +152,9 @@ The final request supplied the beginning of a stylesheet, ending inside the head
 - Below the hero, the main scene and content wrappers cap at 1120 px. Section headings, artwork, tables and video panels keep their existing layout and all controls and destinations.
 - The existing logo, artwork and media are retained. The three embedded training videos stay local and continue to require playback interaction.
 - Browser review and deployment apply to the Draft PR #61 preview. Production promotion requires owner approval.
+
+## Full stylesheet package
+
+Applied the owner-supplied `Debit_Credit_Actual_Fix_b19273e.patch` to its declared base `b19273e`. The resulting stylesheet matches the complete CSS in the package. The eight other packaged reference files and the header/hero styles already matched the base. No asset or component changes were required.
+
+Path controls now occupy their own row beneath the existing image. The simulation, video, Excel, competition and CV panels use contained widths. The city map keeps its existing artwork, and its links sit below the map on mobile. The integrated application routes and training data are unaffected.

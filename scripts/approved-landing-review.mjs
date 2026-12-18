@@ -17,15 +17,11 @@ const sections = {
   hero: ".ol-hero",
   competition: ".ol-versus",
   ecosystem: ".v3-index",
-  mission: "#purpose",
-  academy: "#features",
+  roles: "#features",
   simulation: "#practice-preview",
   excel: "#tools-lab",
   arena: "#arena-preview",
   city: "#tracks",
-  roadmap: "#career",
-  audiences: ".v3-audiences",
-  access: ".v3-access",
   career: "#career-center",
   laptop: ".trio-laptop",
   phone: ".trio-phone-shell",
@@ -75,8 +71,8 @@ try {
       }
       const anchors = await page.locator(".owner-landing a").evaluateAll(links => links.map(link => link.getAttribute("href")));
       for (const hash of anchors.filter(href => href.startsWith("#"))) assert(await page.locator(hash).count(), hash);
-      assert.equal(await page.locator(".ol-district a").count(), 5);
-      assert.equal(await page.locator(".ol-vat a").count(), 0);
+      assert.equal(await page.locator(".j5-city-pin").count(), 4);
+      assert.equal(await page.locator(".j5-city-links span a").count(), 0);
       assert.equal(await page.locator(".v3-index a").count(), 6);
       assert.equal(await page.locator(".trio-phone-shell span").count(), 3);
       assert.equal(await page.locator(".trio-files details").count(), 3);
@@ -118,7 +114,7 @@ try {
         }
       }
       if (deviceScaleFactor > 1 && locale === "ar" && [1440,390].includes(width)) {
-        for (const [name, selector] of Object.entries({header: ".ol-header", hero: ".ol-hero", city: ".ol-map", devices: ".trio-career-flow", employers: ".v3-employer-work"})) {
+        for (const [name, selector] of Object.entries({header: ".ol-header", hero: ".ol-hero", city: ".j5-city-map", devices: ".trio-career-flow", employers: ".v3-employer-work"})) {
           const target = page.locator(selector);
           await target.scrollIntoViewIfNeeded();
           const pixels = await target.screenshot({animations: "disabled"});

@@ -1,14 +1,14 @@
 import {
-  ArrowLeft, ArrowRight, BookOpen, Building2, ChartNoAxesCombined, Check, ClipboardList,
+  ArrowLeft, ArrowRight, BookOpen, Building2, ChartNoAxesCombined, ClipboardList,
   FileSpreadsheet, FolderOpen, Landmark, Layers3, ShieldCheck, Trophy,
 } from "lucide-react";
 import type { Locale } from "@/types";
-import type { ReactNode } from "react";
 import { CareerShowcase, CompetitionShowcase, ExcelTrainingShowcase } from "./landing-reference-three";
+import { JourneyCity, JourneyRoleSelector, JourneySimulation } from "./landing-journey-v5";
 
 const art = "/landing/v3/";
 const captures = "/landing/approved-implementation/";
-type Routes = { locale: Locale; route: (path: string) => string; experience: string; start: string; employer: string; career: string; cv: string };
+type Routes = { standalone?: boolean; locale: Locale; route: (path: string) => string; experience: string; start: string; employer: string; career: string; cv: string };
 
 export function Photo({ name, className }: { name: string; className?: string }) {
   return (
@@ -30,98 +30,41 @@ function ProductScreen({ name, locale, caption }: { name: string; locale: Locale
   </figure>;
 }
 
-export function LandingShowcases({ locale, route, experience, start, employer, career, cv, children }: Routes & { children: ReactNode }) {
+export function LandingShowcases({ locale, route, experience, start, employer, career, cv, standalone = false }: Routes) {
   const ar = locale === "ar";
   const t = (a: string, e: string) => ar ? a : e;
   const Arrow = ar ? ArrowLeft : ArrowRight;
   const index = [
-    [BookOpen, "#features", t("الأكاديمية", "Academy")],
+    [BookOpen, route("/academy"), t("الأكاديمية", "Academy")],
     [ClipboardList, "#practice-preview", t("المحاكاة", "Simulation")],
     [Trophy, "#arena-preview", t("المنافسات", "Arena")],
     [FileSpreadsheet, "#tools-lab", t("معمل الأدوات", "Tools Lab")],
     [FolderOpen, "#career-center", t("المركز المهني", "Career Center")],
     [Building2, "#companies", t("بوابة الشركات", "Employer Portal")],
   ] as const;
-  const problems = [
-    [t("من الدراسة إلى أول يوم شغل", "From studying to the first day at work"), t("الممارسة مش دايمًا متاحة، والحفظ وحده مملّ ومش بيبيّن تأثير القرار.", "Practical placements can be hard to find, and memorising entries can hide their real effect."), t("راجع مستندات شركة افتراضية، اختار المعالجة، وشوف أثر القيد في الدفاتر.", "Review a fictional company's documents, choose the treatment and see the effects in the books.")],
-    [t("مسار واضح بدل المصادر المتفرقة", "An organised path through scattered resources"), t("بعض البرامج غالية، والمصادر كتير، وصعب تعرف نقاط ضعفك أو تبدأ منين.", "Some training is expensive, resources are scattered, and it is hard to know what to work on next."), t("ابدأ بتدريب مجاني، واتّبع المسار أو اختار تمرين لمهارة محتاج تراجعها.", "Start with free practice, follow a path or target a skill you want to revisit.")],
-    [t("دليل عملي على مهاراتك", "Practical evidence of your skills"), t("بناء سيرة ومحفظة أعمال صعب، والشركات محتاجة دليل أوضح عند الاختيار.", "A CV and portfolio take work to build, and employers need clearer evidence when selecting candidates."), t("اجمع أعمالك التدريبية المؤهلة واختار إيه اللي تشاركه في ملفك المهني.", "Collect eligible training work and decide what to share from your professional profile.")],
-  ] as const;
-  const steps = [
-    t("استلم المستند وطابق الفاتورة مع إذن الاستلام.", "Receive the invoice and match it to the goods receipt."),
-    t("سجّل القيد وراجع التصحيح.", "Post the entry and review the feedback."),
-    t("تابع الأثر على المخزون والتزامات الموردين.", "Follow the effect on inventory and the supplier liability."),
-    t("راجع أعمالك المؤهلة للتوثيق في ملفك المهني.", "Review work that qualifies as evidence in your career profile."),
-  ];
   return <>
+    <JourneyRoleSelector locale={locale} start={start} personas={[
+      { id: "student", href: route("/onboarding?persona=student") },
+      { id: "graduate", href: route("/onboarding?persona=graduate") },
+      { id: "working-accountant", href: route("/onboarding?persona=working-accountant") },
+      { id: "experienced-accountant", href: route("/onboarding?persona=experienced-accountant") },
+    ]} />
+    <JourneySimulation locale={locale} experience={experience} />
+    <JourneyCity locale={locale} directory={route("/account-guide")}
+      journal={route("/game/student?focus=journal-service&practice=free")}
+      customers={route("/game/customers")}
+      districts={[
+        { id: "bank", href: route("/game/bank-reconciliation") },
+        { id: "inventory", href: route("/account-guide?account=1200") },
+        { id: "suppliers", href: route("/game/suppliers") },
+        { id: "reports", href: route(standalone ? "/financial-statements" : "/bootcamp/financial-statements?mission=classify-balances&practice=free") },
+      ]} />
     <nav className="v3-index" aria-label={t("أقسام المنتج", "Explore the product")}><div className="v3-shell">
       {index.map(([Icon, href, label]) => <a href={href} key={href}><Icon aria-hidden />{label}</a>)}
     </div></nav>
-
-    <section className="v3-band v3-light v3-mission" id="purpose" aria-labelledby="v3-purpose-title"><div className="v3-shell">
-      <div className="v3-split">
-        <div><h2 id="v3-purpose-title">{t("المحاسبة أكبر من مجرد قيود وكورسات", "Accounting is bigger than entries and courses")}</h2>
-          <p className="v3-lead">{t("Debit & Credit اتعملت علشان تجمع رحلة المحاسب من التعلم والتطبيق إلى تطوير المهارات والاستعداد لسوق العمل داخل تجربة واحدة، بدل التشتت بين مصادر وأدوات تدريب متعددة.", "Debit & Credit brings learning, practice, skill development and preparation for accounting work into one experience.")}</p>
-          <a className="v3-link" href="#practice-preview">{t("شوف رحلة القيد", "See how an entry works")}<Arrow aria-hidden /></a>
-        </div>
-        <Photo name="practice" />
-      </div>
-      <div className="v3-editorial">{problems.map(([title, issue, response]) => <article key={title}>
-        <h3>{title}</h3><p>{issue}</p><p><Check aria-hidden />{response}</p>
-      </article>)}</div>
-    </div></section>
-
-    <section className="v3-band v3-paper" id="features" aria-labelledby="v3-academy"><div className="v3-shell v3-academy">
-      <div><p className="v3-kicker">{t("الأكاديمية المحاسبية", "Learning Academy")}</p><h2 id="v3-academy">{t("ابدأ من اللي محتاج تتعلّمه", "Start with what you need to learn")}</h2>
-        <p>{t("دروس قصيرة، أمثلة محلولة وتمارين تربط المفهوم بالقيد. ابدأ من الأساسيات أو راجع موضوع محدد قبل المهمة اللي بتشتغل عليها.", "Short lessons, worked examples and exercises connect each concept to an entry. Start with the basics or look up a topic before a task.")}</p>
-        <a className="v3-link" href={route("/academy")}>{t("افتح الأكاديمية", "Open the Academy")}<Arrow aria-hidden /></a>
-      </div>
-      <ProductScreen name="academy" locale={locale} caption={t("واجهة التدريب الحر في الأكاديمية", "The Academy’s open practice workspace")} />
-    </div></section>
-
-    <section className="v3-band v3-dark v3-simulation" id="practice-preview" aria-labelledby="v3-work"><div className="v3-shell">
-      <header className="v3-wide-heading"><p className="v3-kicker">{t("محاكاة الشركات", "Accounting Simulation")}</p><h2 id="v3-work">{t("اشتغل كمحاسب قبل ما تدخل سوق العمل", "Practise working as an accountant before your first job")}</h2>
-        <p>{t("اتعامل مع مستندات وعمليات محاسبية داخل بيئة تدريب تحاكي طريقة العمل في الشركات.", "Work with documents and transactions in a simulated accounting workplace.")}</p></header>
-      <div className="v3-split v3-sim-grid">
-        <ProductScreen name="reality" locale={locale} caption={t("واقع المحاسبة · ترحيل استلام الشحنة في الحالة الأصلية", "Accounting Reality · posting the goods receipt in the original exercise")} />
-        <div className="v3-work-notes"><ol>{steps.map(step => <li key={step}>{step}</li>)}</ol>
-          <div className="v3-example">
-            <h3>{t("مثال توضيحي · فاتورة مشتريات بالأجل", "Worked example · a credit purchase")}</h3>
-            <p>{t("٥٬٠٠٠ جنيه مصري · جرد مستمر · بدون ضريبة قيمة مضافة", "EGP 5,000 · Perpetual inventory · Excluding VAT")}</p>
-            <table className="ol-journal"><thead><tr><th scope="col">{t("الحساب", "Account")}</th><th scope="col">{t("مدين", "Debit")}</th><th scope="col">{t("دائن", "Credit")}</th></tr></thead><tbody>
-              <tr><th scope="row">{t("المخزون", "Inventory")}</th><td>5,000</td><td>—</td></tr>
-              <tr><th scope="row">{t("الموردون", "Accounts payable")}</th><td>—</td><td>5,000</td></tr>
-            </tbody></table>
-            <p>{t("المخزون والتزامات الموردين بيزيدوا بنفس القيمة. البنك ما بيتغيّرش لحظة الشراء.", "Inventory and supplier liabilities rise equally. The bank balance stays the same at purchase.")}</p>
-          </div>
-          <a className="ol-gold" href={experience}>{t("جرّب واقع المحاسبة", "Try Accounting Reality")}<Arrow aria-hidden /></a>
-        </div>
-      </div>
-    </div></section>
-
     <ExcelTrainingShowcase locale={locale} href={route("/bootcamp/excel-foundations")} />
     <CompetitionShowcase locale={locale} practice={route("/competition?view=practice")} leaderboard={route("/competition?view=leaderboard")} challenges={route("/challenges")} />
-
-    {children}
-
-    <section className="v3-band v3-light v3-audiences" aria-labelledby="v3-audience"><div className="v3-shell">
-      <h2 id="v3-audience">{t("مهما كان مستواك، عندك مكان هنا", "A place for every stage of your career")}</h2>
-      <div className="v3-audience-grid">
-        {([
-          ["students", t("طلاب التجارة", "Students"), t("ابدأ صح من أول يوم", "Start well from day one"), t("لو القيد لسه صعب، افهم المدين والدائن من مثال وتدرّب بنفسك.", "If entries still feel unfamiliar, use worked examples and practice to understand debits and credits."), route("/academy")],
-          ["graduates", t("حديثو التخرج", "Recent graduates"), t("قرّب المسافة بين الدراسة والشغل", "Bridge study and the workplace"), t("اشتغل على مستندات وتدريبات شركات افتراضية واجمع أعمالك المؤهلة.", "Work through simulated company documents and gather eligible work for your portfolio."), experience],
-          ["accountants", t("المحاسبون العاملون", "Working accountants"), t("طوّر نفسك وإنت في شغلك", "Keep developing while you work"), t("راجع معالجة بعينها، جرّب أداة أو حل تحدّي على المهارة اللي محتاجها.", "Review a specific treatment, try a tool or take a challenge on a skill you want to improve."), route("/competition?view=practice")],
-          ["companies", t("الشركات وأصحاب العمل", "Employers"), t("اختار على أساس المهارات", "Select on evidence of skills"), t("راجع أعمالًا شاركها المرشحون، واستخدم الفلاتر واطلب التواصل بموافقتهم.", "Review work candidates have shared, use filters and request contact with consent."), employer],
-        ] as const).map(([name, label, title, copy, href]) => <article key={name}><Photo name={name} /><div><small>{label}</small><h3>{title}</h3><p>{copy}</p><a className="v3-link" href={href}>{t("استكشف التجربة", "Explore this experience")}<Arrow aria-hidden /></a></div></article>)}
-      </div>
-    </div></section>
-
-    <section className="v3-band v3-paper" aria-labelledby="v3-access"><div className="v3-shell v3-access">
-      <div><h2 id="v3-access">{t("كل اللي تحتاجه لتطوير نفسك، في مكان واحد", "What you need to keep developing, in one place")}</h2>
-        <a className="ol-gold" href={start}>{t("ابدأ بتجربة مجانية", "Start with free practice")}<Arrow aria-hidden /></a></div>
-      <div className="v3-comparison"><div><h3>{t("تعلّم متفرّق", "Fragmented learning")}</h3><p>{t("مصادر وأدوات منفصلة، مسار محتاج ترتيبه بنفسك، وتقدم ومحفظة أعمال متفرقين.", "Separate resources and tools, a path to organise yourself and progress scattered across different places.")}</p></div>
-      <div><h3>Debit &amp; Credit</h3><p>{t("مسار مرتب بالسرعة المناسبة لك، تطبيق ومنافسات وأدوات، ومكان تراجع فيه تقدمك وأعمالك المؤهلة.", "A path at your own pace, practical challenges and tools, plus a place to review progress and eligible work.")}</p></div></div>
-    </div></section>
+    <span id="career" className="j5-career-anchor" />
     <CareerShowcase locale={locale} career={career} cv={cv} employer={employer} />
     <section className="v3-band v3-light v3-employers" id="companies" aria-labelledby="v3-employer-title"><div className="v3-shell">
       <div className="v3-split"><div><p className="v3-kicker">{t("بوابة الشركات", "Employer Portal")}</p><h2 id="v3-employer-title">{t("اكتشف المهارات، مش مجرد أسماء في السيرة الذاتية", "Discover skills, not just names on a CV")}</h2>
@@ -142,5 +85,6 @@ function SearchList({ locale }: { locale: Locale }) {
     <li><ShieldCheck aria-hidden />{ar ? "مشاركة الملف والتواصل بموافقة صاحبه" : "Profile sharing and contact with candidate consent"}</li>
   </ul>;
 }
+
 
 export const roadmapIcons = [BookOpen, ClipboardList, ChartNoAxesCombined, Landmark];

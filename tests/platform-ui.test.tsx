@@ -24,11 +24,14 @@ describe("platform UI", () => {
     expect(container.querySelector(".owner-landing")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(locale === "ar" ? "من أول قيد يومية" : "From your first journal entry");
     expect(Array.from(container.querySelectorAll(".landing-v3 > section")).map((section) => section.id).filter(Boolean)).toEqual([
-      "purpose", "features", "practice-preview", "tools-lab", "arena-preview", "tracks", "career", "career-center", "companies",
+      "features", "practice-preview", "tracks", "tools-lab", "arena-preview", "career-center", "companies",
     ]);
-    expect(container.querySelectorAll(".ol-district")).toHaveLength(6);
-    expect(container.querySelector(".ol-vat a")).not.toBeInTheDocument();
-    expect(container.querySelector(".ol-vat")).toHaveTextContent(locale === "ar" ? "قيد المراجعة" : "Under review");
+    expect(container.querySelectorAll(".j5-persona")).toHaveLength(4);
+    expect(container.querySelectorAll(".j5-city-pin")).toHaveLength(4);
+    expect(container.querySelector(".j5-city-links > span a")).not.toBeInTheDocument();
+    expect(container.querySelector(".j5-city-links > span")).toHaveTextContent(locale === "ar" ? "قيد المراجعة" : "under review");
+    expect(container.querySelector("#career")).toBeInTheDocument();
+    expect(container.querySelector("#purpose")).toBeInTheDocument();
     expect(container.querySelectorAll(".ol-player")).toHaveLength(2);
     expect(container.querySelector(".ol-shield small")).toHaveTextContent(locale === "ar" ? "عرض توضيحي" : "Demo");
     expect(container.querySelector(".ol-shield a")).toHaveAttribute("href", `/${locale}/competition`);
@@ -37,7 +40,25 @@ describe("platform UI", () => {
     expect(container.querySelector(".trio-ats-paper")).toHaveTextContent("Sample CV");
     expect(container.querySelectorAll(".v3-index a")).toHaveLength(6);
     expect(container.querySelectorAll(".ol-faq details")).toHaveLength(8);
-    expect(container.querySelector(".ol-journal")).toHaveTextContent("5,000");
+    expect(container.querySelector(".j5-ledger")).toHaveTextContent("15,000");
+  });
+  it("routes each selected career stage to existing onboarding and responds to credit purchase choices", () => {
+    const { container } = render(<MarketingLanding locale="en" />);
+    const cta = container.querySelector(".j5-role-progress .j5-gold");
+    expect(cta).toHaveAttribute("href", "/en/onboarding?persona=student");
+    fireEvent.click(screen.getByRole("button", { name: "Graduate" }));
+    expect(cta).toHaveAttribute("href", "/en/onboarding?persona=graduate");
+    fireEvent.click(screen.getByRole("button", { name: "Working accountant" }));
+    expect(cta).toHaveAttribute("href", "/en/onboarding?persona=working-accountant");
+    fireEvent.click(screen.getByRole("button", { name: "Advance my skills" }));
+    expect(cta).toHaveAttribute("href", "/en/onboarding?persona=experienced-accountant");
+    fireEvent.click(screen.getByRole("button", { name: /^Bank$/ }));
+    expect(container.querySelector(".j5-feedback")).toHaveAttribute("data-state", "retry");
+    expect(container.querySelector(".j5-impact")).not.toHaveTextContent("+15,000");
+    fireEvent.click(screen.getByRole("button", { name: /^Suppliers$/ }));
+    expect(container.querySelector(".j5-feedback")).toHaveAttribute("data-state", "correct");
+    expect(container.querySelector(".j5-impact")).toHaveTextContent("+15,000");
+    expect(localStorage.getItem("debit-credit-skill-evidence-v1")).toBeNull();
   });
   it("keeps the public copy on the demo host for language and free practice", () => {
     const { container } = render(<MarketingLanding locale="en" standalone />);

@@ -64,7 +64,9 @@ const landingSource = await build({
   },
   bundle: true,
   jsx: "automatic",
+  platform: "node",
   format: "esm",
+  banner: { js: 'import { createRequire } from "node:module"; const require = createRequire(process.cwd() + "/package.json");' },
   write: false,
 });
 const renderLanding = (await import("data:text/javascript;base64," + Buffer.from(landingSource.outputFiles[0].contents).toString("base64"))).default;

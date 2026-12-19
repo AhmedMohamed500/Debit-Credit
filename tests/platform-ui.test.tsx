@@ -19,30 +19,52 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 describe("platform UI", () => {
-  it.each(["ar", "en"] as const)("renders the owner-approved %s landing and safe topic links", (locale) => {
+  it.each(["ar", "en"] as const)("renders the approved %s competition, city and career landing", (locale) => {
     const { container } = render(<MarketingLanding locale={locale} />);
     expect(container.querySelector(".owner-landing")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(locale === "ar" ? "منصة التعلم المحاسبي الاحترافي" : "The professional accounting learning platform");
-    expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.className)).toEqual([
-      "ol-hero", "ol-comparison", "ol-audience", "ol-features", "ol-closing",
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(locale === "ar" ? "من أول قيد يومية" : "From your first journal entry");
+    expect(Array.from(container.querySelectorAll(".landing-v3 > section")).map((section) => section.id).filter(Boolean)).toEqual([
+      "features", "practice-preview", "tracks", "tools-lab", "arena-preview", "career-center", "companies",
     ]);
-    expect(container.querySelectorAll(".ol-topics > :is(a,div)")).toHaveLength(7);
-    expect(container.querySelector(".ol-hero .ol-topics")).toBeInTheDocument();
-    expect(container.querySelectorAll(".ol-hero .ol-world-art img")).toHaveLength(2);
-    expect(container.querySelector(".ol-topics > div")).toHaveTextContent(locale === "ar" ? "قيد المراجعة" : "Under review");
-    expect(container.querySelectorAll(".ol-rank li")).toHaveLength(5);
-    expect(container.querySelector(".ol-rank p")).toHaveTextContent(locale === "ar" ? "نموذج توضيحي" : "Illustrative leaderboard");
-    expect(container.querySelector(".ol-rank a")).toHaveAttribute("href", `/${locale}/competition`);
+    expect(container.querySelectorAll(".j5-persona")).toHaveLength(4);
+    expect(container.querySelectorAll(".j5-city-pin")).toHaveLength(4);
+    expect(container.querySelector(".j5-city-links > span a")).not.toBeInTheDocument();
+    expect(container.querySelector(".j5-city-links > span")).toHaveTextContent(locale === "ar" ? "قيد المراجعة" : "under review");
+    expect(container.querySelector("#career")).toBeInTheDocument();
+    expect(container.querySelector("#purpose")).toBeInTheDocument();
+    expect(container.querySelectorAll(".ol-player")).toHaveLength(2);
+    expect(container.querySelector(".ol-shield small")).toHaveTextContent(locale === "ar" ? "عرض توضيحي" : "Demo");
+    expect(container.querySelector(".ol-shield a")).toHaveAttribute("href", `/${locale}/competition`);
     expect(container.querySelector(".ol-start")).toHaveAttribute("href", `/${locale}/bootcamp?mission=business-world&practice=free`);
-    expect(container.querySelector(".ol-devices")).toHaveAttribute("href", `/${locale}/career-profile/cv`);
-    expect(container.querySelectorAll(".ol-audience a")).toHaveLength(4);
-    expect(container.querySelectorAll(".ol-feature-grid a")).toHaveLength(9);
+    expect(container.querySelector(".trio-ats a")).toHaveAttribute("href", `/${locale}/career-profile/cv`);
+    expect(container.querySelector(".trio-ats-paper")).toHaveTextContent("Sample CV");
+    expect(container.querySelectorAll(".v3-index a")).toHaveLength(6);
+    expect(container.querySelectorAll(".ol-faq details")).toHaveLength(8);
+    expect(container.querySelector(".j5-ledger")).toHaveTextContent("15,000");
+  });
+  it("routes each selected career stage to existing onboarding and responds to credit purchase choices", () => {
+    const { container } = render(<MarketingLanding locale="en" />);
+    const cta = container.querySelector(".j5-role-progress .j5-gold");
+    expect(cta).toHaveAttribute("href", "/en/onboarding?persona=student");
+    fireEvent.click(screen.getByRole("button", { name: "Graduate" }));
+    expect(cta).toHaveAttribute("href", "/en/onboarding?persona=graduate");
+    fireEvent.click(screen.getByRole("button", { name: "Working accountant" }));
+    expect(cta).toHaveAttribute("href", "/en/onboarding?persona=working-accountant");
+    fireEvent.click(screen.getByRole("button", { name: "Advance my skills" }));
+    expect(cta).toHaveAttribute("href", "/en/onboarding?persona=experienced-accountant");
+    fireEvent.click(screen.getByRole("button", { name: /^Bank$/ }));
+    expect(container.querySelector(".j5-feedback")).toHaveAttribute("data-state", "retry");
+    expect(container.querySelector(".j5-impact")).not.toHaveTextContent("+15,000");
+    fireEvent.click(screen.getByRole("button", { name: /^Suppliers$/ }));
+    expect(container.querySelector(".j5-feedback")).toHaveAttribute("data-state", "correct");
+    expect(container.querySelector(".j5-impact")).toHaveTextContent("+15,000");
+    expect(localStorage.getItem("debit-credit-skill-evidence-v1")).toBeNull();
   });
   it("keeps the public copy on the demo host for language and free practice", () => {
     const { container } = render(<MarketingLanding locale="en" standalone />);
     expect(container.querySelector(".ol-start")).toHaveAttribute("href", "/en/bootcamp/accounting-reality/");
     expect(container.querySelector(".ol-language")).toHaveAttribute("href", "/landing/ar/");
-    expect(container.querySelector(".ol-rank a")).toHaveAttribute("href", "https://debit-credit-nine.vercel.app/en/competition");
+    expect(container.querySelector(".ol-shield a")).toHaveAttribute("href", "https://debit-credit-nine.vercel.app/en/competition");
   });
   it("closes the student menu from the toggle with Escape and restores focus", () => {
     render(<GameHub locale="en" />);

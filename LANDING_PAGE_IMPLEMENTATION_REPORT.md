@@ -158,3 +158,11 @@ The final request supplied the beginning of a stylesheet, ending inside the head
 Applied the owner-supplied `Debit_Credit_Actual_Fix_b19273e.patch` to its declared base `b19273e`. The resulting stylesheet matches the complete CSS in the package. The eight other packaged reference files and the header/hero styles already matched the base. No asset or component changes were required.
 
 Path controls now occupy their own row beneath the existing image. The simulation, video, Excel, competition and CV panels use contained widths. The city map keeps its existing artwork, and its links sit below the map on mobile. The integrated application routes and training data are unaffected.
+
+## Landing V9 package
+
+Applied the matching PreV7 cumulative patch to `93e81ac`. V9 changes the landing header to one Debit & Credit wordmark and updates the hero copy. It keeps the existing hero artwork. The supplied portraits and scenes, role cards, worked accounting entry, Accounting City, Excel exercise, Arena, CV and employer preview are used in their original section order.
+
+The worked entry, Excel and Arena are demonstrations. Role selection changes the onboarding destination, map selection changes the mission, and project selection updates the sample CV or employer preview. The English CV and phone show illustrative training projects. The standalone export now includes the packaged scene assets.
+
+Integration adjustments were limited to journal row-header contrast, lint and TypeScript compatibility, and updated browser-check selectors. All 11 new image files match the owner ZIP byte for byte. Existing application routes, assessment engines, and database files were preserved.

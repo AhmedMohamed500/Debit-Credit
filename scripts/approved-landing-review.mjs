@@ -23,11 +23,11 @@ const sections = {
   arena: "#arena-preview",
   city: "#tracks",
   career: "#career-center",
-  laptop: ".trio-laptop",
-  phone: ".trio-phone-shell",
-  portfolio: ".trio-files",
+  laptop: ".v9-cv-viewer",
+  phone: ".v9-portfolio-phone",
+  portfolio: ".v8-career-projects",
   employers: "#companies",
-  portal: ".v3-employer-work",
+  portal: ".v8-employer-story",
   faq: ".ol-faq",
   last: ".v3-final",
   footer: ".v3-footer",
@@ -40,6 +40,7 @@ try {
       const errors = [];
       page.on("pageerror", error => errors.push(error.message));
       assert.equal((await page.goto(origin + "/" + locale))?.status(), 200);
+      await page.addStyleTag({content:"nextjs-portal{display:none!important}"});
       await page.evaluate(async () => {
         await document.fonts.ready;
         await Promise.all([...document.querySelectorAll(".owner-landing img")].map(async (image) => {
@@ -50,7 +51,7 @@ try {
       assert.equal(await page.locator(".owner-landing").getAttribute("dir"), locale === "ar" ? "rtl" : "ltr");
       const overflow = await page.evaluate(() => ({
         page: document.documentElement.scrollWidth,
-        wide: [...document.querySelectorAll(".owner-landing :is(a,h1,h2,p,.trio-phone-shell,.trio-ats-paper h3,.trio-ats-paper strong)")].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 3).map(el => el.textContent?.trim().slice(0,60)),
+        wide: [...document.querySelectorAll(".owner-landing :is(a,h1,h2,p,.v9-portfolio-phone,.v9-cv-paper h3,.v9-cv-paper strong)")].filter(el => el.clientWidth && el.scrollWidth > el.clientWidth + 3).map(el => el.textContent?.trim().slice(0,60)),
       }));
       assert(overflow.page <= width && overflow.wide.length === 0, JSON.stringify(overflow));
       assert.equal(await page.evaluate(() => visualViewport?.scale), 1);
@@ -74,8 +75,8 @@ try {
       assert.equal(await page.locator(".j5-city-pin").count(), 4);
       assert.equal(await page.locator(".j5-city-links span a").count(), 0);
       assert.equal(await page.locator(".v3-index a").count(), 6);
-      assert.equal(await page.locator(".trio-phone-shell span").count(), 3);
-      assert.equal(await page.locator(".trio-files details").count(), 3);
+      assert.equal(await page.locator(".v9-portfolio-phone .v7-phone-file").count(), 3);
+      assert.equal(await page.locator(".v8-career-projects button").count(), 3);
       assert.equal(await page.locator(".ol-faq details").count(), 8);
       assert.deepEqual(errors, []);
       if (width === 390) {
@@ -114,7 +115,7 @@ try {
         }
       }
       if (deviceScaleFactor > 1 && locale === "ar" && [1440,390].includes(width)) {
-        for (const [name, selector] of Object.entries({header: ".ol-header", hero: ".ol-hero", city: ".j5-city-map", devices: ".trio-career-flow", employers: ".v3-employer-work"})) {
+        for (const [name, selector] of Object.entries({header: ".ol-header", hero: ".ol-hero", city: ".v7-city-map", devices: ".v9-career-journey", employers: ".v8-employer-story"})) {
           const target = page.locator(selector);
           await target.scrollIntoViewIfNeeded();
           const pixels = await target.screenshot({animations: "disabled"});

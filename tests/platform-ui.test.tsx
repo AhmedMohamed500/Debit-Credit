@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MarketingLanding } from "@/components/platform/marketing-landing";
 import { PlatformOnboarding } from "@/components/platform/onboarding";
 import { MobileGameNav } from "@/components/game/mobile-game-nav";
@@ -22,7 +22,7 @@ describe("platform UI", () => {
   it.each(["ar", "en"] as const)("renders the approved %s competition, city and career landing", (locale) => {
     const { container } = render(<MarketingLanding locale={locale} />);
     expect(container.querySelector(".owner-landing")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(locale === "ar" ? "من أول قيد يومية" : "From your first journal entry");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(locale === "ar" ? "عالم جديد لتعلّم المحاسبة" : "A new world of accounting");
     expect(Array.from(container.querySelectorAll(".landing-v3 > section")).map((section) => section.id).filter(Boolean)).toEqual([
       "features", "practice-preview", "tracks", "tools-lab", "arena-preview", "career-center", "companies",
     ]);
@@ -33,6 +33,7 @@ describe("platform UI", () => {
     expect(container.querySelector("#career")).toBeInTheDocument();
     expect(container.querySelector("#purpose")).toBeInTheDocument();
     expect(container.querySelectorAll(".ol-player")).toHaveLength(2);
+    expect(container.querySelectorAll(".ol-identity img")).toHaveLength(1);
     expect(container.querySelector(".ol-shield small")).toHaveTextContent(locale === "ar" ? "عرض توضيحي" : "Demo");
     expect(container.querySelector(".ol-shield a")).toHaveAttribute("href", `/${locale}/competition`);
     expect(container.querySelector(".ol-start")).toHaveAttribute("href", `/${locale}/bootcamp?mission=business-world&practice=free`);
@@ -52,12 +53,43 @@ describe("platform UI", () => {
     expect(cta).toHaveAttribute("href", "/en/onboarding?persona=working-accountant");
     fireEvent.click(screen.getByRole("button", { name: "Advance my skills" }));
     expect(cta).toHaveAttribute("href", "/en/onboarding?persona=experienced-accountant");
-    fireEvent.click(screen.getByRole("button", { name: /^Bank$/ }));
+    fireEvent.click(within(container.querySelector(".v7-journal") as HTMLElement).getByRole("button", { name: /^Bank$/ }));
     expect(container.querySelector(".j5-feedback")).toHaveAttribute("data-state", "retry");
     expect(container.querySelector(".j5-impact")).not.toHaveTextContent("+15,000");
-    fireEvent.click(screen.getByRole("button", { name: /^Suppliers$/ }));
+    fireEvent.click(within(container.querySelector(".v7-journal") as HTMLElement).getByRole("button", { name: /^Suppliers$/ }));
     expect(container.querySelector(".j5-feedback")).toHaveAttribute("data-state", "correct");
     expect(container.querySelector(".j5-impact")).toHaveTextContent("+15,000");
+    expect(localStorage.getItem("debit-credit-skill-evidence-v1")).toBeNull();
+  });
+  it("supports instant lessons and exercises without video downloads or fake skill evidence", () => {
+    const { container } = render(<MarketingLanding locale="en" />);
+    const excel = within(container.querySelector("#tools-lab") as HTMLElement);
+    const input = excel.getByRole("textbox", { name: "Cell B5 formula" });
+    fireEvent.change(input, { target: { value: "=SUM(B2:B3)" } });
+    fireEvent.click(excel.getByRole("button", { name: "Check" }));
+    expect(container.querySelector(".v7-demo-result")).toHaveAttribute("data-result", "retry");
+    fireEvent.change(input, { target: { value: "=sum(B2:B4)" } });
+    fireEvent.click(excel.getByRole("button", { name: "Check" }));
+    expect(container.querySelector(".v7-demo-result")).toHaveTextContent("75,000");
+    fireEvent.click(excel.getByRole("button", { name: "Step 3" }));
+    expect(excel.getByText("Total expenses are EGP 75,000.")).toBeInTheDocument();
+    const city = within(container.querySelector("#tracks") as HTMLElement);
+    fireEvent.click(city.getByRole("button", { name: "Bank" }));
+    expect(city.getByRole("link", { name: /Start mission/ })).toHaveAttribute("href", "/en/game/bank-reconciliation");
+    const arena = within(container.querySelector("#arena-preview") as HTMLElement);
+    fireEvent.click(arena.getByRole("button", { name: "200,000" }));
+    expect(arena.getByText(/Correct! Adjusted balance: 200,000/)).toBeInTheDocument();
+    expect(container.querySelector("video")).toBeNull();
+    expect(localStorage.getItem("debit-credit-skill-evidence-v1")).toBeNull();
+  });
+  it("connects selected training projects to the sample CV and employer work preview", () => {
+    const { container } = render(<MarketingLanding locale="en" />);
+    const cv = within(container.querySelector("#career-center") as HTMLElement);
+    fireEvent.click(cv.getByRole("button", { name: /^Month-end close$/ }));
+    expect(container.querySelector(".v8-cv-highlight")).toHaveTextContent("period-end checklist");
+    const employer = within(container.querySelector("#companies") as HTMLElement);
+    fireEvent.click(employer.getByRole("button", { name: /Financial Analysis/i }));
+    expect(container.querySelector(".v8-work-review")).toHaveTextContent(/Financial analysis/i);
     expect(localStorage.getItem("debit-credit-skill-evidence-v1")).toBeNull();
   });
   it("keeps the public copy on the demo host for language and free practice", () => {

@@ -31,9 +31,8 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
   ];
   return <div className="owner-landing" id="home" dir={ar ? "rtl" : "ltr"} lang={locale}>
     <header className="ol-header">
-      <a className="ol-identity" href="#home" aria-label="Money Coder · Debit & Credit">
-        <Art name="money-coder" />
-        <Art name="debit-credit" />
+      <a className="ol-identity" href="#home" aria-label="Debit & Credit by Money Coder">
+        <Art name="debit-credit-hero" priority />
       </a>
       <nav className="ol-desktop" aria-label={t("روابط الصفحة", "Page navigation")}>
         {nav.map(([href, label]) => <a key={href} href={href} aria-current={href === "#home" ? "location" : undefined}>{label}</a>)}
@@ -54,8 +53,8 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
         <Art name="arena" className="ol-arena" priority />
         <div className="ol-hero-copy">
           <Art name="debit-credit-hero" className="ol-hero-brand" priority />
-          <h1 id="ol-title">{t("من أول قيد يومية", "From your first journal entry")}<span>{t("إلى أول قرار مالي", "to your first financial decision")}</span></h1>
-          <p>{t("اتعلّم وطبّق ونافس، وابنِ ملفك المهني داخل تجربة واحدة للطلاب والخريجين والمحاسبين العاملين.", "Learn, practise, compete and build a career profile in one place, whether you study accounting or already work in it.")}</p>
+          <h1 id="ol-title">{t("عالم جديد لتعلّم المحاسبة", "A new world of accounting")}<span>{t("اتعلّم. العب. نافس. احترف.", "Learn. Play. Compete. Master.")}</span></h1>
+          <p>{t("منصة تجمع التدريب المحاسبي العملي واللعب والمنافسة، من أول خطوة لحد تطوير مسارك المهني.", "Learn through practical accounting simulations, games and challenges, from your first step to career growth.")}</p>
           <div className="ol-hero-buttons">
             <a className="ol-gold" href={start}><Gamepad2 aria-hidden />{t("ابدأ اللعب الآن", "Start playing")}</a>
             <a className="ol-secondary" href={experience}><CirclePlay aria-hidden />{t("شاهد تجربة المنصة", "Try the platform")}</a>

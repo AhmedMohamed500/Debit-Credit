@@ -92,6 +92,7 @@ await cp("public/landing/approved-implementation", landingAssets, { recursive: t
 await cp("public/landing/v3", join(root, "landing", "v3"), { recursive: true });
 await cp("public/landing/reference-three", join(root, "landing", "reference-three"), { recursive: true });
 await cp("public/landing/journey-v5", join(root, "landing", "journey-v5"), { recursive: true });
+await cp("public/landing/cinematic-v7", join(root, "landing", "cinematic-v7"), { recursive: true });
 await mkdir(join(root, "foundations"), { recursive: true });
 await cp("public/foundations/cairo.ttf", join(root, "foundations", "cairo.ttf"));
 await writeFile(join(root, "owner-landing.css"), 'html {background:#071c36} body{margin:0} ' + await readFile("app/owner-landing.css", "utf8"));

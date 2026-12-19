@@ -85,13 +85,48 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
       </div>
     </main>
     <footer className="landing-v3 v3-footer">
-      <div className="v3-shell v3-footer-inner">
-        <div><strong>Debit &amp; Credit by Money Coder</strong><p>{t("تعلّم المحاسبة بالممارسة وطوّر مهاراتك خطوة بخطوة.", "Learn accounting by doing and build your skills step by step.")}</p></div>
-        <nav aria-label={t("روابط أسفل الصفحة", "Footer links")}>
-          <div><a href="#purpose">{t("عن المنصة", "About")}</a><a href={route("/journey")}>{t("مسارات التعلم", "Learning paths")}</a><a href={city}>{t("مدينة الحسابات", "Accounting City")}</a><a href={route("/challenges")}>{t("التحديات", "Challenges")}</a></div>
-          <div><a href={route("/bootcamp/excel-foundations")}>Excel Lab</a><a href="#career-center">{t("المركز المهني", "Career Center")}</a><a href={employer}>{t("الشركات", "Companies")}</a></div>
-          <div><a href={route("/account#learning-competition")}>{t("خصوصية منافسة التعلم", "Learning competition privacy")}</a><a href="#faq">{t("الأسئلة الشائعة", "FAQs")}</a><a href="https://github.com/AhmedMohamed500/Debit-Credit/issues">{t("الإبلاغ عن مشكلة", "Report an issue")}</a><a href={route("/login")}>{t("تسجيل الدخول", "Sign in")}</a><a href={switchLanguage}>{t("English", "العربية")}</a></div>
-        </nav>
+      <div className="v3-shell">
+        <div className="v3-footer-inner">
+          <div className="v3-footer-brand">
+            <a href="#home" aria-label="Debit &amp; Credit by Money Coder"><Art name="debit-credit" /></a>
+            <p>{t("تعلّم المحاسبة بالممارسة وطوّر مهاراتك خطوة بخطوة.", "Learn accounting by doing and build your skills step by step.")}</p>
+          </div>
+          <nav className="v3-footer-nav" aria-label={t("روابط أسفل الصفحة", "Footer links")}>
+            <div>
+              <h2>{t("التعلّم والتدريب", "Learning and practice")}</h2>
+              <ul>
+                <li><a href="#purpose">{t("عن المنصة", "About the platform")}</a></li>
+                <li><a href={route("/journey")}>{t("مسارات التعلّم", "Learning paths")}</a></li>
+                <li><a href={city}>{t("مدينة الحسابات", "Accounting City")}</a></li>
+                <li><a href={route("/bootcamp/excel-foundations")}>{t("معمل Excel", "Excel Lab")}</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>{t("المنافسة والمسار المهني", "Competition and careers")}</h2>
+              <ul>
+                <li><a href={route("/challenges")}>{t("التحديات", "Challenges")}</a></li>
+                <li><a href="#career-center">{t("المركز المهني", "Career Center")}</a></li>
+                <li><a href={employer}>{t("للشركات", "For employers")}</a></li>
+                <li><a href={route("/account#learning-competition")}>{t("خصوصية منافسة التعلّم", "Learning competition privacy")}</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>{t("المساعدة والحساب", "Help and account")}</h2>
+              <ul>
+                <li><a href="#faq">{t("الأسئلة الشائعة", "FAQs")}</a></li>
+                <li><a href="https://github.com/AhmedMohamed500/Debit-Credit/issues">{t("الإبلاغ عن مشكلة", "Report an issue")}</a></li>
+                <li><a href={route("/login")}>{t("تسجيل الدخول", "Sign in")}</a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+        <div className="v3-footer-bottom">
+          <span>Debit &amp; Credit by Money Coder</span>
+          <div>
+            <a href={switchLanguage} lang={ar ? "en" : "ar"}>{t("English", "العربية")}</a>
+            <a href="#home">{t("العودة لأعلى", "Back to top")}<span aria-hidden="true">↑</span></a>
+          </div>
+        </div>
       </div>
     </footer>
   </div>;

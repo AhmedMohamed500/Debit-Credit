@@ -166,3 +166,9 @@ Applied the matching PreV7 cumulative patch to `93e81ac`. V9 changes the landing
 The worked entry, Excel and Arena are demonstrations. Role selection changes the onboarding destination, map selection changes the mission, and project selection updates the sample CV or employer preview. The English CV and phone show illustrative training projects. The standalone export now includes the packaged scene assets.
 
 Integration adjustments were limited to journal row-header contrast, lint and TypeScript compatibility, and updated browser-check selectors. All 11 new image files match the owner ZIP byte for byte. Existing application routes, assessment engines, and database files were preserved.
+
+## V9 footer and public landing
+
+The footer now groups learning, competition and career, and help links in separate labelled lists. The language switch and back-to-top link sit on a separate row. Existing destinations and the Debit & Credit wordmark are retained.
+
+The standalone landing and guest Accounting Reality activity are published on the dedicated public demo project. The integrated application retains its existing production and protected-preview configuration.

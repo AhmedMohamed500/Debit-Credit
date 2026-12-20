@@ -2,7 +2,6 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { build } from "esbuild";
-import { renderToStaticMarkup } from "react-dom/server";
 
 // Export only the same pilot component used by the integrated app. This project
 // has no application API routes, origin credentials, auth or database settings.
@@ -58,33 +57,53 @@ for (const [lang, title] of [["ar", "واقع المحاسبة"], ["en", "Accoun
 const landingSource = await build({
   stdin: {
     contents: `import { MarketingLanding } from "./components/platform/marketing-landing";
-      export default (locale) => <MarketingLanding locale={locale} standalone />;`,
+      import { renderToString } from "react-dom/server";
+      export default (locale) => renderToString(<MarketingLanding locale={locale} standalone />);`,
     loader: "tsx",
     resolveDir: process.cwd(),
   },
   bundle: true,
   jsx: "automatic",
+  platform: "node",
   format: "esm",
+  banner: { js: 'import { createRequire } from "node:module"; const require = createRequire(process.cwd() + "/package.json");' },
   write: false,
 });
-const landingElement = (await import("data:text/javascript;base64," + Buffer.from(landingSource.outputFiles[0].contents).toString("base64"))).default;
+const renderLanding = (await import("data:text/javascript;base64," + Buffer.from(landingSource.outputFiles[0].contents).toString("base64"))).default;
+await build({
+  stdin: {
+    contents: `import { hydrateRoot } from "react-dom/client";
+      import { MarketingLanding } from "./components/platform/marketing-landing";
+      const locale = document.documentElement.lang === "ar" ? "ar" : "en";
+      hydrateRoot(document.getElementById("marketing-landing"), <MarketingLanding locale={locale} standalone />);`,
+    loader: "tsx",
+    resolveDir: process.cwd(),
+  },
+  bundle: true,
+  minify: true,
+  jsx: "automatic",
+  target: "es2020",
+  outfile: join(root, "landing.js"),
+  define: { "process.env.NODE_ENV": '"production"' },
+});
 const landingRevision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-const landingAssets = join(root, "landing", "owner-approved");
-for (const file of ["student.webp", "accountant.webp", "trophy.webp"]) {
-  await rm(join(landingAssets, file), { force: true });
-}
-await cp("public/landing/owner-approved", landingAssets, { recursive: true });
+const landingAssets = join(root, "landing", "approved-implementation");
+await cp("public/landing/approved-implementation", landingAssets, { recursive: true });
+await cp("public/landing/v3", join(root, "landing", "v3"), { recursive: true });
+await cp("public/landing/reference-three", join(root, "landing", "reference-three"), { recursive: true });
+await cp("public/landing/journey-v5", join(root, "landing", "journey-v5"), { recursive: true });
+await cp("public/landing/cinematic-v7", join(root, "landing", "cinematic-v7"), { recursive: true });
 await mkdir(join(root, "foundations"), { recursive: true });
 await cp("public/foundations/cairo.ttf", join(root, "foundations", "cairo.ttf"));
 await writeFile(join(root, "owner-landing.css"), 'html {background:#071c36} body{margin:0} ' + await readFile("app/owner-landing.css", "utf8"));
 for (const locale of ["ar", "en"]) {
   const output = join(root, "landing", locale);
   await mkdir(output, { recursive: true });
-  const title = locale === "ar" ? "منصة التعلم المحاسبي الاحترافي" : "The professional accounting learning platform";
+  const title = locale === "ar" ? "تعلّم المحاسبة عمليًا" : "Learn accounting by doing";
   await writeFile(join(output, "index.html"), `<!doctype html><html lang="${locale}" dir="${locale === "ar" ? "rtl" : "ltr"}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="landing-revision" content="${landingRevision}">
 <title>${title} | Debit &amp; Credit</title><link rel="stylesheet" href="/owner-landing.css"></head>
-<body>${renderToStaticMarkup(landingElement(locale))}</body></html>`);
+<body><div id="marketing-landing">${renderLanding(locale)}</div><script defer src="/landing.js"></script></body></html>`);
 }
 await writeFile(join(root, "vercel.json"), JSON.stringify({
   framework: null,

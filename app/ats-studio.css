@@ -147,3 +147,21 @@
   .career-approved .ats-studio-preview-scroll { max-height: none; overflow: visible; padding: 0; border: 0; background: white; }
   .career-approved .ats-studio-preview-scroll .professional-cv { zoom: 1 !important; }
 }
+
+
+/* Respond to the actual available studio width, including the career sidebar. */
+@media screen {
+  .career-approved .ats-studio { container-type:inline-size; }
+  .career-approved .ats-studio-grid { grid-template-columns:minmax(200px,.85fr) minmax(0,1.65fr) minmax(230px,1fr); }
+  @container (max-width:1080px) {
+    .career-approved .ats-studio-grid { display:grid;grid-template-columns:minmax(195px,.8fr) minmax(0,1.6fr); }
+    .career-approved .ats-studio-readiness { grid-column:1/-1; }
+  }
+  @container (min-width:1081px) { .career-approved .ats-studio-readiness { grid-column:auto; } }
+  @container (max-width:680px) {
+    .career-approved .ats-studio-grid { display:grid;grid-template-columns:minmax(0,1fr); }
+    .career-approved .ats-studio-grid>* { width:100%; }
+    .career-approved .ats-studio-intro label { width:100%; }
+    .career-approved .ats-studio-preview-toolbar { flex-wrap:wrap; }
+  }
+}

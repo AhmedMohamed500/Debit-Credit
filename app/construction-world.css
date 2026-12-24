@@ -82,3 +82,88 @@
   .approved-game-shell .platform-nav:not(.marketing-nav):has(+ .bw-student-page, + div > .bw-student-page) .ag-brand-bars { display: none; }
   .bw-student-page .ag-journey-options { grid-template-columns: 1fr; }
 }
+
+
+/* V11.1: a game canvas, not a narrow content article. Keep scope local to the journey. */
+.bw-student-page.open-access { display:block; padding:0 0 30px; }
+.bw-student-page { padding-inline:0; }
+.bw-world { width:100%; max-width:none; padding:clamp(10px,1.4vw,26px); grid-template-columns:minmax(0,1fr) minmax(300px,24vw); grid-template-areas:"hud hud" "map tasks" "career career"; align-items:start; border-radius:0; gap:14px; }
+.bw-header { grid-area:hud; }
+.bw-scene { grid-area:map; min-width:0; width:100%; align-self:start; }
+.bw-details { display:contents; }
+.bw-task-card { grid-area:tasks; padding:14px; scroll-margin-top:90px; }
+.bw-career { grid-area:career; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:8px 24px; }
+.bw-career h2,.bw-career p,.bw-career-links,.bw-privacy { margin:0; }
+.bw-career h2,.bw-career .bw-privacy { grid-column:1/-1; }
+.bw-career-links { grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); }
+.bw-world .bw-plots li,.bw-world .bw-missions li { margin:0!important; }
+.bw-world .bw-missions { max-height:none; overflow:visible; }
+.bw-world .bw-task-heading h2 { margin:4px 0 7px; font-size:clamp(17px,1.5vw,23px); }
+.bw-world .bw-task-intro { margin:10px 0; }
+.bw-world .bw-cta { min-height:46px; display:grid; place-items:center; margin:12px 0; }
+.bw-expand { width:100%; padding:9px; cursor:pointer; border:1px solid #567492; color:#f4e1ae; background:#132e48; border-radius:8px; font:inherit; font-size:12px; font-weight:800; }
+.bw-expand:focus-visible { outline:2px solid #ffe8af; outline-offset:2px; }
+.bw-world .bw-building { clip-path:none!important; transition:none; width:100%; height:auto; aspect-ratio:1; bottom:15%; }
+.bw-world .bw-building-stage,.bw-phase-image { background-image:url('/build-world/construction-stages.png'); background-size:400% 400%; background-position:var(--bw-stage-x) var(--bw-stage-y); background-repeat:no-repeat; }
+.bw-world .bw-building-finished,.bw-phase-finished { background-image:url('/build-world/buildings.webp'); background-size:400% 200%; background-position:var(--bw-sprite-x) var(--bw-sprite-y); }
+.bw-world .bw-plot[data-progress]:not([data-progress="0"]) .bw-marker { bottom:67%; width:clamp(22px,3vw,44px); font-size:clamp(12px,1.6vw,24px); }
+.bw-world .bw-map-label { direction:rtl; font-size:clamp(10px,1vw,14px); max-width:110%; }
+.bw-world[dir=ltr] .bw-map-label { direction:ltr; }
+.bw-world .bw-plot[data-state=current] { z-index:5; }
+.bw-new-tag { position:absolute; z-index:8; top:0; left:50%; transform:translateX(-50%); white-space:nowrap; background:#f8d27b; color:#102a42; border-radius:18px; font-size:12px; font-weight:900; padding:4px 12px; }
+.bw-plot[data-new=true] .bw-building { animation:bw-build-arrive .9s cubic-bezier(.2,.8,.2,1) both; }
+.bw-plot[data-new=true] .bw-parcel { animation:bw-build-glow .85s ease 3 alternate; }
+.bw-phase { display:grid; grid-template-columns: minmax(75px,36%) minmax(0,1fr); align-items:center; gap:10px; min-height:118px; margin:10px 0; border:1px solid #466784; border-radius:10px; padding:7px; background:radial-gradient(ellipse at 25% 50%,#244760,#0b2237); }
+.bw-phase-image { width:100%; aspect-ratio:1; filter:drop-shadow(0 6px 5px #0005); }
+.bw-phase>div:last-child { display:grid; gap:5px; }
+.bw-phase strong { color:white; font-size:16px; line-height:1.35; }
+.bw-phase small { font-size:11px; color:#e9c873; line-height:1.4; }
+.bw-phase span { color:#cbdbe8; font-size:12px; }
+.bw-phase[data-new=true] { border-color:#f2ca70; animation:bw-build-glow .85s ease 3 alternate; }
+@keyframes bw-build-arrive { from { opacity:0; transform:translateY(-25%) scale(.87); } 65% {opacity:1;transform:translateY(3%) scale(1.03)} to {opacity:1;transform:translateY(0) scale(1)} }
+@keyframes bw-build-glow { from {box-shadow:0 0 0 #f6cf6900} to {box-shadow:0 0 20px #ffd56c80} }
+@media(min-width:901px) and (max-width:1150px) { .bw-world {grid-template-columns:minmax(0,1fr) 300px;} .bw-scenebadge,.bw-scene-caption {font-size:10px;padding:5px;} }
+@media(max-width:900px) {
+ .bw-world {grid-template-columns:minmax(0,1fr); grid-template-areas:"hud" "map" "tasks" "career"; padding:8px;gap:8px;}
+ .bw-header {display:grid;gap:6px;}
+ .bw-count {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+ .bw-count>span {min-width:0;padding:6px 4px;}
+ .bw-count small {font-size:10px;}
+ .bw-scene {aspect-ratio:1.5;}
+ .bw-world .bw-map-label {display:block;font-size:clamp(8px,1.9vw,12px);max-width:100%;padding:2px 3px;bottom:0;}
+ .bw-world .bw-map-label small {font-size:.9em;}
+ .bw-world .bw-plot {width:23%;height:39%;}
+ .bw-world .bw-marker {width:clamp(22px,5vw,42px); font-size:clamp(12px,3vw,20px);}
+ .bw-world .bw-plot[data-progress]:not([data-progress="0"]) .bw-marker {bottom:65%;}
+ .bw-world .bw-scene-caption,.bw-world .bw-scenebadge {font-size:9px;top:5px;padding:4px;}
+ .bw-world .bw-career {display:grid;grid-template-columns:1fr;gap:8px;}
+ .bw-world .bw-career-links {grid-template-columns:1fr;}
+ .bw-phase {grid-template-columns:minmax(75px,30%) 1fr;}
+ .bw-task-card {padding:12px;}
+}
+@media(max-width:400px){.bw-world .bw-map-label{font-size:8px}.bw-world .bw-scenebadge,.bw-world .bw-scene-caption{font-size:8px}.bw-world .bw-legend{bottom:3px;font-size:8px}}
+@media(prefers-reduced-motion:reduce) { .bw-world * { animation:none!important; transition:none!important; } }
+.bw-next-building { background:#1b5846; color:#e0ffef; border-color:#76c99f; margin:0 0 8px; min-height:42px; }
+
+/* Keep each building and its status inside its own plot, including at 320px. */
+.bw-world .bw-plot { height: 27%; }
+.bw-world .bw-building { width: 82%; left: 9%; bottom: 16%; }
+.bw-world .bw-plot[data-progress]:not([data-progress="0"]) .bw-marker {
+  left: 12%;
+  bottom: 49%;
+}
+.bw-world .bw-new-tag { top: 2%; font-size: clamp(8px, 1vw, 12px); padding: 2px 5px; }
+.bw-world .bw-map-label { bottom: 0; }
+@media (max-width: 900px) {
+  .bw-world .bw-plot { height: 29%; }
+  .bw-world .bw-map-label { line-height: 1.1; }
+  .bw-world .bw-marker { bottom: 48%; }
+  .bw-world .bw-plot[data-progress]:not([data-progress="0"]) .bw-marker { bottom: 50%; }
+  .bw-world .bw-building { width: 70%; left: 15%; bottom: 22%; }
+}
+@media (max-width: 480px) {
+  .bw-world .bw-scene { aspect-ratio: 1.28; }
+  .bw-world .bw-map-label { padding-inline: 2px; }
+  .bw-world .bw-new-tag { top: 0; }
+  .bw-world .bw-plot[data-new="true"] .bw-marker { bottom: 41%; }
+}

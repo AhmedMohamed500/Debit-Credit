@@ -49,6 +49,10 @@ export function ApprovedCareerShell({
     { href: base, en: "Career profile", ar: "الملف المهني", icon: UserRound },
     { href: `${base}/cv`, en: "English CV", ar: "الـCV الإنجليزي", icon: FileText },
     { href: `${base}#settings`, en: "Sharing & visibility", ar: "المشاركة والظهور", icon: Share2 },
+    { href: `/${locale}/career-league/placement`, en: "Placement", ar: "تحديد المستوى", icon: BookOpen },
+    { href: `/${locale}/career-league/promotion?practice=free`, en: "Promotion practice", ar: "تدريب الترقية", icon: Award },
+    { href: `/${locale}/career-league/corporate-bridge?practice=free`, en: "Corporate Bridge", ar: "التدريب المؤسسي", icon: BriefcaseBusiness },
+    { href: `${base}/employer-preview`, en: "Employer view", ar: "معاينة الشركة", icon: FileCheck2 },
     { href: `/${locale}/account`, en: "Settings", ar: "الإعدادات", icon: Settings },
   ];
   const tabs = [
@@ -74,7 +78,7 @@ export function ApprovedCareerShell({
   );
 
   return (
-    <div className="career-approved" dir={ar ? "rtl" : "ltr"}>
+    <div className="career-approved" data-career-section={section} dir={ar ? "rtl" : "ltr"}>
       <PlatformNav locale={locale} />
       <div className="career-approved-stage">
         <aside className="career-approved-sidebar" dir={ar ? "rtl" : "ltr"}>

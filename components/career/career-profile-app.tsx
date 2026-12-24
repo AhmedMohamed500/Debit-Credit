@@ -8,6 +8,8 @@ import { ProfilePhoto } from "./profile-photo";
 import { AccountCareerData, AccountMemberProfile, type AccountCareerProjection } from "./account-member-profile";
 import { ApprovedCareerShell } from "./approved-career-shell";
 import { CvView } from "./compact-cv-view";
+import { isFoundationCompletion } from "@/lib/career/foundation-practice";
+import { constructionReference } from "@/lib/student/construction";
 import { activitySummary } from "@/lib/career/activity-summary";
 import Link from "next/link";
 import { PlatformNav } from "@/components/platform/platform-nav";
@@ -187,56 +189,28 @@ export function CareerProfileApp({
     cvRepo.save(value);
     setPrefs(value);
   };
+  // Guests use the same visual shell as accounts, retaining only guest-local data.
+  if (view !== "employer" && view !== "public") {
+    const section = view === "skill" ? "skills" : view;
+    return <ApprovedCareerShell locale={locale} section={section}>
+      <main className="career-app career-approved-module" dir={ar ? "rtl" : "ltr"}>
+        {view === "edit" ? <CareerEditor locale={locale} profile={profile} save={save} />
+          : view === "skills" || view === "skill" ? (selectedSkill && view === "skill"
+            ? <SkillDetail locale={locale} result={passport.find((item) => item.skillId === selectedSkill)!} evidence={evidence.filter((item) => item.skillId === selectedSkill)} />
+            : <Passport locale={locale} passport={passport} />)
+          : view === "cv" ? <CvView locale={locale} profile={profile} passport={passport} evidence={evidence} prefs={prefs} updatePrefs={updatePrefs} />
+          : <Dashboard locale={locale} profile={profile} passport={passport} readiness={readiness} evidence={evidence} dna={dna} />}
+      </main>
+    </ApprovedCareerShell>;
+  }
   return (
     <main className="career-app" dir={ar ? "rtl" : "ltr"}>
       <PlatformNav locale={locale} />
       <CareerLinks locale={locale} />
-      {view === "edit" ? (
-        <CareerEditor locale={locale} profile={profile} save={save} />
-      ) : view === "skills" ? (
-        <Passport locale={locale} passport={passport} />
-      ) : view === "skill" && selectedSkill ? (
-        <SkillDetail
-          locale={locale}
-          result={passport.find((s) => s.skillId === selectedSkill)!}
-          evidence={evidence.filter((e) => e.skillId === selectedSkill)}
-        />
-      ) : view === "cv" ? (
-        <CvView
-          locale={locale}
-          profile={profile}
-          passport={passport}
-          evidence={evidence}
-          prefs={prefs}
-          updatePrefs={updatePrefs}
-        />
-      ) : view === "employer" ? (
-        <TalentView
-          locale={locale}
-          profile={profile}
-          passport={passport}
-          readiness={readiness}
-          evidence={evidence}
-          preview
-        />
-      ) : view === "public" ? (
-        <PublicView
-          locale={locale}
-          profile={profile}
-          passport={passport}
-          readiness={readiness}
-          evidence={evidence}
-          slug={slug ?? ""}
-        />
+      {view === "employer" ? (
+        <TalentView locale={locale} profile={profile} passport={passport} readiness={readiness} evidence={evidence} preview />
       ) : (
-        <Dashboard
-          locale={locale}
-          profile={profile}
-          passport={passport}
-          readiness={readiness}
-          evidence={evidence}
-          dna={dna}
-        />
+        <PublicView locale={locale} profile={profile} passport={passport} readiness={readiness} evidence={evidence} slug={slug ?? ""} />
       )}
     </main>
   );
@@ -618,7 +592,7 @@ function SkillRow({ locale, result }: { locale: Locale; result: SkillResult }) {
       href={`/${locale}/career-profile/skills/${result.skillId}`}
     >
       <span className={result.status}>
-        <Check />
+        {result.status === "unassessed" ? <span aria-hidden="true">—</span> : <Check aria-hidden="true" />}
       </span>
       <div>
         <b>{skillCatalog[result.skillId].label[locale]}</b>
@@ -655,10 +629,11 @@ function Passport({
           )}
         </p>
       </section>
-      <div className="passport-legend">
+      <div className="passport-legend bw-passport-summary">
         {(["unassessed", "practiced", "demonstrated", "verified"] as const).map(
           (id) => (
             <span className={id} key={id}>
+              <strong className="bw-passport-count">{passport.filter((skill) => skill.status === id).length}</strong>
               {statusCopy[id][locale]}
               <small>
                 {id === "verified"
@@ -669,7 +644,7 @@ function Passport({
           ),
         )}
       </div>
-      <section className="career-panel passport-list">
+      <section className="career-panel passport-list bw-passport-grid">
         {passport.map((s) => (
           <SkillRow key={s.skillId} locale={locale} result={s} />
         ))}
@@ -754,7 +729,9 @@ function SkillDetail({
                     {e.source} · {e.assessmentIntegrity}
                   </small>
                 </div>
-                <dl>
+                {isFoundationCompletion(e) ? (
+                  <p>{say("Accepted practice completion · no independent score recorded", "إتمام تدريبي مقبول · لا توجد درجة مستقلة مسجلة")}</p>
+                ) : <dl>
                   <div>
                     <dt>{say("Accuracy", "الدقة")}</dt>
                     <dd>{e.accuracy}%</dd>
@@ -785,7 +762,13 @@ function SkillDetail({
                     </dt>
                     <dd>{e.hintsUsed}</dd>
                   </div>
-                </dl>
+                </dl>}
+                {(() => {
+                  const reference = constructionReference(e.activityId.split("/").at(-1) ?? "");
+                  return reference ? <p><a href={reference.url} target="_blank" rel="noreferrer">
+                    {say("Topic reference", "مرجع الموضوع")}: {reference.label}
+                  </a></p> : null;
+                })()}
                 {e.rationaleEn && (
                   <div className="evidence-rationale">
                     <b>

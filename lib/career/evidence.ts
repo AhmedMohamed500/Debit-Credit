@@ -4,6 +4,7 @@ import {
   type FirstDayDocumentId,
 } from "@/lib/campaign/first-day";
 import { roleCatalog, skillIds } from "./catalog";
+import { isFoundationCompletion } from "./foundation-practice";
 import type {
   RoleId,
   RoleReadiness,
@@ -224,7 +225,9 @@ export function calculateSkill(
   all: SkillEvidence[],
 ): SkillResult {
   const records = all.filter((e) => e.skillId === skillId),
+    assessed = records.filter((e) => !isFoundationCompletion(e)),
     activities = new Set(records.map((e) => e.activityId)),
+    assessedActivities = new Set(assessed.map((e) => e.activityId)),
     qualifies = (e: SkillEvidence) =>
       e.missionId === "student-unit1"
         ? e.accuracy === 100 &&
@@ -239,7 +242,7 @@ export function calculateSkill(
             e.hintsUsed <= 1 &&
             (e.performance?.investigation ?? 0) >= 80 &&
             (e.performance?.accountingJudgment ?? 0) >= 80,
-    successful = new Set(records.filter(qualifies).map((e) => e.activityId)),
+    successful = new Set(assessed.filter(qualifies).map((e) => e.activityId)),
     verified = records.some(
       (e) =>
         e.source === "verified_assessment" &&
@@ -258,7 +261,7 @@ export function calculateSkill(
     };
   let total = 0,
     weight = 0;
-  for (const e of records) {
+  for (const e of assessed) {
     const w = 1 + (e.difficulty - 1) * 0.25;
     const value =
       e.accuracy * 0.55 +
@@ -272,15 +275,15 @@ export function calculateSkill(
     weight += w;
   }
   const score =
-    activities.size < 2
+    assessedActivities.size < 2
       ? null
       : Math.round(
           Math.min(
             100,
-            total / weight + Math.min(6, (activities.size - 1) * 2),
+            total / weight + Math.min(6, (assessedActivities.size - 1) * 2),
           ),
         );
-  const introductoryPhaseBOnly = records.every(
+  const introductoryPhaseBOnly = assessed.every(
       (e) =>
         (e.projectionVersion === 2 || e.missionId === "student-unit1") &&
         e.difficulty === 1,
@@ -292,11 +295,11 @@ export function calculateSkill(
         ? "demonstrated"
         : "practiced";
   const confidence =
-    activities.size < 2
+    assessedActivities.size < 2
       ? "insufficient"
-      : activities.size < 4
+      : assessedActivities.size < 4
         ? "developing"
-        : activities.size < 7
+        : assessedActivities.size < 7
           ? "strong"
           : "extensive";
   return {

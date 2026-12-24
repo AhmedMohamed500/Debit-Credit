@@ -1,0 +1,169 @@
+.bw-world{--bw-navy:#0a2239;--bw-gold:#f5c55c;--bw-mute:#c2cfdd;display:grid;gap:15px;width:min(100%,1500px);margin:0 auto;padding:clamp(10px,2vw,24px);color:#f8fbff;font-family:inherit;box-sizing:border-box;background:#071b2c;border-radius:14px}
+.bw-world *{box-sizing:border-box}
+.bw-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:1px 4px}
+.bw-header p{margin:0;color:var(--bw-gold);font-size:12px;font-weight:700}
+.bw-header h1{margin:0;color:#fff;font-size:clamp(23px,3vw,40px);font-weight:900;line-height:1.25}
+.bw-count{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.bw-count>span{display:grid;text-align:center;align-content:center;padding:7px 12px;background:#112c47;border:1px solid #314b64;border-radius:9px;min-width:100px}
+.bw-count bdi{font-size:clamp(16px,2vw,25px);color:var(--bw-gold);font-weight:900}
+.bw-count small{color:#e2edf7;font-size:11px;line-height:1.45}
+.bw-scene{position:relative;background:#d4a063 url('/build-world/desert.webp') center/100% 100% no-repeat;aspect-ratio:16/9;isolation:isolate;border-radius:12px;border:1px solid #8d692e;overflow:hidden}
+.bw-scene-caption,.bw-scenebadge{position:absolute;z-index:9;top:12px;background:#071b2ce8;color:white;border:1px solid #e2b85e;border-radius:8px;padding:7px 12px;font-weight:800;font-size:clamp(10px,1.2vw,15px);max-width:46%;line-height:1.4}
+.bw-scenebadge{inset-inline-start:12px}.bw-scene-caption{inset-inline-end:12px}
+.bw-plots{list-style:none!important;margin:0!important;padding:0!important;position:absolute;inset:0;direction:ltr}
+.bw-plot{position:absolute;top:var(--bw-y);left:var(--bw-x);width:20%;height:35%;transform:translate(-50%,-66%);z-index:2}
+.bw-plot:nth-child(-n+4){z-index:3}
+.bw-site-button{position:relative;display:block;width:100%;height:100%;padding:0;cursor:pointer;background:none!important;border:0!important;color:white!important;outline-offset:1px;border-radius:10px}
+.bw-site-button:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 6px #123c67}
+.bw-parcel{position:absolute;left:7%;right:7%;bottom:22%;height:32%;background:#e1bf8650;border:2px dashed #fff3c7;transform:perspective(500px) rotateX(46deg) rotateZ(-1deg);border-radius:9px;box-shadow:0 1px 9px #50310e55}
+.bw-site-button[aria-pressed=true] .bw-parcel,.bw-plot[data-state=current] .bw-parcel{border-color:#ffedaa;box-shadow:0 0 18px #ffcb45a0;background:#ffcf6233}
+.bw-building{position:absolute;width:100%;height:100%;left:0;bottom:10%;background-image:url('/build-world/buildings.webp');background-size:400% 200%;background-position:var(--bw-sprite-x) var(--bw-sprite-y);background-repeat:no-repeat;clip-path:inset(var(--bw-reveal) 0 0 0);filter:drop-shadow(0 5px 3px #3e25054d);transition:clip-path .7s ease}
+.bw-scaffolding{position:absolute;bottom:28%;left:20%;height:23%;width:60%;border:1px dashed #ffe19b;background:repeating-linear-gradient(90deg,transparent 0 17px,#68501d90 17px 19px);opacity:.7}
+.bw-marker{display:grid;place-items:center;position:absolute;left:50%;bottom:36%;transform:translateX(-50%);border-radius:50%;width:clamp(26px,4.5vw,58px);aspect-ratio:1;background:#102b49;border:2px solid #e9d5a6;color:white;font-weight:900;font-size:clamp(13px,2.3vw,30px);box-shadow:0 4px 8px #1c120b8a;z-index:5}
+.bw-plot[data-state=current] .bw-marker{background:linear-gradient(#ffeeb1,#ecac27);color:#172336;border-color:#fff2c4;box-shadow:0 0 14px #ffcb4e,0 4px 8px #1c120b8a}
+.bw-plot[data-state=done] .bw-marker{background:#166a47;border-color:#d5f7d9}
+.bw-site-button[aria-pressed=true] .bw-marker{outline:2px solid #fff;outline-offset:3px}
+.bw-plot[data-progress]:not([data-progress="0"]) .bw-marker{bottom:56%}
+.bw-map-label{display:block;position:absolute;left:50%;bottom:3%;transform:translateX(-50%);max-width:112%;width:max-content;direction:inherit;text-align:center;background:#0a263fea;border:1px solid #d5b05b;color:white;border-radius:7px;padding:3px 7px;font-weight:800;font-size:clamp(9px,1.1vw,15px);line-height:1.2;z-index:6}
+.bw-map-label small{display:block;color:#ffe5a7;font-size:.8em;margin-top:3px}
+.bw-legend{display:flex;gap:12px;position:absolute;bottom:10px;inset-inline-start:10px;background:#071b2ceb;color:white;border-radius:8px;padding:7px 10px;font-size:11px;z-index:8}
+.bw-legend span{display:flex;align-items:center;gap:5px}.bw-legend i{display:block;width:9px;height:9px;border-radius:50%}.bw-gold-dot{background:#edb63f}.bw-green-dot{background:#3eb47a}.bw-neutral-dot{background:#70829b}
+.bw-details{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:13px;align-items:start}
+.bw-task-card,.bw-career{box-sizing:border-box;background:linear-gradient(145deg,#102d46,#0b2035);border:1px solid #385675;padding:clamp(12px,2vw,20px);border-radius:12px;min-width:0;color:#f8fbff}
+.bw-task-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.bw-task-heading small{color:var(--bw-gold);font-weight:700;font-size:12px}
+.bw-task-heading h2,.bw-career h2{color:#fff;font-size:clamp(17px,2vw,24px);margin:4px 0 7px;line-height:1.35}
+.bw-percent{font-size:22px;color:var(--bw-gold);font-weight:900}.bw-meter{height:8px;border-radius:8px;background:#31465d;overflow:hidden;margin:6px 0}.bw-meter i{display:block;background:linear-gradient(90deg,#b68028,#ffe194);height:100%;border-radius:inherit}
+.bw-task-intro,.bw-career p,.bw-privacy{color:#d0deea;font-size:13px;line-height:1.65;margin:9px 0}
+.bw-missions{padding:0!important;margin:10px 0!important;list-style:none!important;display:grid;gap:6px;max-height:280px;overflow:auto;overscroll-behavior:contain}
+.bw-missions li>a,.bw-missions li>div{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;background:#122d46;border:1px solid #31506a;border-radius:7px;color:#d9e4ef;text-decoration:none;font-size:13px}
+.bw-missions li>a:focus-visible,.bw-career a:focus-visible,.bw-cta:focus-visible{outline:2px solid #ffdc88;outline-offset:2px}
+.bw-missions li[data-next=true]>a{border-color:var(--bw-gold);color:#fff}.bw-missions li[data-done=true] .bw-task-number{color:#b7ffd3;background:#195b46}
+.bw-task-number{display:grid;place-items:center;border-radius:50%;width:24px;height:24px;background:#28445e;color:#fff;font-weight:800}.bw-missions small{color:#c5d0df;font-size:10px;font-weight:600}
+.bw-reference{font-size:12px;color:#cbd8e6}.bw-reference a{color:#ffdf8a;text-decoration:underline;overflow-wrap:anywhere}.bw-reference small{display:block;margin-top:4px}
+.bw-cta{display:block;width:100%;padding:10px;text-align:center;background:linear-gradient(#fff0b2,#efb53f);color:#142135!important;border:1px solid #ffe2a1;border-radius:10px;font-weight:900;text-decoration:none}
+.bw-locked,.bw-guest-note{background:#081a2b;color:#e1eaf2!important;border:1px solid #3c546a;border-radius:9px;padding:10px;margin:8px 0;font-size:13px}
+.bw-career-links{display:grid;gap:7px;margin:11px 0}.bw-career-links>a{padding:10px;text-align:center;background:#163c58;border:1px solid #54708b;border-radius:8px;color:#fff!important;text-decoration:none;font-weight:700;font-size:13px}
+.bw-career-links>a:nth-child(2){background:#f5c55e;color:#12263b!important;border-color:#fee5a0}
+.bw-skills-list{display:grid;gap:5px}.bw-skills-list a{display:flex;align-items:center;gap:9px;padding:8px;background:#142e45;border-radius:7px;text-decoration:none;color:white}.bw-skill-tick{color:#a8f5c3;font-size:19px}.bw-skills-list small{display:block;color:#d2e2ee;font-size:11px}.bw-skills-list b{font-size:13px}
+.bw-career .career-loading{min-height:0;background:transparent;color:white;padding:0!important;margin:0;display:block;font-size:12px}
+.bw-privacy{display:block;font-size:11px}
+.bw-journey-entry{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid #516d87;padding:16px;border-radius:12px;background:#102b45;color:white}
+.bw-journey-entry a{background:#f4c45c;color:#172438;border-radius:8px;padding:10px 16px;text-decoration:none;font-weight:800;flex:none}
+.bw-student-page{padding:12px 0 32px;background:#071b2c;min-height:calc(100vh - 74px)}
+.bw-student-page>.journey-beta-feedback{max-width:1200px;margin:15px auto;padding:12px}
+@media (max-width:768px){.bw-world{gap:10px;padding:10px;border-radius:0}.bw-header{display:grid;gap:8px}.bw-count{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.bw-count>span{min-width:0;padding:6px 4px}.bw-count small{font-size:10px}.bw-scene{aspect-ratio:1.5}.bw-map-label{display:none}.bw-plot{width:22%;height:38%}.bw-site-button{min-height:44px}.bw-scene-caption,.bw-scenebadge{font-size:10px;top:6px;padding:5px;max-width:47%}.bw-scenebadge{inset-inline-start:6px}.bw-scene-caption{inset-inline-end:6px}.bw-legend{font-size:9px;padding:5px;gap:6px;bottom:5px;inset-inline-start:5px}.bw-details{grid-template-columns:1fr}.bw-missions{max-height:240px}.bw-journey-entry{flex-wrap:wrap}.bw-task-heading small{font-size:11px}}
+@media (prefers-reduced-motion:reduce){.bw-world *{transition:none!important;animation:none!important}}
+.bw-student-page .ag-journey-options{max-width:1450px;margin:12px auto;padding:0 24px;color:#f6f9fd;display:grid;gap:7px}.bw-student-page .ag-journey-options details{background:#102c44;border:1px solid #46627b;border-radius:9px;padding:10px 14px}.bw-student-page .ag-journey-options summary{cursor:pointer;font-weight:700}.bw-student-page .ag-journey-options a{color:#ffe29b}.bw-student-page .ag-journey-options li{margin:6px 0}.bw-student-page .ag-journey-options p{font-size:13px}
+
+/* Keep the site markers clear of the two captions on small screens. */
+@media (max-width: 600px) {
+  .bw-scene-caption, .bw-scenebadge {
+    top: 4px;
+    padding: 3px 5px;
+    font-size: 9px;
+    line-height: 1.2;
+  }
+  .bw-plot { top: calc(var(--bw-y) + 5%); }
+  .bw-plot[data-progress]:not([data-progress="0"]) .bw-marker { bottom: 42%; }
+  .bw-student-page .ag-journey-options { padding-inline: 10px; }
+}
+@media (max-width: 380px) {
+  .approved-game-shell .platform-nav:not(.marketing-nav):has(+ .bw-student-page, + div > .bw-student-page) .platform-brand {
+    gap: 4px;
+  }
+  .approved-game-shell .platform-nav:not(.marketing-nav):has(+ .bw-student-page, + div > .bw-student-page) .platform-brand b {
+    font-size: 12px;
+  }
+  .platform-nav:has(+ .bw-student-page, + div > .bw-student-page) .theme-toggle button {
+    width: 23px;
+    min-width: 0;
+    padding: 3px;
+  }
+  .approved-game-shell .platform-nav:not(.marketing-nav):has(+ .bw-student-page, + div > .bw-student-page) .ag-brand-bars { display: none; }
+  .bw-student-page .ag-journey-options { grid-template-columns: 1fr; }
+}
+
+
+/* V11.1: a game canvas, not a narrow content article. Keep scope local to the journey. */
+.bw-student-page.open-access { display:block; padding:0 0 30px; }
+.bw-student-page { padding-inline:0; }
+.bw-world { width:100%; max-width:none; padding:clamp(10px,1.4vw,26px); grid-template-columns:minmax(0,1fr) minmax(300px,24vw); grid-template-areas:"hud hud" "map tasks" "career career"; align-items:start; border-radius:0; gap:14px; }
+.bw-header { grid-area:hud; }
+.bw-scene { grid-area:map; min-width:0; width:100%; align-self:start; }
+.bw-details { display:contents; }
+.bw-task-card { grid-area:tasks; padding:14px; scroll-margin-top:90px; }
+.bw-career { grid-area:career; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:8px 24px; }
+.bw-career h2,.bw-career p,.bw-career-links,.bw-privacy { margin:0; }
+.bw-career h2,.bw-career .bw-privacy { grid-column:1/-1; }
+.bw-career-links { grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); }
+.bw-world .bw-plots li,.bw-world .bw-missions li { margin:0!important; }
+.bw-world .bw-missions { max-height:none; overflow:visible; }
+.bw-world .bw-task-heading h2 { margin:4px 0 7px; font-size:clamp(17px,1.5vw,23px); }
+.bw-world .bw-task-intro { margin:10px 0; }
+.bw-world .bw-cta { min-height:46px; display:grid; place-items:center; margin:12px 0; }
+.bw-expand { width:100%; padding:9px; cursor:pointer; border:1px solid #567492; color:#f4e1ae; background:#132e48; border-radius:8px; font:inherit; font-size:12px; font-weight:800; }
+.bw-expand:focus-visible { outline:2px solid #ffe8af; outline-offset:2px; }
+.bw-world .bw-building { clip-path:none!important; transition:none; width:100%; height:auto; aspect-ratio:1; bottom:15%; }
+.bw-world .bw-building-stage,.bw-phase-image { background-image:url('/build-world/construction-stages.png'); background-size:400% 400%; background-position:var(--bw-stage-x) var(--bw-stage-y); background-repeat:no-repeat; }
+.bw-world .bw-building-finished,.bw-phase-finished { background-image:url('/build-world/buildings.webp'); background-size:400% 200%; background-position:var(--bw-sprite-x) var(--bw-sprite-y); }
+.bw-world .bw-plot[data-progress]:not([data-progress="0"]) .bw-marker { bottom:67%; width:clamp(22px,3vw,44px); font-size:clamp(12px,1.6vw,24px); }
+.bw-world .bw-map-label { direction:rtl; font-size:clamp(10px,1vw,14px); max-width:110%; }
+.bw-world[dir=ltr] .bw-map-label { direction:ltr; }
+.bw-world .bw-plot[data-state=current] { z-index:5; }
+.bw-new-tag { position:absolute; z-index:8; top:0; left:50%; transform:translateX(-50%); white-space:nowrap; background:#f8d27b; color:#102a42; border-radius:18px; font-size:12px; font-weight:900; padding:4px 12px; }
+.bw-plot[data-new=true] .bw-building { animation:bw-build-arrive .9s cubic-bezier(.2,.8,.2,1) both; }
+.bw-plot[data-new=true] .bw-parcel { animation:bw-build-glow .85s ease 3 alternate; }
+.bw-phase { display:grid; grid-template-columns: minmax(75px,36%) minmax(0,1fr); align-items:center; gap:10px; min-height:118px; margin:10px 0; border:1px solid #466784; border-radius:10px; padding:7px; background:radial-gradient(ellipse at 25% 50%,#244760,#0b2237); }
+.bw-phase-image { width:100%; aspect-ratio:1; filter:drop-shadow(0 6px 5px #0005); }
+.bw-phase>div:last-child { display:grid; gap:5px; }
+.bw-phase strong { color:white; font-size:16px; line-height:1.35; }
+.bw-phase small { font-size:11px; color:#e9c873; line-height:1.4; }
+.bw-phase span { color:#cbdbe8; font-size:12px; }
+.bw-phase[data-new=true] { border-color:#f2ca70; animation:bw-build-glow .85s ease 3 alternate; }
+@keyframes bw-build-arrive { from { opacity:0; transform:translateY(-25%) scale(.87); } 65% {opacity:1;transform:translateY(3%) scale(1.03)} to {opacity:1;transform:translateY(0) scale(1)} }
+@keyframes bw-build-glow { from {box-shadow:0 0 0 #f6cf6900} to {box-shadow:0 0 20px #ffd56c80} }
+@media(min-width:901px) and (max-width:1150px) { .bw-world {grid-template-columns:minmax(0,1fr) 300px;} .bw-scenebadge,.bw-scene-caption {font-size:10px;padding:5px;} }
+@media(max-width:900px) {
+ .bw-world {grid-template-columns:minmax(0,1fr); grid-template-areas:"hud" "map" "tasks" "career"; padding:8px;gap:8px;}
+ .bw-header {display:grid;gap:6px;}
+ .bw-count {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+ .bw-count>span {min-width:0;padding:6px 4px;}
+ .bw-count small {font-size:10px;}
+ .bw-scene {aspect-ratio:1.5;}
+ .bw-world .bw-map-label {display:block;font-size:clamp(8px,1.9vw,12px);max-width:100%;padding:2px 3px;bottom:0;}
+ .bw-world .bw-map-label small {font-size:.9em;}
+ .bw-world .bw-plot {width:23%;height:39%;}
+ .bw-world .bw-marker {width:clamp(22px,5vw,42px); font-size:clamp(12px,3vw,20px);}
+ .bw-world .bw-plot[data-progress]:not([data-progress="0"]) .bw-marker {bottom:65%;}
+ .bw-world .bw-scene-caption,.bw-world .bw-scenebadge {font-size:9px;top:5px;padding:4px;}
+ .bw-world .bw-career {display:grid;grid-template-columns:1fr;gap:8px;}
+ .bw-world .bw-career-links {grid-template-columns:1fr;}
+ .bw-phase {grid-template-columns:minmax(75px,30%) 1fr;}
+ .bw-task-card {padding:12px;}
+}
+@media(max-width:400px){.bw-world .bw-map-label{font-size:8px}.bw-world .bw-scenebadge,.bw-world .bw-scene-caption{font-size:8px}.bw-world .bw-legend{bottom:3px;font-size:8px}}
+@media(prefers-reduced-motion:reduce) { .bw-world * { animation:none!important; transition:none!important; } }
+.bw-next-building { background:#1b5846; color:#e0ffef; border-color:#76c99f; margin:0 0 8px; min-height:42px; }
+
+/* Keep each building and its status inside its own plot, including at 320px. */
+.bw-world .bw-plot { height: 27%; }
+.bw-world .bw-building { width: 82%; left: 9%; bottom: 16%; }
+.bw-world .bw-plot[data-progress]:not([data-progress="0"]) .bw-marker {
+  left: 12%;
+  bottom: 49%;
+}
+.bw-world .bw-new-tag { top: 2%; font-size: clamp(8px, 1vw, 12px); padding: 2px 5px; }
+.bw-world .bw-map-label { bottom: 0; }
+@media (max-width: 900px) {
+  .bw-world .bw-plot { height: 29%; }
+  .bw-world .bw-map-label { line-height: 1.1; }
+  .bw-world .bw-marker { bottom: 48%; }
+  .bw-world .bw-plot[data-progress]:not([data-progress="0"]) .bw-marker { bottom: 50%; }
+  .bw-world .bw-building { width: 70%; left: 15%; bottom: 22%; }
+}
+@media (max-width: 480px) {
+  .bw-world .bw-scene { aspect-ratio: 1.28; }
+  .bw-world .bw-map-label { padding-inline: 2px; }
+  .bw-world .bw-new-tag { top: 0; }
+  .bw-world .bw-plot[data-new="true"] .bw-marker { bottom: 41%; }
+}

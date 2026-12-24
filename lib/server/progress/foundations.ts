@@ -11,6 +11,7 @@ import {
 } from "@/lib/bootcamp/engine";
 import { db, serial, json } from "../db/client";
 import { HttpError } from "../security/http";
+import { saveAutomaticCloudCv } from "../profiles/cv";
 export const foundationCommand = z
   .object({
     commandId: z.string().uuid(),
@@ -128,6 +129,7 @@ export async function submitFoundation(
           data: json({ practiceOnly: true, missionId: input.missionId }),
         },
       });
+      await saveAutomaticCloudCv(tx, userId);
     }
     return {
       data: next,

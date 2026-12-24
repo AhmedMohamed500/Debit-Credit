@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     publicRoutes.map((route) => ({
       url: `${base}/${locale}${route}`,
       changeFrequency: "weekly" as const,
-      priority: route === "" ? 1 : 0.8,
+      priority: route === "/landing" ? 1 : 0.8,
     })),
   );
 }

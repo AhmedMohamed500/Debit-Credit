@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { db, json, type Transaction } from "../db/client";
 import { normalizeSnapshot } from "../migration/snapshots";
 import { buildCv } from "@/lib/career/cv";
+import { foundationPracticeEvidence } from "@/lib/career/foundation-practice";
 import { compactCv } from "@/lib/career/compact-cv";
 import { scoreCvReadiness } from "@/lib/career/ats";
 import {
@@ -20,7 +21,7 @@ import { refreshDiscovery } from "../talent/service";
 
 // Private derived snapshot, never used as a competition outcome or hiring proof.
 export async function deriveAccountCv(
-  tx: Pick<Transaction, "cloudProgress" | "skillEvidenceCloud">,
+  tx: Pick<Transaction, "cloudProgress" | "skillEvidenceCloud" | "acceptedOutcome">,
   userId: string,
   requestedRole?: string | null,
 ) {
@@ -73,6 +74,11 @@ export async function deriveAccountCv(
   const role = Object.hasOwn(roleCatalog, preferred)
     ? (preferred as keyof typeof roleCatalog)
     : "junior-accountant";
+  const foundationOutcomes = await tx.acceptedOutcome.findMany({
+    where: { userId, domain: "foundations" },
+    select: { outcomeKey: true, domain: true, data: true, createdAt: true },
+  });
+  const foundations = foundationPracticeEvidence(userId, foundationOutcomes);
   const recorded = migrateSkillEvidence(
     evidenceRows.map((item) => item.data),
   ).filter((item) => item.localCandidateId === userId);
@@ -84,7 +90,7 @@ export async function deriveAccountCv(
     : [];
   const evidence = [
     ...new Map(
-      [...projected, ...recorded].map((item) => [item.evidenceId, item]),
+      [...projected, ...foundations, ...recorded].map((item) => [item.evidenceId, item]),
     ).values(),
   ];
   const passport = calculatePassport(evidence);

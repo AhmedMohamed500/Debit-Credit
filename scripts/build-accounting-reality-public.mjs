@@ -105,17 +105,32 @@ for (const locale of ["ar", "en"]) {
 <title>${title} | Debit &amp; Credit</title><link rel="stylesheet" href="/owner-landing.css"></head>
 <body><div id="marketing-landing">${renderLanding(locale)}</div><script defer src="/landing.js"></script></body></html>`);
 }
+// Default: all public demo home aliases lead to the SAME self-contained
+// landing. Opt into the integrated canonical landing only AFTER its live
+// AR+EN guest flow is verified. Never redirect accounting-reality practice.
+const configuredOrigin = process.env.CANONICAL_LANDING_ORIGIN?.trim();
+const canonicalOrigin = configuredOrigin ? new URL(configuredOrigin) : null;
+if (canonicalOrigin && (canonicalOrigin.origin !== "https://debit-credit-nine.vercel.app" || canonicalOrigin.pathname !== "/" || canonicalOrigin.search || canonicalOrigin.hash)) {
+  throw new Error("CANONICAL_LANDING_ORIGIN must be the approved official root");
+}
+const landingDestination = (locale) =>
+  canonicalOrigin ? `${canonicalOrigin.origin}/${locale}/landing` : `/landing/${locale}/`;
+const redirects = [
+  { source: "/", destination: landingDestination("ar"), permanent: false },
+  ...["ar", "en"].flatMap(locale => [
+    { source: `/${locale}`, destination: landingDestination(locale), permanent: false },
+    { source: `/${locale}/`, destination: landingDestination(locale), permanent: false },
+    ...(canonicalOrigin ? [
+      { source: `/landing/${locale}`, destination: landingDestination(locale), permanent: false },
+      { source: `/landing/${locale}/`, destination: landingDestination(locale), permanent: false },
+    ] : []),
+  ]),
+];
 await writeFile(join(root, "vercel.json"), JSON.stringify({
   framework: null,
   buildCommand: null,
   installCommand: null,
   outputDirectory: ".",
-  redirects: [
-    { source: "/", destination: "https://debit-credit-nine.vercel.app/ar", permanent: false },
-    { source: "/ar", destination: "https://debit-credit-nine.vercel.app/ar", permanent: false },
-    { source: "/ar/", destination: "https://debit-credit-nine.vercel.app/ar", permanent: false },
-    { source: "/en", destination: "https://debit-credit-nine.vercel.app/en", permanent: false },
-    { source: "/en/", destination: "https://debit-credit-nine.vercel.app/en", permanent: false },
-  ],
+  redirects,
 }, null, 2) + "\n");
 console.log(root);

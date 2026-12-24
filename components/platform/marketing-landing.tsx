@@ -6,7 +6,7 @@ import { LandingQuestions } from "./landing-value";
 import { LandingShowcases } from "./landing-v3";
 
 const official = "https://debit-credit-nine.vercel.app";
-const firstMission = "/bootcamp?mission=business-world&practice=free";
+const firstMission = "/journey";
 const demo = "/bootcamp/accounting-reality";
 
 export function MarketingLanding({ locale, standalone = false }: { locale: Locale; standalone?: boolean }) {
@@ -20,7 +20,7 @@ export function MarketingLanding({ locale, standalone = false }: { locale: Local
   const employer = route(standalone ? "/employers" : "/employers/demo");
   const competition = route("/competition");
   const city = route("/account-guide");
-  const switchLanguage = standalone ? `/landing/${ar ? "en" : "ar"}/` : ar ? "/en" : "/ar";
+  const switchLanguage = standalone ? `/landing/${ar ? "en" : "ar"}/` : `/${ar ? "en" : "ar"}/landing`;
 
   const nav = [
     ["#home", t("الرئيسية", "Home")],

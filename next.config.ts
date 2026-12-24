@@ -5,6 +5,11 @@ const config: NextConfig = {
   agentRules: false,
   // Keep page-data generation within the memory budget of local/CI builders.
   experimental: { cpus: 2 },
+  async redirects() {
+    return [
+      { source: "/landing/:locale(ar|en)", destination: "/:locale/landing", permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: "/:locale/employer/:path*", headers: [ { key: "Cache-Control", value: "private, no-store, max-age=0" }, { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }, { key: "Referrer-Policy", value: "no-referrer" } ] },

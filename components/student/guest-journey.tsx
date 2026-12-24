@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { PlatformNav } from "@/components/platform/platform-nav";
-import { GuestCityMap } from "@/components/platform/approved-game-ui";
+import { ConstructionWorld } from "./construction-world";
 import { BrowserBootcampRepository } from "@/lib/bootcamp/repository";
 import { completedFirstShiftMissionIds } from "@/lib/campaign/first-shift-hub";
 import { useGame } from "@/lib/campaign/store";
@@ -48,9 +48,9 @@ export function GuestJourney({ locale }: { locale: Locale }) {
   return <>
     <PlatformNav locale={locale} />
     <div>
-      <main className="cloud-page open-access ag-guest-journey" data-guest-journey>
-        <section className="cloud-card" id="free-practice">
-          <GuestCityMap journey={journey} locale={locale} />
+      <main className="bw-student-page open-access" data-guest-journey>
+        <section id="free-practice">
+          <ConstructionWorld journey={journey} locale={locale} guest />
           <div className="ag-journey-options">
           <details>
             <summary>{say("Save future work to an account", "احفظ تقدمك القادم على حسابك")}</summary>

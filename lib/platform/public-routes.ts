@@ -1,7 +1,7 @@
 // Canonical public destinations, not compatibility redirects or private/noindex pages.
 // Each entry must have a physical App Router page; guarded by organization tests.
 export const publicRoutes = [
-  "",
+  "/landing",
   "/pricing",
   "/onboarding",
   "/bootcamp",

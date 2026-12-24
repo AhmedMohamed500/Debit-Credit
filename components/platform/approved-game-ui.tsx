@@ -1,6 +1,8 @@
 import Link from "next/link";
+import "@/app/construction-world.css";
+import { ConstructionWorld } from "@/components/student/construction-world";
 import { BookOpen, Check, Clock3, FileText, Folder, Layers3, Map as MapIcon, Play, Target, TrendingUp } from "lucide-react";
-import { GamingRail, gamingShortcuts, journeyIcons } from "./final-gaming-shell";
+import { GamingRail, gamingShortcuts } from "./final-gaming-shell";
 import { accountLearningGuide } from "@/data/account-learning-guide";
 import { lifecycles } from "@/lib/accounting/lifecycle-cases";
 import { bootcampMissionIds, bootcampMissions } from "@/lib/bootcamp/catalog";
@@ -61,21 +63,10 @@ export function GameDashboard({ locale, guest, journey, pending, activities }: {
         <Icon aria-hidden /><dd>{value}</dd><dt>{ar ? arabic : english}</dt>
       </div>)}
     </dl>
-    <section className="fg-journey-map" aria-label={say("Accounting journey map", "خريطة الرحلة المحاسبية")}>
-      <h2><MapIcon aria-hidden />{say("My accounting journey", "رحلتي المحاسبية")}</h2>
-      <ol aria-label={say("Eight accounting level destinations", "مباني المستويات الثمانية")}>
-        {learningStages.map((level, index) => {
-          const Icon = journeyIcons[index];
-          return <li key={level.id} data-state={level.status}>
-            <Link href={level.implemented ? journeyActivity(level.route, guest) : `/${locale}/journey`}
-              title={level.statusReason[locale]} aria-current={level.status === "current" ? "step" : undefined}>
-              <Icon aria-hidden /><b>{level.done ? <Check aria-label={say("Completed", "مكتمل")} /> : level.number}</b>
-              <span>{level.number === 8 ? say("First Shift", "أول يوم عمل") : level.title[locale]}</span>
-              {!level.implemented && <small>{level.detail}</small>}
-            </Link>
-          </li>;
-        })}
-      </ol>
+    <section className="bw-journey-entry" aria-label={say("Build your company", "ابنِ شركتك")}>
+      <div><h2>{say("Build your company", "ابنِ شركتك من الصفر")}</h2>
+      <p>{say("Your accepted missions turn the desert into a business.", "كل مهمة مكتملة تبني جزءًا من شركتك.")}</p></div>
+      <Link href={`/${locale}/journey`}>{say("Open my company", "افتح شركتي")}</Link>
     </section>
     <nav className="fg-shortcuts" aria-label={say("Training destinations", "وجهات التدريب")}>
       {gamingShortcuts.map(([route, Icon, arabic, english, detailAr, detailEn, color]) => <Link key={route} href={`/${locale}${route}`} data-tone={color}>
@@ -155,21 +146,5 @@ export function JourneyProgress({ journey, locale, guest }: {
 }
 
 export function GuestCityMap({ journey, locale }: { journey: ReturnType<typeof studentJourney>; locale: Locale }) {
-  const ar = locale === "ar";
-  return <div className="ag-city-map">
-    <header><MapIcon aria-hidden /><h1>{ar ? "رحلتي المحاسبية" : "My accounting journey"}</h1><span lang="en">Season 01: The Beginning</span></header>
-    <JourneyProgress journey={journey} locale={locale} guest />
-    <div className="ag-city-canvas">
-    <ol aria-label={ar ? "مباني المستويات الثمانية" : "Eight accounting level destinations"}>
-      {journey.learningStages.map((level) => <li key={level.id} data-current={level.status === "current"}>
-        <Link href={level.implemented ? journeyActivity(level.route, true) : "#ag-level-status"}
-          aria-current={level.status === "current" ? "step" : undefined}>
-          <b>{level.number}</b><span>{level.title[locale]}</span><small><bdi>{level.detail}</bdi></small>
-        </Link>
-      </li>)}
-    </ol>
-    </div>
-    {journey.learningStages.some((level) => !level.implemented) &&
-      <p id="ag-level-status">{ar ? "المستويات قيد التطوير لا تُحتسب ضمن إتمام التدريب." : "Levels in development do not count toward training completion."}</p>}
-  </div>;
+  return <ConstructionWorld journey={journey} locale={locale} guest />;
 }

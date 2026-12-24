@@ -36,6 +36,7 @@ vi.mock("@/components/career/profile-photo", () => ({
   ProfilePhoto: () => null,
 }));
 vi.mock("@/lib/cloud/runtime", () => ({
+  cloudUser: () => fixture.identity?.user.id,
   requestJSON: (...args: unknown[]) => fixture.request(...args),
 }));
 vi.mock("@/lib/campaign/store", () => ({
@@ -76,7 +77,7 @@ const setSavedProgress = (
 ) =>
   fixture.request.mockImplementation((route: string) =>
     Promise.resolve(
-      route === "me/progress"
+      route === "me/cv" ? { data: { profile: {}, cv: {}, passport: [], evidence: [] } } : route === "me/progress"
         ? {
             foundations: {
               data: {
@@ -212,11 +213,11 @@ describe("Account-safe student journey guidance", () => {
     render(view());
     expect(
       (
-        await screen.findByRole("link", { name: "Continue training" })
+        await screen.findByRole("link", { name: "Start next mission" })
       ).getAttribute("href"),
     ).toBe("/en/bootcamp?mission=business-world");
     expect(
-      screen.getByLabelText("Eight-level accounting journey map"),
+      screen.getByLabelText("Eight construction plots"),
     ).toBeVisible();
     expect(
       screen.getAllByRole("button", {
@@ -241,7 +242,7 @@ describe("Account-safe student journey guidance", () => {
     render(view());
     await screen.findByRole("alert");
     expect(
-      screen.queryByRole("link", { name: "Continue training" }),
+      screen.queryByRole("link", { name: "Start next mission" }),
     ).toBeNull();
     setSavedProgress([...stepIds], [...bootcampMissionIds]);
     await act(async () =>
@@ -249,13 +250,13 @@ describe("Account-safe student journey guidance", () => {
     );
     expect(
       (
-        await screen.findByRole("link", { name: "Continue training" })
+        await screen.findByRole("link", { name: "Start next mission" })
       ).getAttribute("href"),
     ).toBe("/en/bootcamp/financial-statements?mission=classify-balances");
   });
   it("refreshes next-step guidance after an accepted server task", async () => {
     render(view());
-    await screen.findByRole("link", { name: "Continue training" });
+    await screen.findByRole("link", { name: "Start next mission" });
     setSavedProgress([...stepIds], [...bootcampMissionIds]);
     await act(async () =>
       window.dispatchEvent(new Event("student-progress-changed")),
@@ -263,7 +264,7 @@ describe("Account-safe student journey guidance", () => {
     await waitFor(() =>
       expect(
         screen
-          .getByRole("link", { name: "Continue training" })
+          .getByRole("link", { name: "Start next mission" })
           .getAttribute("href"),
       ).toBe("/en/bootcamp/financial-statements?mission=classify-balances"),
     );
@@ -271,15 +272,15 @@ describe("Account-safe student journey guidance", () => {
   it("does not show previous student's completion during an account switch", async () => {
     setSavedProgress([...stepIds], [...bootcampMissionIds]);
     const result = render(view());
-    await screen.findByRole("link", { name: "Continue training" });
+    await screen.findByRole("link", { name: "Start next mission" });
     const resolves: Array<(value: unknown) => void> = [];
     fixture.request.mockImplementation(
-      () => new Promise((resolve) => resolves.push(resolve)),
+      (route: string) => route === "me/cv" ? Promise.resolve(null) : new Promise((resolve) => resolves.push(resolve)),
     );
     fixture.identity = identity("student-b");
     result.rerender(view());
     expect(
-      screen.queryByRole("link", { name: "Continue training" }),
+      screen.queryByRole("link", { name: "Start next mission" }),
     ).toBeNull();
     expect(screen.getByRole("status").textContent).toContain(
       "Loading your saved account progress",
@@ -297,7 +298,7 @@ describe("Account-safe student journey guidance", () => {
     });
     expect(
       screen
-        .getByRole("link", { name: "Continue training" })
+        .getByRole("link", { name: "Start next mission" })
         .getAttribute("href"),
     ).toBe("/en/bootcamp?mission=business-world");
   });
@@ -308,11 +309,12 @@ describe("Account-safe student journey guidance", () => {
     );
     render(view());
     await screen.findAllByText("Source Documents");
+    fireEvent.click(screen.getByRole("button", { name: /2\. Source Documents/ }));
     expect(
-      screen.getByText("Analyse the equipment purchase").closest("li"),
+      screen.getByText("Equipment purchase").closest("li"),
     ).toHaveAttribute("data-done", "true");
     expect(
-      screen.getByText("Control the source document").closest("li"),
+      screen.getByText("Source-document control").closest("li"),
     ).toHaveAttribute("data-done", "false");
   });
   it("preserves the previously completed levels and offers Level 6 as the next step", async () => {
@@ -327,12 +329,14 @@ describe("Account-safe student journey guidance", () => {
     fixture.gameState = markFirstShiftLedgerReviewed(game);
     setSavedProgress([...stepIds], [...bootcampMissionIds]);
     render(view());
-    await screen.findByText("7/8");
-    expect(screen.getByText(/24\/29 server-accepted tasks/)).toBeVisible();
+    await screen.findByText("7 / 8");
+    expect(screen.getByText("Accepted core missions")).toBeVisible();
+    expect(screen.getByText("First Shift · local")).toBeVisible();
+    expect(screen.getByText("24 / 29")).toBeVisible();
     expect(
-      screen.getByText(/5\/5 local First Shift checkpoints/),
+      screen.getByText("5 / 5"),
     ).toBeVisible();
-    expect(screen.getByRole("link", { name: "Continue training" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Start next mission" })).toHaveAttribute(
       "href", "/en/bootcamp/financial-statements?mission=classify-balances",
     );
   });

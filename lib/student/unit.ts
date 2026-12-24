@@ -244,7 +244,7 @@ export function studentEvidence(
         "debit-credit",
         "journal-entries",
         ...(transaction.id === "inventory"
-          ? ["accounts-payable" as const]
+          ? ["accounts-payable" as const, "inventory-accounting" as const]
           : transaction.id === "service" || transaction.id === "receipt"
             ? ["accounts-receivable" as const]
             : []),

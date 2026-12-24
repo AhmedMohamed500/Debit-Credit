@@ -9,7 +9,7 @@ import { useId, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./theme-provider";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
-import { activityLocation, firstMission, primarySections, sectionFor } from "@/lib/platform/student-navigation";
+import { activityLocation, primarySections, sectionFor } from "@/lib/platform/student-navigation";
 import type { Locale } from "@/types";
 
 const sectionIcons = { home: Home, journey: Route, practice: GraduationCap, competition: Trophy, career: CircleUserRound };
@@ -39,7 +39,7 @@ export function PlatformNav({ locale, marketing = false, gameHeader = false }: {
   const navigationId = useId();
   const toggleId = useId();
   const items = marketing ? [
-    { href: `/${locale}`, Icon: Home, label: ar ? "الرئيسية" : "Home", current: true },
+    { href: `/${locale}/landing`, Icon: Home, label: ar ? "الرئيسية" : "Home", current: true },
     { href: "#features", Icon: Workflow, label: ar ? "المميزات" : "Features" },
     { href: "#journey", Icon: Route, label: ar ? "الرحلة التدريبية" : "Training journey" },
     { href: `/${locale}/competition`, Icon: Trophy, label: ar ? "المنافسة" : "Competition" },
@@ -47,7 +47,7 @@ export function PlatformNav({ locale, marketing = false, gameHeader = false }: {
     { href: `/${locale}/career-profile`, Icon: CircleUserRound, label: ar ? "الملف المهني" : "Career profile" },
     { href: "#employer-discovery", Icon: Building2, label: ar ? "للشركات" : "For companies" },
   ] : primarySections.map(({ id, path, label }) => ({
-    href: `/${locale}${path}`, Icon: sectionIcons[id], label: label[locale], current: active === id,
+    href: `/${locale}${id === "home" && !identity ? "/landing" : path}`, Icon: sectionIcons[id], label: label[locale], current: active === id,
   }));
   return (
     <header className={`platform-nav ${marketing ? "marketing-nav" : ""}`}
@@ -57,7 +57,7 @@ export function PlatformNav({ locale, marketing = false, gameHeader = false }: {
           document.getElementById(marketing ? "landing-menu-toggle" : toggleId)?.focus();
         }
       }}>
-      <Link className="platform-brand" href={`/${locale}${marketing ? "" : "/game"}`}>
+      <Link className="platform-brand" href={`/${locale}${marketing || !identity ? "/landing" : "/game"}`}>
         {marketing ? <i>▂▅▇</i> : <i className="ag-brand-bars" aria-hidden="true"><span /><span /><span /></i>}
         <span><b>Debit & Credit</b><small>by Money Coder</small></span>
       </Link>
@@ -70,11 +70,11 @@ export function PlatformNav({ locale, marketing = false, gameHeader = false }: {
           </Link>
         ))}
         {marketing && <>
-          <Link className="platform-lang" href={`/${ar ? "en" : "ar"}`}><Globe2 aria-hidden="true" />{ar ? "EN" : "ع"}</Link>
+          <Link className="platform-lang" href={`/${ar ? "en" : "ar"}/landing`}><Globe2 aria-hidden="true" />{ar ? "EN" : "ع"}</Link>
           <Link className="marketing-login" href={`/${locale}/login`}>
             <CircleUserRound aria-hidden="true" />{ar ? "تسجيل الدخول" : "Sign in"}
           </Link>
-          <Link className="marketing-start" href={`/${locale}${firstMission}`}>
+          <Link className="marketing-start" href={`/${locale}/journey`}>
             {ar ? "ابدأ أول مهمة محاسبية" : "Start Your First Accounting Mission"}
           </Link>
         </>}

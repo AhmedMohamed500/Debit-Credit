@@ -41,7 +41,7 @@ describe("auth route deployment contract", () => {
       existsSync(path.resolve("app/[locale]/api/auth/[...all]/route.ts")),
     ).toBe(false);
   });
-  it("does not introduce locale middleware/proxy or config rewrites for APIs/assets", () => {
+  it("does not introduce locale middleware/proxy or config rewrites for APIs/assets", async () => {
     // This application uses a validated [locale] layout, not locale middleware.
     // If middleware is deliberately added later, replace this assertion with
     // explicit matcher tests; the HTTP smoke test must keep passing as well.
@@ -52,7 +52,7 @@ describe("auth route deployment contract", () => {
             false,
           );
     expect(nextConfig).not.toHaveProperty("rewrites");
-    expect(nextConfig).not.toHaveProperty("redirects");
+    expect(await nextConfig.redirects?.()).toEqual([{ source: "/landing/:locale(ar|en)", destination: "/:locale/landing", permanent: false }]);
   });
   it.each(["ar", "en"])(
     "resolves actual %s destinations rather than a literal locale",

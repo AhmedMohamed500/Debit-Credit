@@ -38,6 +38,7 @@ vi.mock("@/lib/server/db/client", () => {
         return row;
       }),
     },
+    acceptedOutcome: { findMany: vi.fn(async () => []) },
     skillEvidenceCloud: { findMany: vi.fn(async () => []) },
     cvVersionCloud: {
       findFirst: vi.fn(

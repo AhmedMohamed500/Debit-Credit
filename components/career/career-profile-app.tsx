@@ -8,6 +8,8 @@ import { ProfilePhoto } from "./profile-photo";
 import { AccountCareerData, AccountMemberProfile, type AccountCareerProjection } from "./account-member-profile";
 import { ApprovedCareerShell } from "./approved-career-shell";
 import { CvView } from "./compact-cv-view";
+import { isFoundationCompletion } from "@/lib/career/foundation-practice";
+import { constructionReference } from "@/lib/student/construction";
 import { activitySummary } from "@/lib/career/activity-summary";
 import Link from "next/link";
 import { PlatformNav } from "@/components/platform/platform-nav";
@@ -754,7 +756,9 @@ function SkillDetail({
                     {e.source} · {e.assessmentIntegrity}
                   </small>
                 </div>
-                <dl>
+                {isFoundationCompletion(e) ? (
+                  <p>{say("Accepted practice completion · no independent score recorded", "إتمام تدريبي مقبول · لا توجد درجة مستقلة مسجلة")}</p>
+                ) : <dl>
                   <div>
                     <dt>{say("Accuracy", "الدقة")}</dt>
                     <dd>{e.accuracy}%</dd>
@@ -785,7 +789,13 @@ function SkillDetail({
                     </dt>
                     <dd>{e.hintsUsed}</dd>
                   </div>
-                </dl>
+                </dl>}
+                {(() => {
+                  const reference = constructionReference(e.activityId.split("/").at(-1) ?? "");
+                  return reference ? <p><a href={reference.url} target="_blank" rel="noreferrer">
+                    {say("Topic reference", "مرجع الموضوع")}: {reference.label}
+                  </a></p> : null;
+                })()}
                 {e.rationaleEn && (
                   <div className="evidence-rationale">
                     <b>

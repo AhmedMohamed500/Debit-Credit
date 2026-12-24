@@ -12,12 +12,15 @@ describe("project organization safeguards", () => {
     (route) => {
       const file = path.join("app", "[locale]", route, "page.tsx");
       expect(existsSync(file)).toBe(true);
-      if (route === "") {
+      if (route === "/landing") {
         // Home remains public for guests, with the required account setup redirect
         // only for authenticated users who have no validated personal CV record.
-        expect(read(file)).toMatch(/if \(!user\) return <MarketingLanding/);
-        expect(read(file)).toMatch(/if \(!personal\.data\)/);
-        expect(read(file)).toContain("/student-profile?next=");
+        expect(read(file)).toContain("return <MarketingLanding");
+        const root = read("app/[locale]/page.tsx");
+        expect(root).toContain("if (!user) redirect");
+        expect(root).toContain("/landing");
+        expect(root).toMatch(/if \(!personal\.data\)/);
+        expect(root).toContain("/student-profile?next=");
       } else expect(read(file)).not.toMatch(/\bredirect\s*\(/);
       expect(read(file)).not.toMatch(/index\s*:\s*false/);
     },

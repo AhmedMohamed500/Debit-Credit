@@ -5,6 +5,7 @@ import { cloudUser, requestJSON } from "@/lib/cloud/runtime";
 import type {
   CareerProfile,
   CvPreferences,
+  CvBullet,
   SkillEvidence,
   SkillResult,
 } from "@/lib/career/model";
@@ -15,7 +16,7 @@ import { MemberProfile } from "./member-profile";
 // profile is not a source for an authenticated person's name or personal fields.
 export type AccountCareerProjection = {
   profile: CareerProfile;
-  cv: { summary: string; targetRoleId?: CvPreferences["targetRoleId"] };
+  cv: { summary: string; targetRoleId?: CvPreferences["targetRoleId"]; simulationBullets?: CvBullet[] };
   evidence: SkillEvidence[];
   passport: SkillResult[];
 };

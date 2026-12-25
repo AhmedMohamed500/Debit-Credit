@@ -7,6 +7,7 @@ import { useCloudIdentity } from "@/components/cloud/session-boundary";
 import { ProfilePhoto } from "./profile-photo";
 import { AccountCareerData, AccountMemberProfile, type AccountCareerProjection } from "./account-member-profile";
 import { ApprovedCareerShell } from "./approved-career-shell";
+import { AchievementShare } from "@/components/student/achievement-share";
 import { CvView } from "./compact-cv-view";
 import { isFoundationCompletion } from "@/lib/career/foundation-practice";
 import { constructionReference } from "@/lib/student/construction";
@@ -49,6 +50,7 @@ import {
 } from "@/lib/career/repository";
 import type {
   CareerProfile,
+  CvBullet,
   CvPreferences,
   SkillEvidence,
   SkillId,
@@ -163,7 +165,7 @@ export function CareerProfileApp({
       <ApprovedCareerShell locale={locale} section="skills">
         <main className="career-app career-approved-module" dir={ar ? "rtl" : "ltr"}>
           <AccountCareerData owner={identity.user.id} locale={locale}>
-            {({ passport: accountPassport, evidence: accountEvidence }) =>
+            {({ passport: accountPassport, evidence: accountEvidence, cv }) =>
               view === "skill" && selectedSkill ? (
                 <SkillDetail
                   locale={locale}
@@ -171,7 +173,7 @@ export function CareerProfileApp({
                   evidence={accountEvidence.filter((e) => e.skillId === selectedSkill)}
                 />
               ) : (
-                <Passport locale={locale} passport={accountPassport} />
+                <Passport locale={locale} passport={accountPassport} evidence={accountEvidence} bullets={cv.simulationBullets ?? []} />
               )
             }
           </AccountCareerData>
@@ -197,7 +199,7 @@ export function CareerProfileApp({
         {view === "edit" ? <CareerEditor locale={locale} profile={profile} save={save} />
           : view === "skills" || view === "skill" ? (selectedSkill && view === "skill"
             ? <SkillDetail locale={locale} result={passport.find((item) => item.skillId === selectedSkill)!} evidence={evidence.filter((item) => item.skillId === selectedSkill)} />
-            : <Passport locale={locale} passport={passport} />)
+            : <Passport locale={locale} passport={passport} evidence={evidence} guest />)
           : view === "cv" ? <CvView locale={locale} profile={profile} passport={passport} evidence={evidence} prefs={prefs} updatePrefs={updatePrefs} />
           : <Dashboard locale={locale} profile={profile} passport={passport} readiness={readiness} evidence={evidence} dna={dna} />}
       </main>
@@ -607,72 +609,41 @@ function SkillRow({ locale, result }: { locale: Locale; result: SkillResult }) {
     </Link>
   );
 }
-function Passport({
-  locale,
-  passport,
-}: {
-  locale: Locale;
-  passport: SkillResult[];
+function Passport({ locale, passport, evidence, bullets = [], guest = false }: {
+  locale: Locale; passport: SkillResult[]; evidence: SkillEvidence[]; bullets?: CvBullet[]; guest?: boolean;
 }) {
-  const ar = locale === "ar",
-    say = (en: string, a: string) => (ar ? a : en);
-  const hasEvidence = passport.some((skill) => skill.status !== "unassessed");
-  return (
-    <div className="career-shell">
-      <section className="career-page-title">
-        <small>DEBIT & CREDIT</small>
-        <h1>{say("Accounting Skill Passport", "جواز المهارات المحاسبية")}</h1>
-        <p>
-          {say(
-            "Every status and score below comes from stored activity evidence. Verified is reserved for future standardized assessments.",
-            "كل حالة ودرجة هنا تأتي من أدلة نشاط محفوظة. حالة موثقة محجوزة للتقييمات المعيارية المستقبلية.",
-          )}
-        </p>
-      </section>
-      <div className="passport-legend bw-passport-summary">
-        {(["unassessed", "practiced", "demonstrated", "verified"] as const).map(
-          (id) => (
-            <span className={id} key={id}>
-              <strong className="bw-passport-count">{passport.filter((skill) => skill.status === id).length}</strong>
-              {statusCopy[id][locale]}
-              <small>
-                {id === "verified"
-                  ? say("Future assessments only", "للتقييمات المستقبلية فقط")
-                  : ""}
-              </small>
-            </span>
-          ),
-        )}
-      </div>
-      <section className="career-panel passport-list bw-passport-grid">
-        {passport.map((s) => (
-          <SkillRow key={s.skillId} locale={locale} result={s} />
-        ))}
-      </section>
-      <section className="career-skill-next" aria-label={say("Next step", "الخطوة التالية")}>
-        <div>
-          <small>{say("NEXT STEP", "الخطوة التالية")}</small>
-          <h2>{say("See your evidence in your CV", "شاهد أدلتك في سيرتك الذاتية")}</h2>
-          <p>
-            {hasEvidence
-              ? say(
-                  "Your stored training evidence feeds your English CV. Review what is included before sharing it.",
-                  "أدلة التدريب المحفوظة تغذي سيرتك الذاتية الإنجليزية. راجع ما يظهر فيها قبل مشاركتها.",
-                )
-              : say(
-                  "Training evidence will appear in your English CV as you complete eligible work. You can preview it now.",
-                  "ستظهر أدلة التدريب في سيرتك الذاتية الإنجليزية عند إكمال الأعمال المؤهلة. يمكنك معاينتها الآن.",
-                )}
-          </p>
-        </div>
-        <Link href={`/${locale}/career-profile/cv`}>
-          <FileText aria-hidden="true" />
-          {say("Review English CV", "راجع السيرة الذاتية الإنجليزية")}
-          {ar ? <ChevronLeft aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
-        </Link>
-      </section>
+  const ar = locale === "ar", t = (a:string,e:string) => ar ? a : e;
+  const [selected, setSelected] = useState<SkillId | undefined>(passport.find(s=>s.status!=="unassessed")?.skillId ?? passport[0]?.skillId);
+  const skill = passport.find(s=>s.skillId===selected);
+  const records = evidence.filter(e=>e.skillId===selected).sort((a,b)=>b.completedAt.localeCompare(a.completedAt));
+  const cvLines = bullets.filter(b=>records.some(r=>r.evidenceId===b.evidenceId));
+  return <div className="career-shell">
+    <section className="career-page-title"><h1>{t("رحلة إنجازاتي","My achievement journey")}</h1>
+      <p>{t("كل مهارة لها قصة ودليل. راجع ما تعلمته وما يمكن إضافته إلى سيرتك.","Every skill has a story and evidence. Review what you learned and what can enter your CV.")}</p>
+      {guest&&<p>{t("تدريب محلي على هذا المتصفح؛ ليس دليلًا معتمدًا على حساب.","Local browser practice, not account-confirmed evidence.")}</p>}
+    </section>
+    <div className="passport-legend bw-passport-summary">
+      {(["unassessed","practiced","demonstrated","verified"] as const).map(id=><span className={id} key={id}><strong className="bw-passport-count">{passport.filter(s=>s.status===id).length}</strong>{statusCopy[id][locale]}{id==="verified"&&<small>{t("للتقييمات المعيارية المستقبلية","Future standardized assessments")}</small>}</span>)}
     </div>
-  );
+    <div className="v12-evidence-studio">
+      <section><h2>{t("مهارات شركتك","Your company skills")}</h2><div className="v12-evidence-list">{passport.map(s=><button type="button" key={s.skillId} aria-pressed={selected===s.skillId} onClick={()=>setSelected(s.skillId)}><span>{skillCatalog[s.skillId].label[locale]}</span><small>{statusCopy[s.status][locale]}</small></button>)}</div></section>
+      <section className="v12-evidence-detail">{skill&&<>
+        <header><small>{statusCopy[skill.status][locale]}</small><h2>{skillCatalog[skill.skillId].label[locale]}</h2><p>{skillCatalog[skill.skillId].description[locale]}</p></header>
+        <h3>{t("من المهمة إلى الدليل","From mission to evidence")}</h3>
+        {records.length?records.map(e=><article key={e.evidenceId}><b>{ar?e.titleAr:e.titleEn}</b><small>{new Date(e.completedAt).toLocaleDateString(locale)} · {e.assessmentIntegrity}</small>
+          <p>{isFoundationCompletion(e)?t("إتمام تدريب مقبول. لا توجد درجة مستقلة مسجلة.","Accepted practice completion; no independent score recorded."):t("سجل نشاط تدريبي محفوظ.","Stored training activity record.")}</p>
+          <AchievementShare locale={locale} achievement={{kind:"skill",title:skillCatalog[skill.skillId].label,detail:{ar:e.titleAr,en:e.titleEn},authority:guest?"local-practice":"account-training"}}/>
+        </article>):<><p>{t("لم تسجل دليلًا لهذه المهارة بعد. أكمل النشاط المؤهل في شركتك.","No evidence yet. Complete eligible work in your company.")}</p><Link href={`/${locale}/journey`}>{t("ارجع لشركتي","Return to my company")}</Link></>}
+        <Link href={`/${locale}/career-profile/skills/${skill.skillId}`}>{t("تفاصيل الأدلة والقياس","Evidence and assessment details")}</Link>
+      </>}</section>
+      <aside><h2>{t("أثرها في سيرتك الذاتية","Impact on your CV")}</h2>
+        <div className="v12-cv-paper"><h3>SIMULATION & TRAINING</h3>{cvLines.length?<ul>{cvLines.map((line,i)=><li key={line.evidenceId+":"+i}>{line.text}</li>)}</ul>:<p>{t("لا يوجد بند مؤهل للسيرة الذاتية لهذه المهارة حتى الآن.","No eligible CV bullet for this skill yet.")}</p>}</div>
+        <p>{t("تعرض المعاينة بنود التدريب المؤهلة الموجودة بالفعل، وليس خبرة توظيف أو شهادة معيار.","This preview shows existing eligible training bullets, not employment or a standards credential.")}</p>
+        <Link href={`/${locale}/career-profile/cv`}>{t("افتح السيرة الإنجليزية","Open English CV")}</Link>
+      </aside>
+    </div>
+    <details><summary>{t("عرض كل حالات المهارات بالتفصيل","All skill assessment details")}</summary><section className="career-panel passport-list bw-passport-grid">{passport.map(s=><SkillRow key={s.skillId} locale={locale} result={s}/>)}</section></details>
+  </div>;
 }
 function SkillDetail({
   locale,

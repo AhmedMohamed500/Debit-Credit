@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check } from "lucide-react";
+import { CorrectionCoach } from "./correction-coach";
 import { StudentSourceFile } from "./student-source-file";
 import { StudentWorksheet } from "./student-worksheet";
 import { requestJSON, CloudFailure } from "@/lib/cloud/runtime";
@@ -42,6 +43,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false);
+  const [correction,setCorrection]=useState<{step:string;answer:StudentCommand["answer"]}|null>(null);
   async function load() {
     try {
       setProgress(guest ? { data: readGuestStudent(), revision: 0 } : await requestJSON<Progress>("me/student-unit"));
@@ -311,6 +313,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                         setBusy(true);
                         setError("");
                         setNotice("");
+                        setCorrection(null);
                         try {
                           const command = { revision: progress.revision, step, answer };
                           const result = guest ? submitGuestStudent(command, progress.data, Boolean(free)) : await requestJSON<
@@ -323,6 +326,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                             result.evidence,
                           );
                           setProgress(result);
+                          if(!result.correct) setCorrection({step,answer});
                           window.dispatchEvent(
                             new Event("student-progress-changed"),
                           );
@@ -595,6 +599,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                               )}
                         </button>
                       )}
+                      {correction?.step===step && <CorrectionCoach key={step} locale={locale} step={step} answer={correction.answer}/>}
                     </form>
                   )
                 )}

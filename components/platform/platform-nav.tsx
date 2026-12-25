@@ -47,7 +47,7 @@ export function PlatformNav({ locale, marketing = false, gameHeader = false }: {
     { href: `/${locale}/career-profile`, Icon: CircleUserRound, label: ar ? "الملف المهني" : "Career profile" },
     { href: "#employer-discovery", Icon: Building2, label: ar ? "للشركات" : "For companies" },
   ] : primarySections.map(({ id, path, label }) => ({
-    href: `/${locale}${id === "home" && !identity ? "/landing" : path}`, Icon: sectionIcons[id], label: label[locale], current: active === id,
+    href: `/${locale}${path}`, Icon: sectionIcons[id], label: label[locale], current: active === id,
   }));
   return (
     <header className={`platform-nav ${marketing ? "marketing-nav" : ""}`}
@@ -57,7 +57,7 @@ export function PlatformNav({ locale, marketing = false, gameHeader = false }: {
           document.getElementById(marketing ? "landing-menu-toggle" : toggleId)?.focus();
         }
       }}>
-      <Link className="platform-brand" href={`/${locale}${marketing || !identity ? "/landing" : "/game"}`}>
+      <Link className="platform-brand" href={`/${locale}${marketing || !identity ? "/landing" : "/journey"}`}>
         {marketing ? <i>▂▅▇</i> : <i className="ag-brand-bars" aria-hidden="true"><span /><span /><span /></i>}
         <span><b>Debit & Credit</b><small>by Money Coder</small></span>
       </Link>

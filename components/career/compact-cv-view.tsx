@@ -205,7 +205,7 @@ export function CvView({ locale, profile, passport, evidence, prefs, updatePrefs
 
   return <main className="career-shell cv-shell compact-cv-shell ats-studio" dir={locale === "ar" ? "rtl" : "ltr"}>
     <section className="cv-controls ats-studio-intro">
-      <div><small>ENGLISH CV · ATS-FRIENDLY FORMAT</small><h1>{say("Your connected professional CV", "سيرتك المهنية المرتبطة ببروفايلك")}</h1>
+      <div><small>ENGLISH CV · ATS-FRIENDLY FORMAT</small><h1>{say("My English CV", "سيرتي المهنية الإنجليزية")}</h1>
         <p>{say("Saved profile details, courses, certificates and accepted practice feed this CV automatically. Readiness is our transparent checklist, not an employer ATS score.", "بياناتك والكورسات والشهادات والتدريب المقبول تغذي السيرة تلقائيًا. الجاهزية قائمة فحص واضحة، وليست درجة من نظام توظيف.")}</p>
         {ready && <p role="status">{pages.length} {say("A4 pages", "صفحة A4")}{data!.compact.omitted + layout.omitted > 0 && ` · ${data!.compact.omitted + layout.omitted} ${say("saved records are outside this concise CV", "سجل محفوظ خارج السيرة المختصرة")}`}</p>}
       </div>
@@ -242,17 +242,16 @@ export function CvView({ locale, profile, passport, evidence, prefs, updatePrefs
           {ready && <div ref={previewScroll} className="ats-studio-preview-scroll" dir="ltr"><article className="professional-cv cv-typeset" lang="en" dir="ltr" data-pages={pages.length} style={{ "--ats-zoom": displayZoom / 100 } as React.CSSProperties}>{pages.map((page, index) => <div className="cv-page" key={index} ref={(node) => { pageRefs.current[index] = node; }}>{page.map((block) => <CvBlockView key={block.id} block={block} />)}<footer>Page {index + 1} of {pages.length}</footer></div>)}</article></div>}
         </section>
         <aside className="ats-studio-readiness">
-          <small>{say("CV READINESS · NOT HIRING ODDS", "جاهزية السيرة · ليست فرصة توظيف")}</small>
-          <h2>{say("CV readiness", "جاهزية السيرة")}</h2>
-          <div className="ats-studio-score" role="status" style={{ "--ats-score": data.readiness.score } as React.CSSProperties}><strong>{data.readiness.score}%</strong><meter min={0} max={100} value={data.readiness.score} /></div>
+          <small>{say("DOCUMENT CHECKLIST", "قائمة مراجعة المستند")}</small>
+          <h2>{say("Document checks", "فحوص المستند")}</h2>
           <p>{say("A deterministic checklist of document structure and factual completeness. No external ATS or employer has scored it.", "قائمة فحص ثابتة للتنسيق واكتمال المحتوى الحقيقي. لم يقيّمها نظام توظيف أو شركة خارجية.")}</p>
           <p className="ats-studio-format-status">{data.readiness.formatChecksPassed}/{data.readiness.formatChecksTotal} {say("format checks passed", "فحوص تنسيق مستوفاة")}</p>
           {ats && <section className="ats-studio-defined-checks" aria-label={say("Defined ATS checks", "فحوص ATS المحددة")}>
-            <h3>{say("Defined ATS checks", "فحوص ATS المحددة")} · {ats.score}% ({ats.passed}/{ats.total})</h3>
+            <h3>{say("Defined ATS checks", "فحوص ATS المحددة")} · {ats.passed}/{ats.total}</h3>
             <p>{say("Platform checks only. Not a universal ATS compatibility or hiring score.", "فحوص المنصة فقط؛ ليست درجة توافق شاملة مع ATS أو فرصة توظيف.")}</p>
             <ul>{ats.checks.map((check) => <li key={check.id}><strong>{check.passed ? "✓" : "×"} {say(atsLabels[check.id].en, atsLabels[check.id].ar)}</strong>{!check.passed && <span>{say(atsLabels[check.id].fixEn, atsLabels[check.id].fixAr)}</span>}</li>)}</ul>
           </section>}
-          <div className="ats-studio-breakdown">{data.readiness.dimensions.map((dimension) => <div key={dimension.id}><div><b>{locale === "ar" ? arabicDimension[dimension.id] : dimension.label}</b><span>{dimension.points}/{dimension.max}</span></div><meter min={0} max={dimension.max} value={dimension.points} />{dimension.points < dimension.max && dimension.fixHref && <Link href={`/${locale}${dimension.fixHref}`}>{say("Improve this", "حسّن النقطة دي")}</Link>}</div>)}</div>
+          <div className="ats-studio-breakdown">{data.readiness.dimensions.map((dimension) => <div key={dimension.id}><div><b>{locale === "ar" ? arabicDimension[dimension.id] : dimension.label}</b><span>{dimension.points === dimension.max ? say("Complete","مكتمل") : say("Review","راجع")}</span></div>{dimension.points < dimension.max && dimension.fixHref && <Link href={`/${locale}${dimension.fixHref}`}>{say("Improve this", "حسّن النقطة دي")}</Link>}</div>)}</div>
           <div className="ats-studio-download cv-controls">
             <button type="button" disabled={!exportReady || Boolean(busy)} onClick={() => void download("pdf")}><FileDown size={18} />{busy === "pdf" ? say("Preparing…", "جارٍ التجهيز…") : say("Download PDF", "تحميل PDF")}</button>
             <button type="button" disabled={!exportReady || Boolean(busy)} onClick={() => void download("docx")}><FileText size={18} />{busy === "docx" ? say("Preparing…", "جارٍ التجهيز…") : say("Download Word", "تحميل Word")}</button>

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { BarChart3, Gamepad2, Medal, ShieldCheck, Trophy } from "lucide-react";
 import { useState } from "react";
+import "@/app/company-v12.css";
 import { PlatformNav } from "@/components/platform/platform-nav";
+import { useCloudIdentity } from "./session-boundary";
 import { CloudCompetition } from "./competition";
 import { CompetitionPractice, type PracticeScore } from "./guest-competition";
 import type { Locale } from "@/types";
@@ -20,6 +22,7 @@ export type CompetitionView = (typeof views)[number][0];
 
 export function CompetitionSection({ locale, official }: { locale: Locale; official: boolean }) {
   const search = useSearchParams();
+  const identity = useCloudIdentity();
   const view = views.find(([id]) => id === search.get("view"))?.[0] ?? "overview";
   const [result, setResult] = useState<PracticeScore>();
   const [openedPractice, setOpenedPractice] = useState(view === "practice");
@@ -29,7 +32,7 @@ export function CompetitionSection({ locale, official }: { locale: Locale; offic
   const signIn = `/${locale}/login?next=${encodeURIComponent(`${path}?view=${view}`)}`;
   return <>
     <PlatformNav locale={locale} />
-    <main className="cloud-page open-access ag-competition">
+    <main className="cloud-page open-access ag-competition v12-competition">
       <header className="ag-section-banner ag-competition-banner">
         <h1><Trophy aria-hidden />{say("Accounting Competition", "ساحة المنافسات المحاسبية")}</h1>
         <p>{say("Solve accounting cases, review your decisions and compete with an account.", "حل حالات محاسبية وراجع قراراتك، وشارك في المنافسة الرسمية بحسابك.")}</p>
@@ -42,14 +45,14 @@ export function CompetitionSection({ locale, official }: { locale: Locale; offic
           <Icon aria-hidden />{say(en, arabic)}
         </Link>)}
       </nav>
-      {view === "overview" && <section className="ag-competition-pane">
-        <h2>{say("Choose how to compete", "اختار طريقة المشاركة")}</h2>
-        <p>{say("Practise as often as you like. Official matches have separate rules and recorded results.", "تدرّب براحتك. المباريات الرسمية لها قواعدها ونتائجها المسجّلة.")}</p>
-        <div className="ag-competition-actions">
-          <Link className="ag-gold" href={`${path}?view=practice`} onClick={() => setOpenedPractice(true)} scroll={false}>{say("Start practice", "ابدأ التدريب")}</Link>
-          <Link href={`${path}?view=official`} scroll={false}>{say("Open official competition", "افتح المنافسة الرسمية")}</Link>
-          <Link href={`/${locale}/account#learning-competition`}>{say("Excel learning ranking and privacy", "ترتيب تعلم Excel والخصوصية")}</Link>
+      {view === "overview" && <section className="v12-arena-lobby">
+        <div className="v12-arena-intro"><h2>{say("Company vs company","شركة ضد شركة")}</h2><p>{say("Review source documents and compete on accurate accounting decisions.","راجع المستندات ونافس على دقة القرارات المحاسبية.")}</p></div>
+        <div className="v12-arena-options">
+          <article><Gamepad2 aria-hidden/><h3>{say("Practice on your own","تدرب وحدك")}</h3><p>{say("Repeat cases, learn from the feedback and improve your work.","كرر الحالات وافهم الخطأ وحسّن شغلك.")}</p><Link className="ag-gold" href={`${path}?view=practice`} onClick={()=>setOpenedPractice(true)} scroll={false}>{say("Start practice","ابدأ التدريب")}</Link></article>
+          <article><ShieldCheck aria-hidden/><h3>{say("Official match","مواجهة رسمية")}</h3><p>{say("One real opponent. Scores are released when the match is complete.","منافس حقيقي واحد. النتائج تظهر بعد انتهاء المباراة.")}</p><Link className="ag-gold" href={`${path}?view=official`} scroll={false}>{say("Enter the arena","ادخل الساحة")}</Link></article>
+          <article><Medal aria-hidden/><h3>{say("Weekly league","الدوري الأسبوعي")}</h3><p>{say("Real recorded official results, not demo rankings.","نتائج رسمية مسجلة، بدون ترتيب وهمي.")}</p><Link className="ag-gold" href={`${path}?view=leaderboard`} scroll={false}>{say("View standings","عرض الترتيب")}</Link></article>
         </div>
+        <Link className="v12-lobby-link" href={`/${locale}/account#learning-competition`}>{say("Excel ranking and privacy settings","ترتيب Excel وإعدادات الخصوصية")}</Link>
       </section>}
       {(openedPractice || view === "practice") && <div hidden={view !== "practice"}>
         <CompetitionPractice locale={locale} onResult={setResult} />
@@ -74,7 +77,7 @@ export function CompetitionSection({ locale, official }: { locale: Locale; offic
         </> : <p>{say("Complete a practice case to see your score and feedback here.", "كمّل حالة تدريب لعرض النتيجة والملاحظات هنا.")}</p>}
         <Link href={`${path}?view=practice`} onClick={() => setOpenedPractice(true)} scroll={false}>{say("Open practice", "افتح التدريب")}</Link>
       </section>}
-      {official && <CloudCompetition locale={locale} view={view} />}
+      {official && identity && <CloudCompetition key={identity.user.id} locale={locale} view={view} />}
     </main>
   </>;
 }

@@ -1,0 +1,175 @@
+.dc-coach {
+  margin: 12px 0;
+  padding: clamp(12px, 2vw, 20px);
+  border-radius: 12px;
+  border: 1px solid #ccaa62;
+  background: #102b43;
+  color: #fff;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.dc-coach h3 {
+  font-size: clamp(16px, 2vw, 22px);
+  margin: 0 0 10px;
+  color: #ffdc91;
+}
+.dc-coach h4 {
+  margin: 12px 0 4px;
+  color: #ffdc91;
+}
+.dc-coach p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0;
+  color: #f1f6fc;
+}
+.dc-coach small {
+  display: block;
+  color: #c4d8e8;
+  margin-top: 8px;
+}
+.dc-coach-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dc-coach-checks span {
+  background: #552f30;
+  color: #ffd0c8;
+  padding: 6px 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.dc-coach-checks span[data-correct="true"] {
+  background: #1c5045;
+  color: #c0ffe0;
+}
+.dc-coach-impact table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #fff;
+  font-size: 13px;
+}
+.dc-coach-impact th,
+.dc-coach-impact td {
+  padding: 6px;
+  border-bottom: 1px solid #42617b;
+  text-align: start;
+}
+.dc-coach-impact td {
+  font-variant-numeric: tabular-nums;
+}
+.dc-coach-reveal,
+.dc-coach summary {
+  background: #1e405d;
+  color: #fff;
+  border: 1px solid #6b8499;
+  border-radius: 7px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font: inherit;
+  display: block;
+  margin: 8px 0;
+}
+.dc-coach-reveal:focus-visible,
+.dc-coach summary:focus-visible {
+  outline: 2px solid #ffda91;
+  outline-offset: 2px;
+}
+.dc-coach-practice {
+  border-top: 1px solid #47657e;
+  margin-top: 12px;
+  padding-top: 8px;
+}
+.dc-coach-practice-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 8px;
+}
+.dc-coach-practice-fields label {
+  display: grid;
+  gap: 4px;
+  color: #fff;
+  font-size: 13px;
+}
+.dc-coach-practice-fields select,
+.dc-coach-practice-fields input {
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid #7690a5;
+  border-radius: 6px;
+  background: #fff;
+  color: #132b42;
+  font: inherit;
+}
+.dc-coach-reveal:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Keep the source and draft together while reviewing a rejected entry. */
+.student-active-file:has(> .dc-coach) {
+  background: #0a2237;
+  border-radius: 14px;
+  padding: clamp(10px, 1.4vw, 20px);
+  color: #f3f8ff;
+}
+.student-active-file:has(> .dc-coach) > h2 {
+  color: #ffdf9b;
+}
+.student-active-file:has(> .dc-coach) > .student-fields {
+  background: #153650;
+  border-color: #527590;
+  color: #f4f8ff;
+}
+.student-active-file > .dc-coach {
+  margin: 0;
+  min-width: 0;
+}
+.student-active-file .dc-coach-impact table :is(th, td) {
+  background: transparent;
+  color: #fff;
+  text-align: start;
+  border-color: #50708b;
+}
+.student-active-file .dc-coach-impact thead th {
+  color: #ffdc91;
+}
+@media (min-width: 1180px) {
+  .student-active-file:has(> .dc-coach) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.88fr) minmax(0, 1.16fr);
+    gap: 12px;
+    grid-template-rows: auto max-content 1fr;
+  }
+  .student-active-file:has(> .dc-coach) > .student-source-file {
+    grid-row: 2/4;
+  }
+  .student-active-file:has(> .dc-coach) > .student-fields {
+    grid-row: 2;
+    padding: 14px;
+  }
+  .student-active-file:has(> .dc-coach) > button[type="submit"] {
+    grid-row: 3;
+  }
+  .student-active-file > .dc-coach {
+    grid-column: 3;
+    grid-row: 2/4;
+  }
+}
+@media (max-width: 1179px) {
+  .student-active-file > .dc-coach {
+    grid-column: 1/-1;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 480px) {
+  .student-active-file .dc-coach-impact table {
+    font-size: 12px;
+  }
+  .student-active-file .dc-coach-impact table :is(th, td) {
+    padding: 5px 2px;
+  }
+}

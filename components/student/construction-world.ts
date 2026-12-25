@@ -12,6 +12,8 @@ import {
 import type { Locale } from "@/types";
 import { buildPhases, constructionVisualStep } from "@/lib/student/construction-visual";
 import "@/app/construction-world.css";
+import "@/app/company-v12.css";
+import { AchievementShare } from "./achievement-share";
 
 const copy = (locale: Locale, ar: string, en: string) => locale === "ar" ? ar : en;
 const skillStatus = {
@@ -35,12 +37,12 @@ export function ConstructionWorld({ locale, journey, guest = false, owner }: {
   const [allMissions, setAllMissions] = useState(false);
   const taskId = useId();
   const [celebration, setCelebration] = useState<string | null>(null);
+  const [previousCount, setPreviousCount] = useState(0);
   // Store visual acknowledgements only. Actual progress still comes from journey.
   const progressSnapshot = JSON.stringify(plots.map((plot) => ({ id: plot.id, missions: plot.level.completedMissionIds })));
   useEffect(() => {
     const key = `dc:construction-visual:v11.1:${guest ? "guest" : owner ?? "session"}`;
     let start: ReturnType<typeof setTimeout> | undefined;
-    let stop: ReturnType<typeof setTimeout> | undefined;
     try {
       const raw = sessionStorage.getItem(key);
       const current = JSON.parse(progressSnapshot) as { id: string; missions: string[] }[];
@@ -50,15 +52,14 @@ export function ConstructionWorld({ locale, journey, guest = false, owner }: {
       if (changed.length) {
         const built = changed[changed.length - 1]!;
         start = setTimeout(() => {
-          setSelected(built.id); setAllMissions(false); setCelebration(built.id);
+          setSelected(built.id); setAllMissions(false); setPreviousCount(previous?.find((p)=>p.id===built.id)?.missions.length ?? 0); setCelebration(built.id);
           try { sessionStorage.setItem(key, JSON.stringify(acknowledged)); } catch { /* presentation only */ }
         }, 40);
-        stop = setTimeout(() => setCelebration(null), 5000);
       } else {
         sessionStorage.setItem(key, JSON.stringify(acknowledged));
       }
     } catch { /* Storage unavailable: render earned construction without animation. */ }
-    return () => { if (start) clearTimeout(start); if (stop) clearTimeout(stop); };
+    return () => { if (start) clearTimeout(start); };
   }, [progressSnapshot, guest, owner]);
   const [scrollRequest, setScrollRequest] = useState(0);
   const selectPlot = (id: string) => {
@@ -89,6 +90,15 @@ export function ConstructionWorld({ locale, journey, guest = false, owner }: {
   const shift = journey.localPracticeProgress;
   const completed = plots.filter((plot) => plot.level.done).length;
   const ref = next ? constructionReference(next) : null;
+  const authority = guest || level.authority === "local-practice" ? "local-practice" : "account-training";
+  const shareBuilding = {kind:"building" as const,title:selected.name,authority:authority as "local-practice"|"account-training",earned:level.earned,total:level.total,...(level.done&&selected.id!=="foundations"?{sprite:{col:selected.col,row:selected.row}}:{stageFrame:phase?.frame})};
+  const finished = level.done && selected.id !== "foundations";
+  const stage = {
+    ...stageStyle(visualStep),
+    "--bw-sprite-x": `${selected.col * 100 / 3}%`,
+    "--bw-sprite-y": `${selected.row * 100}%`,
+  } as CSSProperties;
+  const previousStep = constructionVisualStep(previousCount,level.total);
   const skillsPanel = (passport: SkillResult[]) => {
     const learned = passport.filter((item) => item.status !== "unassessed");
     return h("div", { className: "bw-skills-list" },
@@ -110,6 +120,13 @@ export function ConstructionWorld({ locale, journey, guest = false, owner }: {
       )
     ),
     h("div", { className: "bw-scene" },
+      h("aside",{className:"v12-map-dock"},
+        h("small",null,t("المهمة التالية","Next mission")),
+        h("h2",null,next?constructionMissionTitle(next,locale):level.title[locale]),
+        h("div",{className: "v12-next-stage" + (finished ? " v12-finished" : visualStep ? "" : " v12-empty-plot"), style: stage, "aria-hidden":true}),
+        launch&&(guest||journey.setup.done)?h(Link,{className:"bw-cta",href:launch},level.done?t("راجع المهام","Review missions"):t("ابدأ المهمة","Start mission")):h("button",{className:"bw-expand",type:"button",onClick:()=>document.getElementById(taskId)?.scrollIntoView({block:"start"})},t("تفاصيل المبنى","Plot details")),
+        h(Link,{className:"v12-workshop-btn",href:`/${locale}/academy`},t("ورشة الشركة","Company workshop")),
+        h(Link,{className:"v12-placement",href:`/${locale}/career-league/placement`},t("حدد مستواك (اختياري)","Optional placement"))),
       h("div", { className: "bw-scenebadge" }, t("شركة ميزان للتجارة والخدمات", "Mizan Trading & Services")),
       h("div", { className: "bw-scene-caption" }, t("كل مهمة تنجح فيها تبني جزءًا من شركتك", "Each completed mission builds part of your company")),
       h("ol", { className: "bw-plots", "aria-label": t("مناطق البناء الثمانية", "Eight construction plots") },
@@ -143,6 +160,14 @@ export function ConstructionWorld({ locale, journey, guest = false, owner }: {
         h("span", null, h("i", { className: "bw-neutral-dot" }), t("مغلق", "Locked"))
       )
     ),
+    celebration === selected.id && h("section",{className:"v12-build-celebration",role:"status"},
+      h("div",null,h("small",null,t("نجاح المهمة","Mission accepted")),h("h2",null,t("شركتك كبرت!","Your company grew!")),
+        h("p",null,t(`اكتملت ${level.earned} من ${level.total} مهمة`,`${level.earned} of ${level.total} missions complete`))),
+      h("div",{className:"v12-before-after"},
+        h("figure",null,h("span",{className:`v12-stage ${previousStep===0?"v12-empty-plot":""}`,style:stageStyle(previousStep),"aria-hidden":true}),h("figcaption",null,t("قبل","Before"))),
+        h("b",{"aria-hidden":true},locale==="ar"?"←":"→"),
+        h("figure",null,h("span",{className:`v12-stage ${level.done&&selected.id!=="foundations"?"v12-finished":""}`,style:stage,"aria-hidden":true}),h("figcaption",null,t("بعد","After")))),
+      h("div",{className:"v12-celebration-actions"},h(AchievementShare,{locale,achievement:shareBuilding}),h("button",{type:"button",className:"bw-expand",onClick:()=>setCelebration(null)},t("كمل رحلتك","Continue your journey")))),
     h("div", { className: "bw-details" },
       h("article", { className: "bw-task-card", id: taskId },
         h("div", { className: "bw-task-heading" },
@@ -150,7 +175,7 @@ export function ConstructionWorld({ locale, journey, guest = false, owner }: {
           h("bdi", { className: "bw-percent" }, `${selected.percent}%`)),
         h("div", { className: "bw-meter", role: "progressbar", "aria-label": t("تقدم المبنى", "Building progress"), "aria-valuenow": selected.percent, "aria-valuemin": 0, "aria-valuemax": 100 }, h("i", { style: { width: `${selected.percent}%` } })),
         h("div", {className:"bw-phase", "data-new": celebration === selected.id, "aria-live":"polite"},
-          h("div", {className: level.done && selected.id !== "foundations" ? "bw-phase-image bw-phase-finished" : "bw-phase-image", style:{...stageStyle(visualStep), "--bw-sprite-x": `${selected.col * 100 / 3}%`, "--bw-sprite-y": `${selected.row * 100}%`} as CSSProperties, "aria-hidden":true}),
+          h("div", {className: level.done && selected.id !== "foundations" ? "bw-phase-image bw-phase-finished" : "bw-phase-image", style:stage, "aria-hidden":true}),
           h("div", null,
             h("small", null, celebration === selected.id ? t("إنجاز جديد! 🏗", "New construction! 🏗") : t("حالة البناء", "Construction status")),
             h("strong", null, phase?.[locale] ?? t("الأرض جاهزة للبداية", "Plot ready to start")),
@@ -163,6 +188,7 @@ export function ConstructionWorld({ locale, journey, guest = false, owner }: {
           : launch ? h(Link, { className: "bw-cta", href: launch }, level.done ? t("راجع مهام المبنى", "Review building missions") : t("ابدأ المهمة التالية", "Start next mission"))
             : h("p", { className: "bw-locked" }, level.statusReason[locale]),
         level.done && nextPlot && h("button", {className:"bw-expand bw-next-building", type:"button", onClick:()=>selectPlot(nextPlot.id)}, t("انتقل لقطعة الأرض التالية ←", "Open the next plot →")),
+        level.earned > 0 && h(AchievementShare,{locale,achievement:shareBuilding}),
         h("p", { className: "bw-task-intro" }, level.description[locale]),
         h("ol", { className: "bw-missions", "aria-label": t("المهام الداخلية", "Level missions") },
           missionRows.map(({ id, index }) => {
@@ -175,7 +201,7 @@ export function ConstructionWorld({ locale, journey, guest = false, owner }: {
               h("small", { key: "state" }, done ? t("مكتملة", "Complete") : current ? t("التالية", "Next") : t("مغلقة", "Locked")),
             ];
             return h("li", { key: id, "data-done": done, "data-next": current },
-              url && (guest || journey.setup.done) ? h(Link, { href: url }, ...row) : h("div", null, ...row));
+              url && (guest || journey.setup.done) ? h(Link, { href: url }, ...row) : h("div", null, ...row), done && h(AchievementShare,{locale,achievement:{...shareBuilding,kind:"mission",title:{ar:constructionMissionTitle(id,"ar"),en:constructionMissionTitle(id,"en")},detail:selected.name}}));
           })),
         level.total > 5 && h("button", {className:"bw-expand", type:"button", onClick:()=>setAllMissions((value)=>!value), "aria-expanded":allMissions}, allMissions ? t("عرض المهام القريبة", "Show nearby missions") : t(`عرض كل الـ${level.total} مهمة`, `Show all ${level.total} missions`)),
         ref && h("p", { className: "bw-reference" },

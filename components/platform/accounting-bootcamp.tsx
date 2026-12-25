@@ -1,4 +1,5 @@
 "use client";
+import { LearningCorrection } from "@/components/student/correction-coach";
 import Link from "next/link";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
 import {
@@ -66,6 +67,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
   const [screen, setScreen] = useState<"map" | "mission" | "result">("map"),
     [feedback, setFeedback] = useState<{
       correct: boolean;
+      rejected?: boolean;
       text: string;
     } | null>(null),
     [hint, setHint] = useState(false);
@@ -144,6 +146,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     }
     setFeedback({
       correct: result.correct,
+      rejected: !result.correct,
       text: result.correct
         ? task.explanation[locale]
         : say(
@@ -361,9 +364,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
                       onSubmit={submit}
                     />
                     {feedback && !feedback.correct && (
-                      <p className="fdn-error" role="alert">
-                        {feedback.text}
-                      </p>
+                      feedback.rejected ? <LearningCorrection locale={locale} message={feedback.text} hint={say("Review the source document and identify what changes before selecting an answer.", "راجع المستند وحدد ما الذي تغير قبل اختيار الإجابة.")} explanation={task.explanation[locale]}/> : <p className="fdn-error" role="alert">{feedback.text}</p>
                     )}
                     <button className="fdn-hint" onClick={() => setHint(!hint)}>
                       {say("A small hint", "تلميح صغير")}

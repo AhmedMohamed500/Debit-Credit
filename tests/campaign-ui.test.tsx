@@ -104,8 +104,8 @@ describe("Chapter 1 cinematic First Day UI", () => {
       const { container } = render(<GameApp locale={locale} />);
       expect(container.querySelectorAll(".shift-navigation")).toHaveLength(1);
       const nav = container.querySelector(".platform-nav nav")!;
-      expect(nav.querySelectorAll("a")).toHaveLength(5);
-      expect(nav.querySelector(`a[href="/${locale}/career-profile"]`)).toBeTruthy();
+      expect(nav.querySelectorAll("a")).toHaveLength(3);
+      expect(nav.querySelector(`a[href="/${locale}/career-profile/skills"]`)).toBeTruthy();
       expect(container.querySelector(".shift-breadcrumb a[href*='return=first-day']")).toBeTruthy();
       expect(container.querySelector(".platform-lang")).toHaveAttribute("hreflang", locale === "ar" ? "en" : "ar");
       enterShift();

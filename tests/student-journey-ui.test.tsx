@@ -311,10 +311,10 @@ describe("Account-safe student journey guidance", () => {
     await screen.findAllByText("Source Documents");
     fireEvent.click(screen.getByRole("button", { name: /2\. Source Documents/ }));
     expect(
-      screen.getByText("Equipment purchase").closest("li"),
+      screen.getByText("Equipment purchase", {selector: ".bw-missions li span"}).closest("li"),
     ).toHaveAttribute("data-done", "true");
     expect(
-      screen.getByText("Source-document control").closest("li"),
+      screen.getByText("Source-document control", {selector: ".bw-missions li span"}).closest("li"),
     ).toHaveAttribute("data-done", "false");
   });
   it("preserves the previously completed levels and offers Level 6 as the next step", async () => {

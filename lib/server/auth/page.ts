@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireUser, requireAdmin } from "./guards";
 import { backendConfigured } from "../security/env";
 import { HttpError } from "../security/http";
+import { logError } from "../observability/log";
 export async function authorizePage(
   locale: string,
   path: string,
@@ -20,6 +21,7 @@ export async function authorizePage(
       );
     if (error instanceof HttpError && error.status === 403)
       redirect(`/${locale}/account?notice=admin-only`);
+    logError("page.authorization_failed", error, { route: path });
     return false;
   }
 }

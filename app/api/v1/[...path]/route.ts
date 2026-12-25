@@ -232,7 +232,7 @@ async function handle(
       }
     }
     throw new HttpError(404, "NOT_FOUND");
-  });
+  }, request);
 }
 export const GET = handle;
 export const POST = handle;

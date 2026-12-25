@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createHash, randomUUID } from "node:crypto";
 import { db } from "../db/client";
 import { configuration } from "./env";
+import { logError } from "../observability/log";
 export class HttpError extends Error {
   constructor(
     public status: number,
@@ -63,14 +64,24 @@ export function respond(value: unknown, status = 200) {
     },
   });
 }
-export async function endpoint(work: () => Promise<unknown>) {
+export async function endpoint(
+  work: () => Promise<unknown>,
+  request?: Request,
+) {
   try {
     return respond(await work());
   } catch (error) {
     if (error instanceof HttpError)
       return respond({ error: { code: error.code } }, error.status);
-    // Never expose SQL, OAuth tokens, stack traces or credentials.
-    return respond({ error: { code: "SERVICE_UNAVAILABLE" } }, 503);
+    // Never expose SQL, OAuth tokens, stack traces or credentials. The ID lets
+    // support find the logged cause without showing it to the user.
+    const requestId = randomUUID();
+    logError("api.failed", error, {
+      requestId,
+      method: request?.method,
+      route: request && new URL(request.url).pathname,
+    });
+    return respond({ error: { code: "SERVICE_UNAVAILABLE", requestId } }, 503);
   }
 }
 export async function limit(

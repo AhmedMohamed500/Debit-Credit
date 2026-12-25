@@ -6,7 +6,7 @@ import {
   validateCvExport,
   type CvExportFormat,
 } from "@/lib/server/profiles/cv-export";
-import { HttpError, limit, respond } from "@/lib/server/security/http";
+import { endpoint, HttpError, limit } from "@/lib/server/security/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,8 +46,8 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    if (error instanceof HttpError)
-      return respond({ error: { code: error.code } }, error.status);
-    return respond({ error: { code: "SERVICE_UNAVAILABLE" } }, 503);
+    return endpoint(async () => {
+      throw error;
+    }, request);
   }
 }

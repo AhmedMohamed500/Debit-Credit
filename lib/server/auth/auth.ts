@@ -9,6 +9,7 @@ import {
 } from "../security/env";
 import { bootstrapUser } from "../users/service";
 import { sendEmail } from "./email";
+import { logError } from "../observability/log";
 function createAuth() {
   const env = configuration(),
     email = emailConfigured();
@@ -34,6 +35,7 @@ function createAuth() {
       minPasswordLength: 12,
       maxPasswordLength: 128,
       requireEmailVerification: false,
+      revokeSessionsOnPasswordReset: true,
       ...(email
         ? {
             sendResetPassword: async ({
@@ -42,20 +44,27 @@ function createAuth() {
             }: {
               user: { email: string };
               url: string;
-            }) => sendEmail(user.email, "Reset password", url),
+            }) => sendEmail(user.email, "reset", url),
           }
         : {}),
     },
     ...(email
       ? {
           emailVerification: {
-            sendVerificationEmail: async ({
-              user,
-              url,
-            }: {
-              user: { email: string };
-              url: string;
-            }) => sendEmail(user.email, "Verify email", url),
+            sendOnSignUp: true,
+            sendVerificationEmail: async (
+              { user, url }: { user: { email: string }; url: string },
+              request?: Request,
+            ) => {
+              try {
+                await sendEmail(user.email, "verify", url);
+              } catch (error) {
+                // The account already exists, and the link can be requested
+                // again from settings, so a mail outage must not fail signup.
+                if (!request?.url.includes("/sign-up/")) throw error;
+                logError("email.signup_verification_failed", error);
+              }
+            },
           },
         }
       : {}),

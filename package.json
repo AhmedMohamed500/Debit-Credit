@@ -11,6 +11,8 @@
     "db:preflight": "node --conditions=react-server --import tsx scripts/backend-auth-preflight.mjs",
     "dev:backend-test": "node scripts/backend-test-database.mjs",
     "test:backend-api": "node scripts/backend-api-qa.mjs",
+    "dev:backend-email-test": "node scripts/backend-test-database.mjs --email",
+    "test:backend-email": "node scripts/email-flow-qa.mjs",
     "test:backend-schema": "node scripts/backend-schema-qa.mjs",
     "test:backend-browser": "node scripts/backend-browser-qa.mjs",
     "test:auth-routes": "node scripts/auth-route-smoke.mjs",

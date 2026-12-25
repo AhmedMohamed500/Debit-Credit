@@ -48,9 +48,19 @@ jobs:
       - run: ${{ matrix.run }}
 
   api:
-    name: API on isolated PostgreSQL
+    name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: API on isolated PostgreSQL
+            server: dev:backend-test
+            run: test:backend-api
+          - name: Email flows with captured messages
+            server: dev:backend-email-test
+            run: test:backend-email
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -62,13 +72,13 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Start the throwaway database and application
         run: |
-          npm run dev:backend-test > backend-test.log 2>&1 &
+          npm run ${{ matrix.server }} > backend-test.log 2>&1 &
           for attempt in $(seq 1 90); do
             if curl -fsS -o /dev/null http://localhost:3110/api/auth/get-session; then exit 0; fi
             sleep 1
           done
           exit 1
-      - run: npm run test:backend-api
+      - run: npm run ${{ matrix.run }}
       - name: Show the server log
         if: failure()
         run: tail -n 200 backend-test.log

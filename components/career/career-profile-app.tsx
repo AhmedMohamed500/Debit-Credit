@@ -4,6 +4,8 @@ import "@/app/career-profile-documents.css";
 import "@/app/career-approved.css";
 import "@/app/ats-studio.css";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
+import { EvidenceJourney, EvidenceDocument } from "./evidence-journey";
+import { buildCv } from "@/lib/career/cv";
 import { ProfilePhoto } from "./profile-photo";
 import { AccountCareerData, AccountMemberProfile, type AccountCareerProjection } from "./account-member-profile";
 import { ApprovedCareerShell } from "./approved-career-shell";
@@ -25,13 +27,11 @@ import {
   FileText,
   Lock,
   ShieldCheck,
-  Sparkles,
   Target,
   UserRound,
 } from "lucide-react";
 import { useGame } from "@/lib/campaign/store";
 import {
-  accountingDna,
   calculatePassport,
   calculateRoleReadiness,
   firstShiftSkillEvidence,
@@ -123,8 +123,7 @@ export function CareerProfileApp({
       return next;
     });
   const passport = calculatePassport(evidence),
-    readiness = roleIds.map((id) => calculateRoleReadiness(id, passport)),
-    dna = accountingDna(passport, evidence);
+    readiness = roleIds.map((id) => calculateRoleReadiness(id, passport));
   if (identity && view === "edit")
     return (
       <ApprovedCareerShell locale={locale} section="edit">
@@ -199,9 +198,9 @@ export function CareerProfileApp({
         {view === "edit" ? <CareerEditor locale={locale} profile={profile} save={save} />
           : view === "skills" || view === "skill" ? (selectedSkill && view === "skill"
             ? <SkillDetail locale={locale} result={passport.find((item) => item.skillId === selectedSkill)!} evidence={evidence.filter((item) => item.skillId === selectedSkill)} />
-            : <Passport locale={locale} passport={passport} evidence={evidence} guest />)
+            : <Passport locale={locale} passport={passport} evidence={evidence} bullets={buildCv(profile,passport,evidence,prefs.targetRoleId).simulationBullets} guest />)
           : view === "cv" ? <CvView locale={locale} profile={profile} passport={passport} evidence={evidence} prefs={prefs} updatePrefs={updatePrefs} />
-          : <Dashboard locale={locale} profile={profile} passport={passport} readiness={readiness} evidence={evidence} dna={dna} />}
+          : <Dashboard locale={locale} profile={profile} passport={passport} evidence={evidence} bullets={buildCv(profile,passport,evidence,prefs.targetRoleId).simulationBullets} />}
       </main>
     </ApprovedCareerShell>;
   }
@@ -269,29 +268,11 @@ function CareerLinks({ locale }: { locale: Locale }) {
     {links.map(([path, title]) => <Link key={path} href={path}>{title}</Link>)}
   </nav>;
 }
-function Dashboard({
-  locale,
-  profile,
-  passport,
-  readiness,
-  evidence,
-  dna,
-}: {
-  locale: Locale;
-  profile: CareerProfile;
-  passport: SkillResult[];
-  readiness: ReturnType<typeof calculateRoleReadiness>[];
-  evidence: SkillEvidence[];
-  dna: ReturnType<typeof accountingDna>;
+function Dashboard({locale,profile,passport,evidence,bullets}: {
+  locale:Locale;profile:CareerProfile;passport:SkillResult[];evidence:SkillEvidence[];bullets:CvBullet[];
 }) {
-  const ar = locale === "ar",
-    say = (en: string, a: string) => (ar ? a : en),
-    role = roleCatalog[profile.targetRoleId],
-    top = passport
-      .filter((s) => s.status === "demonstrated" || s.status === "verified")
-      .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
-      .slice(0, 3),
-    target = readiness.find((r) => r.roleId === profile.targetRoleId)!;
+  const say = (en: string, a: string) => (locale==="ar" ? a : en),
+    role = roleCatalog[profile.targetRoleId];
   return (
     <div className="career-shell">
       <section className="career-identity">
@@ -324,165 +305,8 @@ function Dashboard({
           </Link>
         </aside>
       </section>
-      <div className="ag-career-overview">
-        <section>
-          <h2>{say("English CV", "السيرة الذاتية الإنجليزية")}</h2>
-          <p>{say("Edit or download your CV in PDF, DOCX or TXT.", "عدّل سيرتك الذاتية أو نزّلها بصيغة PDF أو DOCX أو TXT.")}</p>
-          <Link className="ag-gold" href={`/${locale}/career-profile/cv`}>{say("Open my CV", "افتح السيرة الذاتية")}</Link>
-        </section>
-        <section>
-          <h2>{say("Skill Passport", "جواز المهارات")}</h2>
-          <p>{say("Skills with recorded evidence", "مهارات لها أدلة مسجلة")} <bdi>{passport.filter((item) => item.status !== "unassessed").length}</bdi></p>
-          <Link href={`/${locale}/career-profile/skills`}>{say("View the passport", "اعرض جواز المهارات")}</Link>
-        </section>
-        <section>
-          <h2>{say("Training activity", "الأنشطة التدريبية")}</h2>
-          <div className="ag-career-evidence"><span>{say("Student unit", "وحدة الطالب")}</span><bdi>{activitySummary(evidence, "student-unit1/").completed}/11</bdi></div>
-          <div className="ag-career-evidence"><span>{say("First Shift documents", "مستندات أول وردية")}</span><bdi>{activitySummary(evidence, "first-day/").completed} {say("completed", "مكتملة")}</bdi></div>
-        </section>
-      </div>
-      {!profile.completed && (
-        <div className="career-callout">
-          <Target />
-          <div>
-            <b>
-              {say(
-                "Your career identity is not complete yet.",
-                "هويتك المهنية لسه غير مكتملة.",
-              )}
-            </b>
-            <p>
-              {say(
-                "Finish the short setup now, or save and continue later.",
-                "كمّل الإعداد السريع الآن، أو احفظ وارجع لاحقًا.",
-              )}
-            </p>
-          </div>
-          <Link href={`/${locale}/career-profile/edit`}>
-            {say("Start setup", "ابدأ الإعداد")}
-          </Link>
-        </div>
-      )}
-      <div className="career-grid">
-        <section className="career-panel readiness-panel">
-          <header>
-            <div>
-              <small>{say("ROLE READINESS", "الجاهزية للدور")}</small>
-              <h2>{role.label[locale]}</h2>
-            </div>
-            <Target />
-          </header>
-          {target.score === null ? (
-            <div className="insufficient">
-              <b>{say("Not Enough Evidence", "الأدلة غير كافية")}</b>
-              <p>
-                {say(
-                  `Evidence covers ${target.coverage}% of this role. Complete more professional cases before a percentage is shown.`,
-                  `الأدلة تغطي ${target.coverage}٪ من الدور. أكمل حالات مهنية أكثر قبل عرض نسبة.`,
-                )}
-              </p>
-            </div>
-          ) : (
-            <div className="readiness-value">
-              <b>{target.score}%</b>
-              <span>
-                {say("Evidence-based readiness", "جاهزية مبنية على الأدلة")}
-              </span>
-              <meter min="0" max="100" value={target.score} />
-            </div>
-          )}
-          <div className="role-mini-list">
-            {readiness
-              .filter((r) => r.roleId !== profile.targetRoleId)
-              .slice(0, 3)
-              .map((r) => (
-                <span key={r.roleId}>
-                  <b>{roleCatalog[r.roleId].label[locale]}</b>
-                  <em>
-                    {r.score === null
-                      ? say("Not enough evidence", "أدلة غير كافية")
-                      : `${r.score}%`}
-                  </em>
-                </span>
-              ))}
-          </div>
-        </section>
-        <section className="career-panel dna-panel">
-          <header>
-            <div>
-              <small>ACCOUNTING DNA</small>
-              <h2>{say("Evidence summary", "ملخص الأدلة")}</h2>
-            </div>
-            <Sparkles />
-          </header>
-          {dna ? (
-            <>
-              <strong>{dnaName(dna.archetype, locale)}</strong>
-              <p>
-                {say(
-                  "Your strongest demonstrated areas:",
-                  "أقوى المهارات المثبتة:",
-                )}
-              </p>
-              <div className="tag-row">
-                {dna.strengths.map((id) => (
-                  <span key={id}>{skillCatalog[id].label[locale]}</span>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="insufficient">
-              <b>
-                {say(
-                  "Still discovering your Accounting DNA",
-                  "لسه بنكتشف بصمتك المحاسبية",
-                )}
-              </b>
-              <p>
-                {say(
-                  "Keep playing professional cases. An archetype appears only after enough diverse evidence.",
-                  "كمّل الحالات المهنية. لن يظهر النمط إلا بعد وجود أدلة متنوعة كافية.",
-                )}
-              </p>
-            </div>
-          )}
-        </section>
-      </div>
-      <section className="career-panel">
-        <header>
-          <div>
-            <small>
-              {say(
-                "TOP EVIDENCE-BACKED SKILLS",
-                "أهم المهارات المبنية على أدلة",
-              )}
-            </small>
-            <h2>{say("Skill Passport", "جواز المهارات")}</h2>
-          </div>
-          <Link href={`/${locale}/career-profile/skills`}>
-            {say("View all", "عرض الكل")}
-          </Link>
-        </header>
-        {top.length ? (
-          <div className="top-skills">
-            {top.map((s) => (
-              <SkillRow key={s.skillId} locale={locale} result={s} />
-            ))}
-          </div>
-        ) : (
-          <div className="insufficient">
-            <b>
-              {say("No demonstrated skills yet", "لا توجد مهارات مثبتة بعد")}
-            </b>
-            <p>
-              {say(
-                "Practice records will appear after meaningful accounting activities.",
-                "ستظهر الأدلة بعد تنفيذ أنشطة محاسبية فعلية.",
-              )}
-            </p>
-          </div>
-        )}
-      </section>
+      <EvidenceJourney locale={locale} evidence={evidence} bullets={bullets} passport={passport} guest/>
+      <details className="v12-profile-extra"><summary>{say("Training records and profile options","سجلات التدريب وإعدادات الملف")}</summary>
       <section className="career-panel simulation">
         <p>
           <Link href={`/${locale}/student`}>
@@ -584,6 +408,7 @@ function Dashboard({
           </Link>
         </div>
       </section>
+      </details>
     </div>
   );
 }
@@ -630,7 +455,7 @@ function Passport({ locale, passport, evidence, bullets = [], guest = false }: {
       <section className="v12-evidence-detail">{skill&&<>
         <header><small>{statusCopy[skill.status][locale]}</small><h2>{skillCatalog[skill.skillId].label[locale]}</h2><p>{skillCatalog[skill.skillId].description[locale]}</p></header>
         <h3>{t("من المهمة إلى الدليل","From mission to evidence")}</h3>
-        {records.length?records.map(e=><article key={e.evidenceId}><b>{ar?e.titleAr:e.titleEn}</b><small>{new Date(e.completedAt).toLocaleDateString(locale)} · {e.assessmentIntegrity}</small>
+        {records.length?records.map(e=><article key={e.evidenceId}><EvidenceDocument record={e} locale={locale}/><small>{new Date(e.completedAt).toLocaleDateString(locale)} · {e.assessmentIntegrity}</small>
           <p>{isFoundationCompletion(e)?t("إتمام تدريب مقبول. لا توجد درجة مستقلة مسجلة.","Accepted practice completion; no independent score recorded."):t("سجل نشاط تدريبي محفوظ.","Stored training activity record.")}</p>
           <AchievementShare locale={locale} achievement={{kind:"skill",title:skillCatalog[skill.skillId].label,detail:{ar:e.titleAr,en:e.titleEn},authority:guest?"local-practice":"account-training"}}/>
         </article>):<><p>{t("لم تسجل دليلًا لهذه المهارة بعد. أكمل النشاط المؤهل في شركتك.","No evidence yet. Complete eligible work in your company.")}</p><Link href={`/${locale}/journey`}>{t("ارجع لشركتي","Return to my company")}</Link></>}
@@ -1282,20 +1107,4 @@ function PublicView(
       </div>
     );
   return <TalentView {...props} />;
-}
-function dnaName(id: string, locale: Locale) {
-  const names: Record<string, { ar: string; en: string }> = {
-    "transaction-specialist": {
-      ar: "متخصص معاملات",
-      en: "Transaction Specialist",
-    },
-    "error-investigator": { ar: "محقق أخطاء", en: "Error Investigator" },
-    "reconciliation-specialist": {
-      ar: "متخصص تسويات",
-      en: "Reconciliation Specialist",
-    },
-    "closing-specialist": { ar: "متخصص إقفال", en: "Closing Specialist" },
-    "accounting-generalist": { ar: "محاسب شامل", en: "Accounting Generalist" },
-  };
-  return names[id]?.[locale] ?? id;
 }

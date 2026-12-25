@@ -115,6 +115,11 @@ export function CorrectionCoach({
       </section>
     );
   const { expected, actual, correct, checks } = result;
+  const hint = !checks.amount
+    ? t("راجع قيمة المستند المؤيد، وليس أي مبلغ آخر في الملف.","Use the supported amount on the source document.")
+    : !checks.debit
+    ? t("ما الذي حصلت عليه الشركة أو ما الالتزام الذي انخفض؟","What did the company receive, or which liability decreased?")
+    : t("هل دفعت الشركة الآن أم نشأ التزام؟ راجع طريقة السداد.","Did the company pay now or incur a liability? Check the payment terms.");
   const format = (v: number) =>
     new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-GB", {
       signDisplay: "exceptZero",
@@ -141,10 +146,12 @@ export function CorrectionCoach({
           </span>
         ))}
       </div>
+      <p><strong>{t("تلميح","Hint")} · </strong>{hint}</p>
       <p>
         {t("ارجع للمستند:", "Return to the source:")}{" "}
         {expected.evidence[locale]}
       </p>
+      {reveal && <p>{t("الأصول والالتزامات وحقوق الملكية تظهر في المركز المالي. الإيراد والمصروف يحددان أثر العملية على الربح في قائمة الدخل.","Assets, liabilities and equity affect financial position. Revenue and expenses determine profit in the income statement.")}</p>}
       {actual && (
         <div className="dc-coach-impact">
           <h4>

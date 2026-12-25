@@ -132,7 +132,9 @@ async function renderCard(
 export function AchievementShare({
   achievement,
   locale,
+  inline = false,
 }: {
+  inline?: boolean;
   achievement: AchievementCard;
   locale: ShareLocale;
 }) {
@@ -205,6 +207,181 @@ export function AchievementShare({
       );
     }
   }
+  const controls = (
+    <>
+      <div className="dc-share-options">
+        <button
+          type="button"
+          aria-pressed={ar}
+          onClick={() => setLanguage("ar")}
+        >
+          العربية
+        </button>
+        <button
+          type="button"
+          aria-pressed={!ar}
+          onClick={() => setLanguage("en")}
+        >
+          English
+        </button>
+        <button
+          type="button"
+          aria-pressed={!story}
+          onClick={() => setStory(false)}
+        >
+          {say("مربع", "Square")}
+        </button>
+        <button
+          type="button"
+          aria-pressed={story}
+          onClick={() => setStory(true)}
+        >
+          {say("ستوري", "Story")}
+        </button>
+      </div>
+      <div className="dc-share-art" data-story={story}>
+        <strong>
+          Debit &amp; Credit <small>by Money Coder</small>
+        </strong>
+        {(achievement.sprite || achievement.stageFrame !== undefined) &&
+          percent !== null &&
+          percent > 0 && (
+            <span
+              className="dc-share-building"
+              style={
+                achievement.stageFrame !== undefined
+                  ? {
+                      backgroundImage:
+                        "url(/build-world/construction-stages.png)",
+                      backgroundSize: "400% 400%",
+                      backgroundPosition: `${((achievement.stageFrame % 4) * 100) / 3}% ${(Math.floor(achievement.stageFrame / 4) * 100) / 3}%`,
+                    }
+                  : {
+                      backgroundPosition: `${(achievement.sprite!.col * 100) / 3}% ${achievement.sprite!.row * 100}%`,
+                    }
+              }
+              aria-hidden
+            />
+          )}
+        <div>
+          <h3>
+            {say("كل مهمة تبني مستقبلي", "Every mission builds my future")}
+          </h3>
+          <p>{achievement.title[language]}</p>
+          {percent !== null && (
+            <>
+              <bdi>
+                {achievement.earned}/{achievement.total} · {percent}%
+              </bdi>
+              <progress value={percent} max={100} />
+            </>
+          )}
+          {achievement.detail && <p>{achievement.detail[language]}</p>}
+          {display && <p>{display}</p>}
+          <small>
+            {achievement.authority === "local-practice"
+              ? say(
+                  "تدريب محلي · غير معتمد",
+                  "Local practice · not a credential",
+                )
+              : say(
+                  "إنجاز تدريبي · ليس خبرة عمل أو اعتمادًا",
+                  "Training achievement · not employment or certification",
+                )}
+          </small>
+        </div>
+      </div>
+      <label>
+        <input
+          type="checkbox"
+          checked={showName}
+          onChange={(e) => setShowName(e.target.checked)}
+        />{" "}
+        {say("إظهار اسم اختياري على الصورة", "Show an optional display name")}
+      </label>
+      {showName && (
+        <input
+          aria-label={say("اسم العرض", "Display name")}
+          maxLength={48}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      )}
+      <div className="dc-share-actions">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void download(false)}
+        >
+          {say("تحميل الصورة", "Download image")}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void download(true)}
+        >
+          {say("مشاركة", "Share")}
+        </button>
+        <button
+          type="button"
+          onClick={() => void copy(shareLandingUrl(language))}
+        >
+          {say("نسخ الرابط", "Copy link")}
+        </button>
+        <button
+          type="button"
+          onClick={() => void copy(shareCaption(achievement, language))}
+        >
+          {say("نسخ نص المنشور", "Copy post text")}
+        </button>
+      </div>
+      <label>
+        {say("نص المنشور", "Post caption")}
+        <textarea
+          readOnly
+          value={shareCaption(achievement, language)}
+          rows={3}
+        />
+      </label>
+      <div className="dc-share-actions">
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareLandingUrl(language))}`}
+        >
+          LinkedIn
+        </a>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareLandingUrl(language))}`}
+        >
+          Facebook
+        </a>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href={`https://wa.me/?text=${encodeURIComponent(shareCaption(achievement, language))}`}
+        >
+          WhatsApp
+        </a>
+      </div>
+      <small>
+        {say(
+          "للإنستجرام ولإرفاق الصورة يدويًا: حمّلها ثم أضفها لمنشورك. لا يتم النشر تلقائيًا.",
+          "For Instagram or attaching the graphic manually: download it, then add it to your post. Nothing is posted automatically.",
+        )}
+      </small>
+      <p role="status">{status}</p>
+    </>
+  );
+  if (inline)
+    return (
+      <aside className="dc-share-inline" dir={ar ? "rtl" : "ltr"}>
+        <h3>{say("شارك إنجازك", "Share achievement")}</h3>
+        {controls}
+      </aside>
+    );
   return (
     <>
       <button
@@ -235,170 +412,7 @@ export function AchievementShare({
             ×
           </button>
         </header>
-        <div className="dc-share-options">
-          <button
-            type="button"
-            aria-pressed={ar}
-            onClick={() => setLanguage("ar")}
-          >
-            العربية
-          </button>
-          <button
-            type="button"
-            aria-pressed={!ar}
-            onClick={() => setLanguage("en")}
-          >
-            English
-          </button>
-          <button
-            type="button"
-            aria-pressed={!story}
-            onClick={() => setStory(false)}
-          >
-            {say("مربع", "Square")}
-          </button>
-          <button
-            type="button"
-            aria-pressed={story}
-            onClick={() => setStory(true)}
-          >
-            {say("ستوري", "Story")}
-          </button>
-        </div>
-        <div className="dc-share-art" data-story={story}>
-          <strong>
-            Debit &amp; Credit <small>by Money Coder</small>
-          </strong>
-          {(achievement.sprite || achievement.stageFrame !== undefined) &&
-            percent !== null &&
-            percent > 0 && (
-              <span
-                className="dc-share-building"
-                style={
-                  achievement.stageFrame !== undefined
-                    ? {
-                        backgroundImage:
-                          "url(/build-world/construction-stages.png)",
-                        backgroundSize: "400% 400%",
-                        backgroundPosition: `${((achievement.stageFrame % 4) * 100) / 3}% ${(Math.floor(achievement.stageFrame / 4) * 100) / 3}%`,
-                      }
-                    : {
-                        backgroundPosition: `${(achievement.sprite!.col * 100) / 3}% ${achievement.sprite!.row * 100}%`,
-                      }
-                }
-                aria-hidden
-              />
-            )}
-          <div>
-            <h3>
-              {say("كل مهمة تبني مستقبلي", "Every mission builds my future")}
-            </h3>
-            <p>{achievement.title[language]}</p>
-            {percent !== null && (
-              <>
-                <bdi>
-                  {achievement.earned}/{achievement.total} · {percent}%
-                </bdi>
-                <progress value={percent} max={100} />
-              </>
-            )}
-            {achievement.detail && <p>{achievement.detail[language]}</p>}
-            {display && <p>{display}</p>}
-            <small>
-              {achievement.authority === "local-practice"
-                ? say(
-                    "تدريب محلي · غير معتمد",
-                    "Local practice · not a credential",
-                  )
-                : say(
-                    "إنجاز تدريبي · ليس خبرة عمل أو اعتمادًا",
-                    "Training achievement · not employment or certification",
-                  )}
-            </small>
-          </div>
-        </div>
-        <label>
-          <input
-            type="checkbox"
-            checked={showName}
-            onChange={(e) => setShowName(e.target.checked)}
-          />{" "}
-          {say("إظهار اسم اختياري على الصورة", "Show an optional display name")}
-        </label>
-        {showName && (
-          <input
-            aria-label={say("اسم العرض", "Display name")}
-            maxLength={48}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        )}
-        <div className="dc-share-actions">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void download(false)}
-          >
-            {say("تحميل الصورة", "Download image")}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void download(true)}
-          >
-            {say("مشاركة", "Share")}
-          </button>
-          <button
-            type="button"
-            onClick={() => void copy(shareLandingUrl(language))}
-          >
-            {say("نسخ الرابط", "Copy link")}
-          </button>
-          <button
-            type="button"
-            onClick={() => void copy(shareCaption(achievement, language))}
-          >
-            {say("نسخ نص المنشور", "Copy post text")}
-          </button>
-        </div>
-        <label>
-          {say("نص المنشور", "Post caption")}
-          <textarea
-            readOnly
-            value={shareCaption(achievement, language)}
-            rows={3}
-          />
-        </label>
-        <div className="dc-share-actions">
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareLandingUrl(language))}`}
-          >
-            LinkedIn
-          </a>
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareLandingUrl(language))}`}
-          >
-            Facebook
-          </a>
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href={`https://wa.me/?text=${encodeURIComponent(shareCaption(achievement, language))}`}
-          >
-            WhatsApp
-          </a>
-        </div>
-        <small>
-          {say(
-            "للإنستجرام ولإرفاق الصورة يدويًا: حمّلها ثم أضفها لمنشورك. لا يتم النشر تلقائيًا.",
-            "For Instagram or attaching the graphic manually: download it, then add it to your post. Nothing is posted automatically.",
-          )}
-        </small>
-        <p role="status">{status}</p>
+        {controls}
       </dialog>
     </>
   );

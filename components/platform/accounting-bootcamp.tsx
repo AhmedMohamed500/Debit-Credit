@@ -1,4 +1,5 @@
 "use client";
+import { BuildCelebration, acceptedBuild, type BuildReceipt } from "@/components/student/build-celebration";
 import { LearningCorrection } from "@/components/student/correction-coach";
 import Link from "next/link";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
@@ -71,6 +72,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
       text: string;
     } | null>(null),
     [hint, setHint] = useState(false);
+  const [receipt,setReceipt]=useState<BuildReceipt|null>(null);
   const mission = getBootcampMission(state.currentMissionId)!,
     task = currentFoundationTask(state),
     ready = bootcampMissionReady(state, mission.id),
@@ -179,14 +181,18 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
       void recordCloudBetaEvent("first_mission_completed").catch(() => {});
     window.dispatchEvent(new Event("student-progress-changed"));
     setFeedback(null);
+
+    const earlierGuestIds = free ? new BrowserBootcampRepository().get().completedMissionIds : [];
+    const completedIds = new Set([...earlierGuestIds, ...next.completedMissionIds]);
+    const following = bootcampMissions.find((item) => !completedIds.has(item.id));
+    if (!completed && next.completedMissionIds.includes(mission.id)) {
+      setReceipt(acceptedBuild(locale,mission.id,[...completedIds],!cloudUser(),following ? missionPath(following.id) : undefined));
+    }
     if (!free && mission.id === "mizan-boss") {
       setScreen("result");
       window.scrollTo(0, 0);
       return;
     }
-    const earlierGuestIds = free ? new BrowserBootcampRepository().get().completedMissionIds : [];
-    const completedIds = new Set([...earlierGuestIds, ...next.completedMissionIds]);
-    const following = bootcampMissions.find((item) => !completedIds.has(item.id));
     if (following) {
       repo.save({ ...next, currentMissionId: following.id });
       router.replace(missionPath(following.id));
@@ -203,6 +209,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
   return (
     <>
     <PlatformNav locale={locale} />
+    {receipt && <BuildCelebration locale={locale} receipt={receipt} onClose={()=>setReceipt(null)}/>}
     <main className="fdn-page fdn-unified" dir={ar ? "rtl" : "ltr"}>
       <div className="fdn-main">
         {screen === "map" ? (
@@ -266,6 +273,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
               </span>
               <h1 id="foundation-title">{mission.title[locale]}</h1>
               <p>{mission.brief[locale]}</p>
+              <Link className="fdn-back" href={"/"+locale+"/academy?mission="+mission.id}>{say("Workshop","ورشة الشركة")}</Link>
               {mission.id === "business-world" && <Link className="fdn-back" href={`/${locale}/bootcamp/accounting-reality`}>
                 {say("Try Accounting Reality · optional practice", "جرّب واقع المحاسبة · تدريب اختياري")}
               </Link>}

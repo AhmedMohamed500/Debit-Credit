@@ -172,7 +172,6 @@ export function CloudCompetition({
         <section className="cloud-card v12-official-work">
           {!activeMatch && (
             <>
-              {" "}
               <small>
                 {say("MY LEAGUE", "دوري")}: {challenge.league}
               </small>
@@ -315,6 +314,23 @@ export function CloudCompetition({
                         {say("Seal my official answer", "إرسال إجابتي الرسمية")}
                       </button>
                     </form>
+                    <aside className="v12-match-status">
+                      <h3>{say("Match status", "حالة المواجهة")}</h3>
+                      {match.players.map((p) => (
+                        <p key={p.userId}>
+                          <bdi>{p.profile.displayName}</bdi> ·{" "}
+                          {p.submitted
+                            ? say("Submitted", "تم التسليم")
+                            : say("Working", "قيد الحل")}
+                        </p>
+                      ))}
+                      <small>
+                        {say(
+                          "Scores stay hidden until both finish.",
+                          "تظهر النتيجة بعد تسليم الطرفين.",
+                        )}
+                      </small>
+                    </aside>
                   </div>
                 )}
             </>

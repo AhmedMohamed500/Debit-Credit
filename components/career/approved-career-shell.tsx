@@ -21,7 +21,7 @@ export function ApprovedCareerShell({
   const tabs = [
     {
       href: base + "/skills",
-      label: t("رحلة إنجازاتي", "My achievements"),
+      label: t("أدلة المهارات", "Skill evidence"),
       Icon: ShieldCheck,
       active: section === "skills",
     },
@@ -33,7 +33,7 @@ export function ApprovedCareerShell({
     },
     {
       href: base,
-      label: t("الملف والمشاركة", "Profile & sharing"),
+      label: t("رحلة إنجازاتي", "My achievements"),
       Icon: UserRound,
       active: section === "dashboard" || section === "edit",
     },

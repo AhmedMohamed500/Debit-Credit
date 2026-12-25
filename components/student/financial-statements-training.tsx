@@ -1,5 +1,6 @@
 "use client";
 
+import { BuildCelebration, acceptedBuild, type BuildReceipt } from "./build-celebration";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
@@ -56,6 +57,7 @@ function StatementDesk({
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [error, setError] = useState<"load" | "save" | "conflict" | null>(null);
   const [busy, setBusy] = useState(false);
+  const [receipt,setReceipt]=useState<BuildReceipt|null>(null);
   const submitLock = useRef(false);
   const pending = useRef<{ id: string; payload: string } | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -116,6 +118,10 @@ function StatementDesk({
       });
       pending.current = null;
       setProgress(result);
+      if(result.correct && !progress.data.accepted.includes(active) && result.data.accepted.includes(active)) {
+        const following=nextStatementMission(result.data.accepted);
+        setReceipt(acceptedBuild(locale,active,result.data.accepted,!owner,following?"/"+locale+"/bootcamp/financial-statements?mission="+following+(free?"&practice=free":""):undefined));
+      }
       setFeedback({ correct: result.correct, incorrect: result.incorrect });
       if ("persisted" in result && !result.persisted) setError("save");
       if (result.correct) window.dispatchEvent(new Event("student-progress-changed"));
@@ -133,6 +139,7 @@ function StatementDesk({
 
   return (
     <main className="statements-training" dir={ar ? "rtl" : "ltr"}>
+      {receipt && <BuildCelebration locale={locale} receipt={receipt} onClose={()=>setReceipt(null)}/>}
       <header className="statements-banner">
         <Link href={`/${locale}/journey`}>{say("Back to my journey", "العودة إلى رحلتي")}</Link>
         <p>{say("Level 6 · Mizan Trading", "المستوى السادس · ميزان للتجارة")}</p>

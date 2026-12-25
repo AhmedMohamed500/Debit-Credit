@@ -11,6 +11,8 @@ vi.mock("next/navigation", () => ({
 }));
 beforeEach(() => {
   localStorage.clear();
+  HTMLDialogElement.prototype.showModal = function() { this.open=true; };
+  HTMLDialogElement.prototype.close = function() { this.open=false; };
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -83,6 +85,9 @@ describe("Accounting Foundations UI", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Collect reward · next mission" }),
     );
+    expect(screen.getByRole("dialog", { name: "Mission accepted" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button",{name:"Review task"}));
     expect(screen.getByRole("heading", { name: "Is this a transaction?" })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem("debit-credit-player-v1")!).xp).toBe(
       120,

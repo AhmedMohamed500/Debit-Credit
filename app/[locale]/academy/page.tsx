@@ -1,3 +1,4 @@
+import { CompanyWorkshop } from "@/components/student/company-workshop";
 import Link from "next/link";
 import {
   BookOpen,
@@ -97,19 +98,8 @@ export default async function Page({
     <>
       <PlatformNav locale={locale} />
       <main className="v12-workshop" dir={locale === "ar" ? "rtl" : "ltr"}>
-        <header>
-          <h1>{t("ورشة شركتك", "Your company workshop")}</h1>
-          <p>
-            {t(
-              "أدوات مساندة ترجع لها عند الحاجة. رحلتك الأساسية تظل في شركتي.",
-              "Support tools whenever needed. Your main journey stays in My company.",
-            )}
-          </p>
-          <Link href={`/${locale}/journey`}>
-            {t("ارجع لشركتي", "Back to my company")}
-          </Link>
-        </header>
-        <div className="v12-workshop-grid">
+        <CompanyWorkshop locale={locale}/>
+        <div id="workshop-tools" className="v12-workshop-grid">
           {tools.map(({ Icon, title, desc, links }) => (
             <article key={title}>
               <Icon aria-hidden />

@@ -11,10 +11,10 @@ export const constructionPlots = [
   { id: "documents", x: 60, y: 61, col: 1, row: 0, name: { ar: "مركز المستندات والمخزون", en: "Documents & inventory" } },
   { id: "journal", x: 40, y: 61, col: 2, row: 0, name: { ar: "إدارة القيود", en: "Journal office" } },
   { id: "ledger", x: 20, y: 61, col: 3, row: 0, name: { ar: "دار السجلات", en: "Ledger office" } },
-  { id: "trial-balance", x: 20, y: 34, col: 0, row: 1, name: { ar: "مركز ميزان المراجعة", en: "Trial balance center" } },
-  { id: "statements", x: 40, y: 34, col: 1, row: 1, name: { ar: "برج التقارير المالية", en: "Financial reporting tower" } },
-  { id: "review", x: 60, y: 34, col: 2, row: 1, name: { ar: "مقر الرقابة والمراجعة", en: "Review office" } },
-  { id: "company-simulation", x: 80, y: 34, col: 3, row: 1, name: { ar: "شركة ميزان — المقر الرئيسي", en: "Mizan headquarters" } },
+  { id: "trial-balance", x: 80, y: 34, col: 0, row: 1, name: { ar: "مركز ميزان المراجعة", en: "Trial balance center" } },
+  { id: "statements", x: 60, y: 34, col: 1, row: 1, name: { ar: "برج التقارير المالية", en: "Financial reporting tower" } },
+  { id: "review", x: 40, y: 34, col: 2, row: 1, name: { ar: "مقر الرقابة والمراجعة", en: "Review office" } },
+  { id: "company-simulation", x: 20, y: 34, col: 3, row: 1, name: { ar: "شركة ميزان — المقر الرئيسي", en: "Mizan headquarters" } },
 ] as const;
 
 export function constructionPlan(journey: ConstructionJourney) {

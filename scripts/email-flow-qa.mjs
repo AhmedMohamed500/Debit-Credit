@@ -1,6 +1,14 @@
 // Runs against `npm run dev:backend-email-test` only; no message leaves the machine.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import pg from "pg";
+// Repeated local runs share one database, so clear only its rate-limit counters.
+const database = new pg.Client(
+  "postgresql://postgres:local-test-only@127.0.0.1:55432/app_phase1_test",
+);
+await database.connect();
+await database.query("DELETE FROM auth_rate_limit");
+await database.end();
 const base = "http://localhost:3110",
   file = "artifacts/backend-phase-1/emails.jsonl",
   run = Date.now(),

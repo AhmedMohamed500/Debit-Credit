@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { existsSync } from "node:fs";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import EmbeddedPostgres from "embedded-postgres";
 import { Client } from "pg";
@@ -61,6 +61,10 @@ try {
   record("Forged recruiter privilege rejected", (await api(candidate.context, "employer/company", "PUT", { name: "Fake", recruiter: "Fake", industry: "Accounting", location: "Cairo", website: "", role: "ADMIN" })).status() === 400);
   const company = { name: "Local QA Company A", recruiter: "QA Recruiter A", industry: "Accounting", location: "Cairo", website: "https://fixture.example" };
   await json(a.context, "employer/company", "PUT", company); await json(b.context, "employer/company", "PUT", { ...company, name: "Local QA Company B", recruiter: "QA Recruiter B" });
+  record("Unapproved company cannot search", (await api(a.context, "employer/candidates")).status() === 403);
+  // Fixture-only approval; the admin endpoint itself is covered by backend-api-qa.
+  for (const [owner, details] of [[a, company], [b, { ...company, name: "Local QA Company B", recruiter: "QA Recruiter B" }]])
+    await sql.query(`INSERT INTO cloud_progress (id,"userId",domain,data,revision,provenance,"updatedAt") VALUES ($1,$2,'talent/company-approval',$3,1,'SERVER',NOW())`, [randomUUID(), owner.id, JSON.stringify({ identity: createHash("sha256").update(JSON.stringify([details.name, details.recruiter, details.website])).digest("hex"), decision: "approved" })]);
   record("Signup does not change USER role to ADMIN", (await json(a.context, "me")).user.role === "USER");
   record("Zero real discoverable candidates", (await json(a.context, "employer/candidates")).total === 0);
   const emptyPage = await a.context.newPage(); emptyPage.on("pageerror", error => errors.push(error.message));

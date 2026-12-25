@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { db, serial, json } from "../db/client";
+import { db, serial, json, type Transaction } from "../db/client";
 import { HttpError } from "../security/http";
 import {
   approvedChallenge,
@@ -9,6 +9,74 @@ import {
 } from "@/lib/local-competition/v2";
 import type { LocalPlayerProfile } from "@/lib/local-competition/model";
 import { foundationState } from "../progress/foundations";
+export const MATCH_LIFETIME_MS = 24 * 60 * 60 * 1000;
+type MatchPlayer = {
+  userId: string;
+  submittedAt: Date | null;
+  score: number | null;
+};
+// A match ends without both answers when time runs out or a player leaves.
+// The player who answered keeps the result; if nobody answered, it is void.
+export function closeUnfinished(players: MatchPlayer[]) {
+  const finished = players.filter((p) => p.submittedAt);
+  return finished.length === 1
+    ? { status: "COMPLETED" as const, winnerUserId: finished[0].userId }
+    : { status: "CANCELLED" as const, winnerUserId: null };
+}
+export const matchExpired = (createdAt: Date, now = Date.now()) =>
+  now - createdAt.getTime() >= MATCH_LIFETIME_MS;
+const lockMatch = (tx: Transaction, id: string) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id},0))`;
+async function closeMatch(
+  tx: Transaction,
+  match: { id: string; players: MatchPlayer[] },
+  userId: string,
+  action: "MATCH_EXPIRED" | "MATCH_LEFT",
+) {
+  await tx.competitionMatch.update({
+    where: { id: match.id },
+    data: { ...closeUnfinished(match.players), completedAt: new Date() },
+  });
+  await tx.competitionPlayer.updateMany({
+    where: { activeMatchId: match.id },
+    data: { activeMatchId: null },
+  });
+  await tx.auditLog.create({ data: { userId, action, resourceId: match.id } });
+}
+// Runs when a player returns, so no scheduler is needed to release them.
+async function releaseExpiredMatch(userId: string) {
+  const current = await db().competitionPlayer.findUnique({
+    where: { userId },
+    select: { activeMatch: { select: { id: true, createdAt: true } } },
+  });
+  const active = current?.activeMatch;
+  if (!active || !matchExpired(active.createdAt)) return;
+  await serial(async (tx) => {
+    await lockMatch(tx, active.id);
+    const match = await tx.competitionMatch.findUnique({
+      where: { id: active.id },
+      include: { players: true },
+    });
+    if (match?.status === "PLAYING")
+      await closeMatch(tx, match, userId, "MATCH_EXPIRED");
+  });
+}
+export async function leaveMatch(userId: string, id: string) {
+  await serial(async (tx) => {
+    await lockMatch(tx, id);
+    const match = await tx.competitionMatch.findUnique({
+        where: { id },
+        include: { players: true },
+      }),
+      member = match?.players.find((p) => p.userId === userId);
+    if (!match || !member) throw new HttpError(404, "MATCH_NOT_FOUND");
+    if (match.status !== "PLAYING") return;
+    // The answer is already sealed, so there is nothing left to abandon.
+    if (member.submittedAt) throw new HttpError(409, "ALREADY_SUBMITTED");
+    await closeMatch(tx, match, userId, "MATCH_LEFT");
+  });
+  return matchFor(userId, id);
+}
 const day = () => new Date().toISOString().slice(0, 10);
 async function player(userId: string) {
   const [p, f] = await Promise.all([
@@ -55,6 +123,7 @@ const publicChallenge = (
   ],
 });
 export async function lobby(userId: string) {
+  await releaseExpiredMatch(userId);
   const c = approvedChallenge(day(), await player(userId))!;
   const [queue, active, waiting, played, recent] = await Promise.all([
     db().competitionQueue.findFirst({
@@ -116,6 +185,7 @@ export async function lobby(userId: string) {
   };
 }
 export async function matchmake(userId: string) {
+  await releaseExpiredMatch(userId);
   const c = approvedChallenge(day(), await player(userId))!;
   return serial(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${c.seed.challengeId},0))`;
@@ -225,6 +295,7 @@ export async function matchFor(userId: string, id: string) {
   return {
     id: m.id,
     status: m.status,
+    expiresAt: new Date(m.createdAt.getTime() + MATCH_LIFETIME_MS),
     league: m.league,
     challenge: publicChallenge(c),
     winnerUserId: m.status === "COMPLETED" ? m.winnerUserId : null,
@@ -259,9 +330,10 @@ export async function submitMatch(
   id: string,
   input: z.infer<typeof matchAction>,
 ) {
+  await releaseExpiredMatch(userId);
   const own = await player(userId);
   await serial(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id},0))`;
+    await lockMatch(tx, id);
     const m = await tx.competitionMatch.findUnique({
         where: { id },
         include: { players: true },

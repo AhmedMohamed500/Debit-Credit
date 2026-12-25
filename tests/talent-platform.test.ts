@@ -102,6 +102,7 @@ vi.mock("@/lib/server/db/client", () => {
         },
       ),
     },
+    auditLog: { create: vi.fn(async () => ({})) },
     $queryRaw: (...args: unknown[]) => store.query(...args),
     $transaction: async (work: (tx: unknown) => unknown) => work(client),
   };
@@ -123,6 +124,8 @@ import {
   refreshDiscovery,
   requestContact,
   contactInbox,
+  employerAccount,
+  decideCompany,
 } from "@/lib/server/talent/service";
 import { db } from "@/lib/server/db/client";
 import type { Transaction } from "@/lib/server/db/client";
@@ -157,6 +160,22 @@ function source(id: string) {
     profile,
     cv: buildCv(profile, calculatePassport([]), [], "junior-accountant"),
   };
+}
+async function decide(
+  owner: string,
+  decision: "approved" | "rejected",
+  revision?: number,
+) {
+  const saved = store.rows.get(owner + ":talent/company")!;
+  return decideCompany("admin", {
+    company: saved.id,
+    revision: revision ?? saved.revision,
+    decision,
+  });
+}
+async function approvedCompany(owner: string, input: typeof company) {
+  await saveCompany(owner, input);
+  await decide(owner, "approved");
 }
 function row(userId: string, domain: string, data: unknown) {
   store.rows.set(userId + ":" + domain, {
@@ -214,7 +233,7 @@ describe("Talent privacy and consent", () => {
     data.profile.preferredWorkType = "flexible";
     data.profile.graduationYear = "2026";
     store.sources.set("candidate", data);
-    await saveCompany("recruiter", company);
+    await approvedCompany("recruiter", company);
     await saveDiscovery("candidate", {
       revision: 0,
       preferences: { ...discoveryDefaults, enabled: true },
@@ -238,7 +257,7 @@ describe("Talent privacy and consent", () => {
     row("candidate-b", "profile-photo", {
       image: "data:image/webp;base64,photo-b",
     });
-    await saveCompany("recruiter", company);
+    await approvedCompany("recruiter", company);
     for (const user of ["candidate", "candidate-b"])
       await saveDiscovery(user, {
         revision: 0,
@@ -260,14 +279,14 @@ describe("Talent privacy and consent", () => {
     expect((await discoveryFor("candidate")).preferences).toEqual(
       discoveryDefaults,
     );
-    await saveCompany("recruiter", company);
+    await approvedCompany("recruiter", company);
     expect(
       (await searchCandidates("recruiter", talentQuery.parse({}))).items,
     ).toEqual([]);
     expect(store.rows.has("candidate:talent/discovery")).toBe(false);
   });
   it("opt-in exposes only explicit safe fields, without contact or uploaded certificates", async () => {
-    await saveCompany("recruiter", company);
+    await approvedCompany("recruiter", company);
     await saveDiscovery("candidate", {
       revision: 0,
       preferences: { ...discoveryDefaults, enabled: true },
@@ -286,7 +305,7 @@ describe("Talent privacy and consent", () => {
     expect(preview.id).not.toBe("candidate");
   });
   it("photo, education, courses and certificate metadata need separate consent", async () => {
-    await saveCompany("recruiter", company);
+    await approvedCompany("recruiter", company);
     await saveDiscovery("candidate", {
       revision: 0,
       preferences: {
@@ -312,7 +331,7 @@ describe("Talent privacy and consent", () => {
     );
   });
   it("revocation prevents preview and shortlist access; re-enable rotates identifiers", async () => {
-    await saveCompany("recruiter", company);
+    await approvedCompany("recruiter", company);
     let consent = await saveDiscovery("candidate", {
       revision: 0,
       preferences: { ...discoveryDefaults, enabled: true },
@@ -371,7 +390,7 @@ describe("Talent privacy and consent", () => {
     expect(data.search).toContain("updated accountant");
   });
   it("CV preview is separately consented and strips canonical contact fields", async () => {
-    await saveCompany("recruiter", company);
+    await approvedCompany("recruiter", company);
     let consent = await saveDiscovery("candidate", {
       revision: 0,
       preferences: { ...discoveryDefaults, enabled: true },
@@ -426,14 +445,91 @@ describe("Recruiter permissions, shortlist and contact", () => {
   it("company onboarding grants only a server-owned workspace capability", async () => {
     const result = await saveCompany("recruiter", company);
     expect(result.company.permission).toBe("OWNER");
+    expect(result.company.status).toBe("pending");
     expect(store.rows.get("recruiter:talent/company")!.provenance).toBe(
       "SERVER",
     );
     expect(store.rows.has("recruiter:role")).toBe(false);
   });
+  it("an unreviewed or rejected company cannot reach any candidate data", async () => {
+    await saveDiscovery("candidate", {
+      revision: 0,
+      preferences: {
+        ...discoveryDefaults,
+        enabled: true,
+        cv: true,
+        contactRequests: true,
+      },
+    });
+    const id = store.rows.get("candidate:talent/discovery")!.id;
+    const attempts = () => [
+      searchCandidates("recruiter", talentQuery.parse({})),
+      previewCandidate("recruiter", id),
+      candidateCv("recruiter", id),
+      shortlistFor("recruiter"),
+      mutateShortlist("recruiter", { candidate: id, action: "add" }),
+      requestContact("recruiter", { candidate: id, message: "Hello there" }),
+    ];
+    await saveCompany("recruiter", company);
+    for (const attempt of attempts())
+      await expect(attempt).rejects.toMatchObject({
+        code: "COMPANY_NOT_APPROVED",
+      });
+    await decide("recruiter", "approved");
+    expect((await previewCandidate("recruiter", id)).id).toBe(id);
+    await decide("recruiter", "rejected");
+    for (const attempt of attempts())
+      await expect(attempt).rejects.toMatchObject({
+        code: "COMPANY_NOT_APPROVED",
+      });
+  });
+  it("a new company identity needs a new review; other edits keep approval", async () => {
+    await approvedCompany("recruiter", company);
+    await saveCompany("recruiter", { ...company, location: "Alexandria" });
+    expect((await employerAccount("recruiter")).company?.status).toBe(
+      "approved",
+    );
+    await saveCompany("recruiter", { ...company, name: "Another Company" });
+    expect((await employerAccount("recruiter")).company?.status).toBe(
+      "pending",
+    );
+  });
+  it("an admin cannot approve details that changed after they were shown", async () => {
+    await saveCompany("recruiter", company);
+    await saveCompany("recruiter", { ...company, name: "Swapped Company" });
+    await expect(decide("recruiter", "approved", 1)).rejects.toMatchObject({
+      status: 409,
+    });
+    expect((await employerAccount("recruiter")).company?.status).toBe(
+      "pending",
+    );
+  });
+  it("rebuilds candidates saved under older evidence rules", async () => {
+    await approvedCompany("recruiter", company);
+    await saveDiscovery("candidate", {
+      revision: 0,
+      preferences: { ...discoveryDefaults, enabled: true },
+    });
+    const id = store.rows.get("candidate:talent/discovery")!.id;
+    const forged = {
+      id,
+      skills: [{ skillId: "journal-entries", status: "demonstrated" }],
+    };
+    store.query.mockResolvedValue([{ items: [forged], total: BigInt(1) }]);
+    const result = await searchCandidates("recruiter", talentQuery.parse({}));
+    expect(result.items[0].skills).toEqual([]);
+    expect(
+      (
+        await searchCandidates(
+          "recruiter",
+          talentQuery.parse({ skill: "journal-entries" }),
+        )
+      ).items,
+    ).toEqual([]);
+  });
   it("shortlist is persistent, idempotent and isolated across company owners", async () => {
-    await saveCompany("company-a", company);
-    await saveCompany("company-b", { ...company, name: "Other Company" });
+    await approvedCompany("company-a", company);
+    await approvedCompany("company-b", { ...company, name: "Other Company" });
     await saveDiscovery("candidate", {
       revision: 0,
       preferences: { ...discoveryDefaults, enabled: true },
@@ -449,7 +545,7 @@ describe("Recruiter permissions, shortlist and contact", () => {
     expect((await shortlistFor("company-a")).items).toEqual([]);
   });
   it("contact requests require consent and are visible only in the recipient inbox", async () => {
-    await saveCompany("recruiter", company);
+    await approvedCompany("recruiter", company);
     let consent = await saveDiscovery("candidate", {
       revision: 0,
       preferences: { ...discoveryDefaults, enabled: true },

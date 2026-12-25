@@ -703,6 +703,167 @@ check(
   "leaderboard privacy",
   !JSON.stringify(leaderboard).includes("@phase1.test"),
 );
+// Players must never stay locked to a match their opponent abandoned.
+const idle = new Client(),
+  idleLogin = { email: "qa-idle@phase1.test", password };
+await idle.call("/api/auth/sign-up/email", "POST", {
+  name: "Idle",
+  ...idleLogin,
+});
+await idle.call("/api/auth/sign-in/email", "POST", idleLogin);
+const pair = async () => {
+  await forger.call("/api/v1/competition/matchmake", "POST", {});
+  return (await idle.call("/api/v1/competition/matchmake", "POST", {})).value
+    .matchId;
+};
+const age = (matchId) =>
+  pool.query(
+    `UPDATE competition_match SET "createdAt" = (NOW() AT TIME ZONE 'UTC') - INTERVAL '25 hours' WHERE id=$1`,
+    [matchId],
+  );
+const idleMatch = await pair();
+check(
+  "outsider cannot leave someone else's match",
+  (
+    await a.call("/api/v1/competition/matches/" + idleMatch + "/leave", "POST", {})
+  ).status === 404,
+);
+check(
+  "active match survives before its deadline",
+  (await forger.call("/api/v1/competition/lobby")).value.activeMatchId ===
+    idleMatch,
+);
+await age(idleMatch);
+const released = await Promise.all([
+  forger.call("/api/v1/competition/lobby"),
+  idle.call("/api/v1/competition/lobby"),
+]);
+check(
+  "expired unanswered match releases both players",
+  released.every((r) => r.status === 200 && r.value.activeMatchId === null) &&
+    (await forger.call("/api/v1/competition/matches/" + idleMatch)).value
+      .status === "CANCELLED",
+);
+const leftMatch = await pair();
+check("released players can match again", !!leftMatch && leftMatch !== idleMatch);
+check(
+  "leaving an unanswered match cancels it",
+  (
+    await idle.call(
+      "/api/v1/competition/matches/" + leftMatch + "/leave",
+      "POST",
+      {},
+    )
+  ).value.status === "CANCELLED",
+);
+const forfeited = await pair();
+await forger.call(
+  "/api/v1/competition/matches/" + forfeited + "/submit",
+  "POST",
+  answer,
+);
+check(
+  "a player who answered cannot leave",
+  (
+    await forger.call(
+      "/api/v1/competition/matches/" + forfeited + "/leave",
+      "POST",
+      {},
+    )
+  ).status === 409,
+);
+await age(forfeited);
+check(
+  "late answer to an expired match is refused",
+  (
+    await idle.call(
+      "/api/v1/competition/matches/" + forfeited + "/submit",
+      "POST",
+      answer,
+    )
+  ).status === 409,
+);
+const settled = (
+  await forger.call("/api/v1/competition/matches/" + forfeited)
+).value;
+check(
+  "the only player who answered wins at the deadline",
+  settled.status === "COMPLETED" && settled.winnerUserId === forgerId,
+);
+check(
+  "the forfeited result counts on the leaderboard",
+  (await b.call("/api/v1/competition/leaderboard")).value.rows.length === 3,
+);
+// Employers reach candidates only after an admin approves the company.
+const company = {
+  name: "QA Company",
+  recruiter: "QA Recruiter",
+  industry: "Accounting",
+  location: "Cairo",
+  website: "https://fixture.example",
+};
+check(
+  "new company starts pending",
+  (await b.call("/api/v1/employer/company", "PUT", company)).value.company
+    .status === "pending",
+);
+check(
+  "pending company cannot search candidates",
+  (await b.call("/api/v1/employer/candidates")).value.error?.code ===
+    "COMPANY_NOT_APPROVED",
+);
+const requests = (await a.call("/api/v1/admin/companies")).value.items;
+const decision = {
+  company: requests[0].id,
+  revision: requests[0].revision,
+  decision: "approved",
+};
+check(
+  "normal user cannot list or approve companies",
+  (await b.call("/api/v1/admin/companies")).status === 403 &&
+    (await b.call("/api/v1/admin/companies", "PUT", decision)).status === 403,
+);
+check(
+  "admin approves the reviewed company",
+  requests.length === 1 &&
+    (await a.call("/api/v1/admin/companies", "PUT", decision)).status === 200,
+);
+const consent = {
+  enabled: true,
+  photo: false,
+  location: false,
+  education: false,
+  languages: false,
+  socials: false,
+  courses: false,
+  certificates: false,
+  cv: true,
+  contactRequests: false,
+};
+check(
+  "candidate opts in",
+  (
+    await forger.call("/api/v1/me/discovery", "PUT", {
+      revision: 0,
+      preferences: consent,
+    })
+  ).status === 200,
+);
+const found = await b.call("/api/v1/employer/candidates");
+check(
+  "approved company sees opted-in candidates without imported skills",
+  found.status === 200 &&
+    found.value.items.length === 1 &&
+    found.value.items[0].skills.length === 0,
+);
+await b.call("/api/v1/employer/company", "PUT", {
+  ...company,
+  name: "Renamed Company",
+});
+check(
+  "renamed company loses access until reviewed again",
+  (await b.call("/api/v1/employer/candidates")).status === 403,
+);
 check(
   "heartbeat",
   (await b.call("/api/v1/me/activity", "POST", {})).status === 200,

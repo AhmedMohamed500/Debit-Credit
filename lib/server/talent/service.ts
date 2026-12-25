@@ -1,5 +1,5 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { db, serial, json, type Transaction } from "../db/client";
 import { HttpError } from "../security/http";
 import { deriveAccountCv } from "../profiles/cv";
@@ -19,12 +19,14 @@ import {
   CANDIDATE_EVIDENCE_VERSION,
   type Candidate,
   type Company,
+  type CompanyStatus,
   type DiscoveryPreferences,
   type TalentQuery,
 } from "@/lib/talent/model";
 
 const DISCOVERY = "talent/discovery",
   COMPANY = "talent/company",
+  APPROVAL = "talent/company-approval",
   SHORTLIST = "talent/shortlist/";
 type Saved = {
   preferences: DiscoveryPreferences;
@@ -36,6 +38,28 @@ type Saved = {
 const own = (userId: string, domain: string) => ({
   userId_domain: { userId, domain },
 });
+type CompanyDetails = ReturnType<typeof companyInput.parse>;
+// Changing who the company claims to be needs a new decision; editing its
+// industry or location does not.
+const companyIdentity = (company: CompanyDetails) =>
+  createHash("sha256")
+    .update(JSON.stringify([company.name, company.recruiter, company.website]))
+    .digest("hex");
+function companyStatus(
+  company: CompanyDetails,
+  approval: { provenance: string; data: unknown } | null | undefined,
+): CompanyStatus {
+  const saved = approval?.data as
+    { identity?: string; decision?: string } | undefined;
+  if (
+    approval?.provenance !== "SERVER" ||
+    saved?.identity !== companyIdentity(company)
+  )
+    return "pending";
+  return saved.decision === "approved" || saved.decision === "rejected"
+    ? saved.decision
+    : "pending";
+}
 async function companyFor(
   tx: Pick<Transaction, "cloudProgress">,
   userId: string,
@@ -45,9 +69,16 @@ async function companyFor(
   });
   const parsed = companyInput.safeParse(row?.data);
   // Only the dedicated server onboarding command can create this capability.
-  return row?.provenance === "SERVER" && parsed.success
-    ? { ...parsed.data, id: row.id, permission: "OWNER" }
-    : null;
+  if (row?.provenance !== "SERVER" || !parsed.success) return null;
+  const approval = await tx.cloudProgress.findUnique({
+    where: own(userId, APPROVAL),
+  });
+  return {
+    ...parsed.data,
+    id: row.id,
+    permission: "OWNER",
+    status: companyStatus(parsed.data, approval),
+  };
 }
 async function requireRecruiter(
   tx: Pick<Transaction, "cloudProgress">,
@@ -55,6 +86,8 @@ async function requireRecruiter(
 ) {
   const company = await companyFor(tx, userId);
   if (!company) throw new HttpError(403, "RECRUITER_MEMBERSHIP_REQUIRED");
+  if (company.status !== "approved")
+    throw new HttpError(403, "COMPANY_NOT_APPROVED");
   return company;
 }
 export async function employerAccount(userId: string) {
@@ -80,7 +113,114 @@ export async function saveCompany(
         revision: { increment: 1 },
       },
     });
-    return { company: { ...input, id: row.id, permission: "OWNER" as const } };
+    const approval = await tx.cloudProgress.findUnique({
+      where: own(userId, APPROVAL),
+    });
+    return {
+      company: {
+        ...input,
+        id: row.id,
+        permission: "OWNER" as const,
+        status: companyStatus(input, approval),
+      },
+    };
+  });
+}
+export async function companiesForReview() {
+  const rows = await db().cloudProgress.findMany({
+    where: { domain: COMPANY, provenance: "SERVER" },
+    orderBy: { updatedAt: "desc" },
+    take: 200,
+    select: {
+      id: true,
+      userId: true,
+      data: true,
+      revision: true,
+      updatedAt: true,
+      user: { select: { email: true, emailVerified: true } },
+    },
+  });
+  const approvals = await db().cloudProgress.findMany({
+    where: {
+      domain: APPROVAL,
+      userId: { in: rows.map((row) => row.userId) },
+    },
+  });
+  const items = rows.flatMap((row) => {
+    const parsed = companyInput.safeParse(row.data);
+    if (!parsed.success) return [];
+    return [
+      {
+        ...parsed.data,
+        id: row.id,
+        revision: row.revision,
+        updatedAt: row.updatedAt,
+        email: row.user.email,
+        emailVerified: row.user.emailVerified,
+        status: companyStatus(
+          parsed.data,
+          approvals.find((approval) => approval.userId === row.userId),
+        ),
+      },
+    ];
+  });
+  return {
+    items: [
+      ...items.filter((item) => item.status === "pending"),
+      ...items.filter((item) => item.status !== "pending"),
+    ],
+  };
+}
+export async function decideCompany(
+  adminId: string,
+  command: {
+    company: string;
+    revision: number;
+    decision: "approved" | "rejected";
+  },
+) {
+  return serial(async (tx) => {
+    const row = await tx.cloudProgress.findUnique({
+      where: { id: command.company },
+    });
+    const parsed = companyInput.safeParse(row?.data);
+    if (
+      !row ||
+      row.domain !== COMPANY ||
+      row.provenance !== "SERVER" ||
+      !parsed.success
+    )
+      throw new HttpError(404, "COMPANY_NOT_FOUND");
+    if (row.revision !== command.revision)
+      throw new HttpError(409, "REVISION_CONFLICT");
+    const data = json({
+      identity: companyIdentity(parsed.data),
+      decision: command.decision,
+      decidedBy: adminId,
+      decidedAt: new Date().toISOString(),
+    });
+    await tx.cloudProgress.upsert({
+      where: own(row.userId, APPROVAL),
+      create: {
+        userId: row.userId,
+        domain: APPROVAL,
+        data,
+        provenance: "SERVER",
+        revision: 1,
+      },
+      update: { data, provenance: "SERVER", revision: { increment: 1 } },
+    });
+    await tx.auditLog.create({
+      data: {
+        userId: adminId,
+        action:
+          command.decision === "approved"
+            ? "COMPANY_APPROVED"
+            : "COMPANY_REJECTED",
+        resourceId: row.id,
+      },
+    });
+    return { id: row.id, status: command.decision };
   });
 }
 export async function discoveryFor(userId: string) {

@@ -33,6 +33,7 @@ import {
   matchFor,
   matchAction,
   submitMatch,
+  leaveMatch,
   leaderboard,
 } from "@/lib/server/competition/service";
 import {
@@ -54,8 +55,8 @@ import { portfolioCommand } from "@/lib/career/portfolio";
 import { excelCommand, excelLeaderboard, excelState, mutateExcel } from "@/lib/server/progress/excel-foundations";
 import { showcaseCommand } from "@/lib/career/showcase";
 import { showcaseFor, saveShowcase } from "@/lib/server/profiles/showcase";
-import { discoveryCommand, companyInput, talentQuery, shortlistCommand, contactCommand } from "@/lib/talent/model";
-import { discoveryFor, saveDiscovery, employerAccount, saveCompany, searchCandidates, previewCandidate, shortlistFor, mutateShortlist, candidateCv, requestContact, contactInbox } from "@/lib/server/talent/service";
+import { discoveryCommand, companyInput, talentQuery, shortlistCommand, contactCommand, companyDecision } from "@/lib/talent/model";
+import { discoveryFor, saveDiscovery, employerAccount, saveCompany, searchCandidates, previewCandidate, shortlistFor, mutateShortlist, candidateCv, requestContact, contactInbox, companiesForReview, decideCompany } from "@/lib/server/talent/service";
 import {
   portfolioFor,
   savePortfolio,
@@ -194,6 +195,12 @@ async function handle(
         if (!result.success) throw new HttpError(400, "INVALID_INPUT");
         return users(result.data);
       }
+      case "GET admin/companies":
+        await requireAdmin(request.headers);
+        return companiesForReview();
+      case "PUT admin/companies":
+        await requireAdmin(request.headers);
+        return decideCompany(user.id, await body(request, companyDecision));
       case "GET admin/competition":
         await requireAdmin(request.headers);
         return competitionOverview();
@@ -219,6 +226,10 @@ async function handle(
         return matchFor(user.id, path[2]);
       if (method === "POST" && path.length === 4 && path[3] === "submit")
         return submitMatch(user.id, path[2], await body(request, matchAction));
+      if (method === "POST" && path.length === 4 && path[3] === "leave") {
+        await body(request, z.object({}).strict());
+        return leaveMatch(user.id, path[2]);
+      }
     }
     throw new HttpError(404, "NOT_FOUND");
   });

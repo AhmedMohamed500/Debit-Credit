@@ -132,7 +132,7 @@ export function TalentSearch({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [owner, refresh]);
   useEffect(() => {
-    if (!owner || !company) return;
+    if (!owner || company?.status !== "approved") return;
     let alive = true;
     setLoading(true);
     selectionVersion.current++;
@@ -218,7 +218,7 @@ export function TalentSearch({
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [owner, company?.id, filters, page, mode, candidateId]);
+  }, [owner, company?.id, company?.status, filters, page, mode, candidateId]);
   async function open(id: string) {
     if (!owner) return;
     const version = ++selectionVersion.current;
@@ -314,7 +314,11 @@ export function TalentSearch({
         {company && (
           <span className="company-name">
             {company.name}
-            <small>{say("Self-reported employer", "شركة معلنة ذاتيًا")}</small>
+            <small>
+              {company.status === "approved"
+                ? say("Approved employer", "شركة مقبولة")
+                : say("Not approved yet", "لم تُقبل بعد")}
+            </small>
           </span>
         )}
         <details className="portfolio-menu">
@@ -356,7 +360,7 @@ export function TalentSearch({
             {say("Retry", "حاول ثانية")}
           </button>
         </section>
-      ) : !company || mode === "company" ? (
+      ) : company?.status !== "approved" || mode === "company" ? (
         <CompanyEditor
           company={company}
           owner={owner}
@@ -712,8 +716,8 @@ function CompanyEditor({
         done(result.company);
         setMessage(
           ar
-            ? "تم حفظ ملف الشركة. الهوية معلنة ذاتيًا وليست موثقة."
-            : "Company profile saved. Self-reported identity, not verified.",
+            ? "تم حفظ ملف الشركة."
+            : "Company profile saved.",
         );
       }
     } catch {
@@ -732,9 +736,22 @@ function CompanyEditor({
       <h1>{ar ? "ملف شركتك ومسؤول التوظيف" : "Company & recruiter profile"}</h1>
       <p>
         {ar
-          ? "إنشاء مساحة شركة خاصة لحسابك يمنح صلاحيات البحث والقائمة المختصرة لهذه المساحة فقط، وليس صلاحيات إدارة الموقع. بيانات الشركة معلنة منك، غير موثقة."
-          : "Create an employer workspace owned by your account. It permits candidate search and your own shortlist, never site-admin access. Company identity is self-reported, not verified."}
+          ? "سجّل بيانات شركتك لتراجعها إدارة الموقع. بعد القبول يمكنك البحث عن المرشحين وحفظ قائمتك المختصرة. تغيير اسم الشركة أو المسؤول أو الموقع يحتاج مراجعة جديدة."
+          : "Submit your company for review by the site team. Once approved, you can search candidates and keep a shortlist. Changing the company name, recruiter or website needs a new review."}
       </p>
+      {company && company.status !== "approved" && (
+        <p role="status">
+          <b>
+            {company.status === "pending"
+              ? ar
+                ? "طلبك قيد المراجعة. سيُفتح البحث عن المرشحين بعد القبول."
+                : "Your request is under review. Candidate search opens once it is approved."
+              : ar
+                ? "لم يُقبل طلب الشركة. صحّح بياناتها ثم احفظها لطلب مراجعة جديدة."
+                : "This company was not approved. Correct its details and save to request a new review."}
+          </b>
+        </p>
+      )}
       <form onSubmit={submit}>
         {[
           ["name", ar ? "اسم الشركة" : "Company name"],
@@ -762,7 +779,7 @@ function CompanyEditor({
         </button>
       </form>
       <p role="status">{message}</p>
-      {company && (
+      {company?.status === "approved" && (
         <Link href={`/${locale}/employer/candidates`}>
           {ar ? "افتح اكتشاف المرشحين" : "Open candidate discovery"}
         </Link>

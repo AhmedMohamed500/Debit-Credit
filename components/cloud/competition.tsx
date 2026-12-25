@@ -21,6 +21,7 @@ type Challenge = {
 type Match = {
   id: string;
   status: string;
+  expiresAt: string;
   challenge: Challenge;
   players: {
     userId: string;
@@ -112,7 +113,8 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
       setPending(false);
     }
   }
-  const challenge = match?.challenge ?? lobby?.challenge;
+  const challenge =
+    (match?.status === "PLAYING" ? match.challenge : null) ?? lobby?.challenge;
   return (
     <main className="cloud-page" dir={ar ? "rtl" : "ltr"}>
       <div className="cloud-dashboard">
@@ -146,7 +148,7 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
             </small>
             <h2>{challenge.title[locale]}</h2>
             <p>{challenge.context[locale]}</p>
-            {!match && (
+            {match?.status !== "PLAYING" && (
               <button
                 disabled={pending || !!lobby?.queueId || lobby?.practiceOnly}
                 onClick={() => void action("competition/matchmake", {})}
@@ -201,7 +203,12 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
                   <b style={{ gridColumn: 2, gridRow: 1 }}>VS</b>
                 </div>
                 <p role="status">
-                  {match.status === "COMPLETED"
+                  {match.status === "CANCELLED"
+                    ? say(
+                        "Match cancelled before any answer was sent. No points were lost.",
+                        "أُلغيت المباراة قبل إرسال أي إجابة، ولم تخسر أي نقاط.",
+                      )
+                    : match.status === "COMPLETED"
                     ? match.winnerUserId
                       ? say("Winner: ", "الفائز: ") +
                         match.players.find(
@@ -213,6 +220,16 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
                         "الدرجات مخفية حتى ينهي الطرفان.",
                       )}
                 </p>
+                {match.status === "PLAYING" && (
+                  <p>
+                    {say("Match closes ", "تُغلق المباراة ")}
+                    {new Date(match.expiresAt).toLocaleString(locale)}
+                    {say(
+                      ". If only one player answers by then, that player wins.",
+                      ". إذا أجاب لاعب واحد فقط قبلها فهو الفائز.",
+                    )}
+                  </p>
+                )}
                 {match.status === "PLAYING" &&
                   !match.players.find((p) => p.userId === identity?.user.id)
                     ?.submitted && (
@@ -296,6 +313,25 @@ export function CloudCompetition({ locale }: { locale: Locale }) {
                           )}
                         </button>
                       </form>
+                      <button
+                        disabled={pending}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              say(
+                                "Leave this match? If your opponent already answered, they win.",
+                                "هل تريد الانسحاب؟ إذا كان منافسك قد أجاب فسيُحتسب فائزًا.",
+                              ),
+                            )
+                          )
+                            void action(
+                              "competition/matches/" + match.id + "/leave",
+                              {},
+                            );
+                        }}
+                      >
+                        {say("Leave match", "الانسحاب من المباراة")}
+                      </button>
                     </>
                   )}
               </>

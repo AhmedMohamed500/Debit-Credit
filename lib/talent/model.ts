@@ -57,7 +57,17 @@ export const companyInput = z
 export type Company = z.infer<typeof companyInput> & {
   id: string;
   permission: "OWNER";
+  status: CompanyStatus;
 };
+export type CompanyStatus = "pending" | "approved" | "rejected";
+export const companyDecision = z
+  .object({
+    company: z.string().uuid(),
+    // The admin decides on the exact version that was on screen.
+    revision: z.number().int().nonnegative(),
+    decision: z.enum(["approved", "rejected"]),
+  })
+  .strict();
 export const shortlistCommand = z
   .object({ candidate: z.string().uuid(), action: z.enum(["add", "remove"]) })
   .strict();

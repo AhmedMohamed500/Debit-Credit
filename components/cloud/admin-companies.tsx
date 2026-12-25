@@ -85,7 +85,7 @@ export function AdminCompanies({ locale }: { locale: Locale }) {
         <article key={row.id} className="cloud-metric">
           <h3 dir="auto">{row.name}</h3>
           <p>
-            <b>{labels[row.status]}</b>
+            <strong>{labels[row.status]}</strong>
           </p>
           <p dir="auto">
             {row.recruiter} · {row.industry} · {row.location}

@@ -2,6 +2,15 @@
 
 Reviewed: 2026-10-23. This file supersedes historical release claims in archived reports.
 
+## Production safeguards (2026-12-25, not released)
+
+- Imported browser progress keeps the learner's place but never creates accepted outcomes or demonstrated skills. Employers see server-recorded evidence only.
+- Competition matches close after 24 hours. The only player who answered wins; an unanswered match is void. Players can leave before answering.
+- Every employer workspace, including existing ones, needs approval in `/admin`. Changing the company name, recruiter or website needs a new review.
+- Unexpected failures are logged as redacted JSON with a `requestId`. CI runs on every pull request without secrets.
+- **Before release:** set `RESEND_API_KEY` and `EMAIL_FROM` with a verified sender, and `ADMIN_EMAILS`. An owner becomes ADMIN only after verifying that address, so without email nobody can approve companies.
+- No database migration. Reverting the merge restores the earlier behaviour without data loss.
+
 ## Product consolidation (2026-10-23)
 
 The signed-in student now has one primary sequence: private personal details → five server-backed Excel Foundations stages → the 11-task foundations desk → First Shift and ledger review → Skill Passport → factual English CV. The guided home derives one next action from accepted progress and shows only the learner's own concise learning-rank summary. Public learning ranking remains opt-in and its display name/consent are managed in Account Settings.

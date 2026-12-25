@@ -27,7 +27,10 @@ if (
     )
   ).rowCount
 )
-  await database.createDatabase("app_phase1_test");
+  // Production is UTF-8. Windows clusters default to WIN1252, which rejects Arabic.
+  await client.query(
+    "CREATE DATABASE app_phase1_test ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0",
+  );
 await client.end();
 const env = {
   ...process.env,

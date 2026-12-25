@@ -4,7 +4,8 @@ const config: NextConfig = {
   reactStrictMode: true,
   agentRules: false,
   // Keep page-data generation within the memory budget of local/CI builders.
-  experimental: { cpus: 2 },
+  // agentUpgrade writes AGENTS.md into the repository during next dev.
+  experimental: { cpus: 2, agentUpgrade: false },
   async headers() {
     return [
       { source: "/:locale/employer/:path*", headers: [ { key: "Cache-Control", value: "private, no-store, max-age=0" }, { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }, { key: "Referrer-Policy", value: "no-referrer" } ] },

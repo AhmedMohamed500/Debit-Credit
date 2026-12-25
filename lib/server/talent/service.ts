@@ -16,6 +16,7 @@ import {
   discoveryDefaults,
   discoveryPreferences,
   companyInput,
+  CANDIDATE_EVIDENCE_VERSION,
   type Candidate,
   type Company,
   type DiscoveryPreferences,
@@ -102,7 +103,9 @@ async function project(
   id: string,
   preferences: DiscoveryPreferences,
 ): Promise<Candidate | null> {
-  const source = await deriveAccountCv(tx, userId);
+  const source = await deriveAccountCv(tx, userId, null, {
+    serverEvidenceOnly: true,
+  });
   if (!source) return null;
   const rows = await tx.cloudProgress.findMany({
     where: {
@@ -133,6 +136,7 @@ async function project(
   // Explicit allowlist. Never serialize source.profile/source.cv to the recruiter.
   return {
     id,
+    evidenceVersion: CANDIDATE_EVIDENCE_VERSION,
     name: profile.fullName,
     currentRole: profile.headline,
     workType: profile.preferredWorkType,
@@ -310,6 +314,11 @@ async function candidateFor(tx: Transaction, id: string) {
   if (!candidate) throw new HttpError(404, "CANDIDATE_UNAVAILABLE");
   return { row, candidate, preferences: parsed.data };
 }
+async function currentCandidate(tx: Transaction, saved: Candidate) {
+  return saved.evidenceVersion === CANDIDATE_EVIDENCE_VERSION
+    ? saved
+    : (await candidateFor(tx, saved.id)).candidate;
+}
 export async function searchCandidates(userId: string, query: TalentQuery) {
   return db().$transaction(
     async (tx) => {
@@ -333,8 +342,14 @@ export async function searchCandidates(userId: string, query: TalentQuery) {
       ) SELECT COALESCE(jsonb_agg(page_rows.candidate), '[]'::jsonb) AS items,
       (SELECT count(*) FROM filtered) AS total
       FROM (SELECT candidate FROM filtered ORDER BY "updatedAt" DESC, id LIMIT 20 OFFSET ${(page - 1) * 20}) page_rows`;
+      const items: Candidate[] = [];
+      for (const saved of rows[0]?.items ?? []) {
+        const candidate = await currentCandidate(tx, saved);
+        if (!skill || candidate.skills.some((row) => row.skillId === skill))
+          items.push(candidate);
+      }
       return {
-        items: rows[0]?.items ?? [],
+        items,
         total: Number(rows[0]?.total ?? 0),
         page,
         pageSize: 20,
@@ -358,7 +373,9 @@ export async function candidateCv(userId: string, id: string) {
       await requireRecruiter(tx, userId);
       const { row, preferences } = await candidateFor(tx, id);
       if (!preferences.cv) throw new HttpError(404, "CV_NOT_SHARED");
-      const source = await deriveAccountCv(tx, row.userId);
+      const source = await deriveAccountCv(tx, row.userId, null, {
+        serverEvidenceOnly: true,
+      });
       if (!source) throw new HttpError(404, "CV_NOT_SHARED");
       // Never disclose account email/phone, even when a CV preview is opted in.
       const profile = {
@@ -420,7 +437,7 @@ export async function shortlistFor(userId: string) {
       for (const row of rows) {
         const value = byId.get(row.domain.slice(SHORTLIST.length));
         if (value?.preferences.enabled && value.candidate)
-          items.push(value.candidate);
+          items.push(await currentCandidate(tx, value.candidate));
       }
       return { items, total: items.length, limit: 100 };
     },

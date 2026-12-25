@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import { bootcampMissionIds } from "@/lib/bootcamp/catalog";
+import { bootcampMissionIds, getBootcampMission } from "@/lib/bootcamp/catalog";
+import type { BootcampMissionId } from "@/lib/bootcamp/model";
 import {
   createBootcampState,
   migrateBootcampState,
@@ -42,6 +43,15 @@ export async function foundationState(userId: string) {
     revision: row?.revision ?? 0,
   };
 }
+// Imported browser progress keeps the learner's place, but only answers graded
+// by this server can produce an accepted outcome.
+export const missionServerGraded = (
+  missionId: BootcampMissionId,
+  gradedTaskIds: string[],
+) =>
+  getBootcampMission(missionId)?.tasks.every((task) =>
+    gradedTaskIds.includes(task.id),
+  ) ?? false;
 export async function submitFoundation(
   userId: string,
   input: z.infer<typeof foundationCommand>,
@@ -109,9 +119,19 @@ export async function submitFoundation(
         provenance: "SERVER",
       },
     });
+    const graded = completing
+      ? await tx.missionAttempt.findMany({
+          where: { userId, missionId: input.missionId, correct: true },
+          select: { taskId: true },
+        })
+      : [];
     if (
       !state.completedMissionIds.includes(input.missionId) &&
-      next.completedMissionIds.includes(input.missionId)
+      next.completedMissionIds.includes(input.missionId) &&
+      missionServerGraded(
+        input.missionId,
+        graded.map((row) => row.taskId),
+      )
     ) {
       await tx.acceptedOutcome.upsert({
         where: {

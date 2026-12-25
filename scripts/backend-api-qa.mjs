@@ -484,6 +484,85 @@ check(
   "legacy import isolated",
   (await b.call("/api/v1/me/progress")).value.domains.length === 0,
 );
+// A browser snapshot can be edited by its owner, so it must never become official.
+const forger = new Client(),
+  forgerLogin = { email: "qa-forger@phase1.test", password };
+await forger.call("/api/auth/sign-up/email", "POST", {
+  name: "Forger",
+  ...forgerLogin,
+});
+await forger.call("/api/auth/sign-in/email", "POST", forgerLogin);
+const forgerId = (await forger.call("/api/v1/me")).value.user.id;
+check(
+  "browser snapshot import accepted as practice",
+  (
+    await forger.call("/api/v1/migration/legacy", "POST", {
+      version: 1,
+      deviceId: crypto.randomUUID(),
+      mode: "merge",
+      domains: {
+        "debit-credit-career-profile-v1": { fullName: "Forger", version: 1 },
+        "debit-credit-bootcamp-v1": {
+          version: 2,
+          interactionProgress: { "business-world": ["transfer", "affected"] },
+          completedMissionIds: [],
+        },
+        "debit-credit-skill-evidence-v1": [1, 2, 3].map((n) => ({
+          version: 1,
+          evidenceId: "forged-" + n,
+          activityId: "case/" + n,
+          completedAt: "2026-01-01T00:00:00.000Z",
+          skillId: "journal-entries",
+          source: "mission",
+          assessmentIntegrity: "demonstrated",
+          roleRelevance: ["junior-accountant"],
+          titleAr: "x",
+          titleEn: "x",
+          difficulty: 3,
+          score: 100,
+          accuracy: 100,
+          attempts: 1,
+          hintsUsed: 0,
+          criticalErrors: 0,
+          firstAttemptCorrect: true,
+          independentCompletion: true,
+        })),
+      },
+    })
+  ).status === 200,
+);
+const importedState = (await forger.call("/api/v1/me/progress")).value
+  .foundations;
+const importedCompletion = await forger.call("/api/v1/me/progress", "POST", {
+  commandId: crypto.randomUUID(),
+  missionId: "business-world",
+  taskId: "@complete",
+  revision: importedState.revision,
+  response: [],
+});
+check(
+  "imported steps keep the learner's place",
+  importedCompletion.status === 200 &&
+    importedCompletion.value.data.completedMissionIds.includes(
+      "business-world",
+    ),
+);
+check(
+  "imported steps never create an accepted outcome",
+  (
+    await pool.query(
+      'SELECT count(*)::int n FROM accepted_outcome WHERE "userId"=$1',
+      [forgerId],
+    )
+  ).rows[0].n === 0,
+);
+const forgedSkill = (
+  await forger.call("/api/v1/me/cv")
+).value.data.passport.find((row) => row.skillId === "journal-entries");
+check(
+  "imported evidence never becomes a demonstrated skill",
+  forgedSkill.status === "practiced" && forgedSkill.successfulActivities === 0,
+);
 const lobby = (await a.call("/api/v1/competition/lobby")).value;
 check(
   "no hidden challenge answers",

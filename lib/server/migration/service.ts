@@ -109,10 +109,7 @@ export async function importLegacy(
             userId,
             evidenceKey: e.evidenceId,
             skillId: e.skillId,
-            strength:
-              e.assessmentIntegrity === "demonstrated"
-                ? "demonstrated"
-                : "practiced",
+            strength: "practiced",
             source: "LEGACY_LOCAL_IMPORT",
             data: json(e),
           },

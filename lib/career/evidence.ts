@@ -226,7 +226,10 @@ export function calculateSkill(
   const records = all.filter((e) => e.skillId === skillId),
     activities = new Set(records.map((e) => e.activityId)),
     qualifies = (e: SkillEvidence) =>
-      e.missionId === "student-unit1"
+      // Imported browser records are self-reported: practice, never proof.
+      e.provenance === "LEGACY_LOCAL_IMPORT"
+        ? false
+        : e.missionId === "student-unit1"
         ? e.accuracy === 100 &&
           e.criticalErrors === 0 &&
           e.attempts === 1 &&

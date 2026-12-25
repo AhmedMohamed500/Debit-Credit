@@ -82,8 +82,12 @@ export const talentQuery = z
   })
   .strict();
 export type TalentQuery = z.infer<typeof talentQuery>;
+// Raise when the rules for employer-visible evidence change; older saved
+// projections are then rebuilt before they are shown.
+export const CANDIDATE_EVIDENCE_VERSION = 2;
 export type Candidate = {
   id: string;
+  evidenceVersion?: number;
   name: string;
   currentRole?: string;
   workType?: string;

@@ -23,6 +23,9 @@ export async function deriveAccountCv(
   tx: Pick<Transaction, "cloudProgress" | "skillEvidenceCloud">,
   userId: string,
   requestedRole?: string | null,
+  // Employers see server-recorded evidence only. The saved game and imported
+  // records come from the browser and can be edited there.
+  { serverEvidenceOnly = false } = {},
 ) {
   const row = await tx.cloudProgress.findUnique({
     where: {
@@ -74,12 +77,14 @@ export async function deriveAccountCv(
     ? (preferred as keyof typeof roleCatalog)
     : "junior-accountant";
   const recorded = migrateSkillEvidence(
-    evidenceRows.map((item) => item.data),
+    evidenceRows
+      .filter((item) => !serverEvidenceOnly || item.source.startsWith("SERVER"))
+      .map((item) => item.data),
   ).filter((item) => item.localCandidateId === userId);
   // Preserve the established First Shift case-trace projection from the owner's
   // saved game. This is simulation evidence, never a verified assessment,
   // competition score or new SkillEvidenceCloud record.
-  const projected = game
+  const projected = game && !serverEvidenceOnly
     ? firstShiftSkillEvidence(safeLoad(JSON.stringify(game.data)), userId)
     : [];
   const evidence = [

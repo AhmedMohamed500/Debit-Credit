@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly, so new advisories surface even when nobody opens a pull request.
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No repository secrets are used: every job runs without production access.
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Lint
+            run: npm run lint
+          - name: Types
+            run: npm run typecheck
+          - name: Unit tests
+            run: npm run test
+          - name: Build
+            run: npm run build
+          - name: Runtime dependency audit
+            run: npm audit --omit=dev --audit-level=high
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: ${{ matrix.run }}
+
+  api:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: API on isolated PostgreSQL
+            server: dev:backend-test
+            run: test:backend-api
+          - name: Email flows with captured messages
+            server: dev:backend-email-test
+            run: test:backend-email
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Start the throwaway database and application
+        run: |
+          npm run ${{ matrix.server }} > backend-test.log 2>&1 &
+          for attempt in $(seq 1 90); do
+            if curl -fsS -o /dev/null http://localhost:3110/api/auth/get-session; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - run: npm run ${{ matrix.run }}
+      - name: Show the server log
+        if: failure()
+        run: tail -n 200 backend-test.log

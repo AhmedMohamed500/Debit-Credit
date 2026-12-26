@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { requestJSON, CloudFailure } from "@/lib/cloud/runtime";
+import { AdminCompanies } from "./admin-companies";
 import type { Locale } from "@/types";
 type Row = {
   id: string;
@@ -278,6 +279,7 @@ export function AdminDashboard({ locale }: { locale: Locale }) {
           </div>
         </section>
       </div>
+      <AdminCompanies locale={locale} />
       <section className="cloud-card cloud-dashboard">
         <h2>{say("Real-account competition", "منافسات الحسابات الحقيقية")}</h2>
         <p>
@@ -306,6 +308,7 @@ export function AdminDashboard({ locale }: { locale: Locale }) {
                 )
                 .join(" · ")}
             </p>
+            {m.status === "CANCELLED" && <p>{say("Cancelled", "ملغاة")}</p>}
             {m.status === "COMPLETED" && (
               <p>
                 {m.winnerUserId

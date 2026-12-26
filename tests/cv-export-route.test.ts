@@ -11,18 +11,11 @@ vi.mock("@/lib/server/auth/guards", () => ({
 vi.mock("@/lib/server/profiles/cv", () => ({
   automaticCvFor: vi.fn(),
 }));
-vi.mock("@/lib/server/security/http", () => {
-  class HttpError extends Error {
-    constructor(public status: number, public code: string) {
-      super(code);
-    }
-  }
-  return {
-    HttpError,
-    limit: vi.fn(async () => {}),
-    respond: (value: unknown, status = 200) => Response.json(value, { status }),
-  };
-});
+vi.mock("@/lib/server/db/client", () => ({ db: vi.fn() }));
+vi.mock("@/lib/server/security/http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/server/security/http")>()),
+  limit: vi.fn(async () => {}),
+}));
 import { requireUser } from "@/lib/server/auth/guards";
 import { automaticCvFor } from "@/lib/server/profiles/cv";
 import { HttpError } from "@/lib/server/security/http";

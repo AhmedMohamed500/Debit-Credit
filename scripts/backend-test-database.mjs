@@ -2,6 +2,7 @@ import EmbeddedPostgres from "embedded-postgres";
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
 const directory = path.resolve("artifacts/backend-phase-1/database");
 const database = new EmbeddedPostgres({
@@ -27,7 +28,10 @@ if (
     )
   ).rowCount
 )
-  await database.createDatabase("app_phase1_test");
+  // Production is UTF-8. Windows clusters default to WIN1252, which rejects Arabic.
+  await client.query(
+    "CREATE DATABASE app_phase1_test ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0",
+  );
 await client.end();
 const env = {
   ...process.env,
@@ -40,7 +44,17 @@ const env = {
   BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
   BETTER_AUTH_URL: "http://localhost:3110",
   ADMIN_EMAILS: "qa-a@phase1.test",
+  RESEND_API_KEY: "",
+  EMAIL_FROM: "",
 };
+// --email captures messages in a local file; nothing is ever delivered.
+if (process.argv.includes("--email"))
+  Object.assign(env, {
+    RESEND_API_KEY: "local-capture-only",
+    EMAIL_FROM: "Debit & Credit <qa@fixture.test>",
+    EMAIL_CAPTURE_FILE: path.resolve("artifacts/backend-phase-1/emails.jsonl"),
+    NODE_OPTIONS: `--import=${pathToFileURL(path.resolve("scripts/email-capture.mjs")).href}`,
+  });
 const migration = spawn(
   process.execPath,
   ["node_modules/prisma/build/index.js", "migrate", "deploy"],

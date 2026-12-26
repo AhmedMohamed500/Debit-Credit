@@ -59,6 +59,7 @@ beforeEach(() => {
             name: "Fixture Company",
             recruiter: "Fixture Recruiter",
             permission: "OWNER",
+            status: "approved",
           },
         }
       : route === "employer/shortlist"

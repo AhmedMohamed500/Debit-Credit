@@ -41,7 +41,7 @@ async function handle(request: Request) {
   } catch (error) {
     return endpoint(async () => {
       throw error;
-    });
+    }, request);
   }
 }
 export const GET = handle;

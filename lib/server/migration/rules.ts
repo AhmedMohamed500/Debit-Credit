@@ -84,10 +84,8 @@ export function importedEvidence(value: unknown, userId: string) {
     .map((e) => ({
       ...e,
       localCandidateId: userId,
-      assessmentIntegrity:
-        e.assessmentIntegrity === "demonstrated"
-          ? ("demonstrated" as const)
-          : ("practice" as const),
+      // The browser wrote this record, so it can only ever show practice.
+      assessmentIntegrity: "practice" as const,
       provenance: "LEGACY_LOCAL_IMPORT" as const,
       score: Number.isFinite(e.score) ? Math.max(0, Math.min(100, e.score)) : 0,
     }));

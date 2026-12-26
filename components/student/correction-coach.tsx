@@ -1,4 +1,5 @@
 "use client";
+import { TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import {
   diagnoseJournal,
@@ -127,10 +128,10 @@ export function CorrectionCoach({
   return (
     <section className="dc-coach" role="alert" dir={ar ? "rtl" : "ltr"}>
       <h3>
-        {t(
-          "المبنى في انتظارك — صحّح السبب أولًا",
-          "Your building is waiting — correct the cause first",
-        )}
+        <TriangleAlert aria-hidden />
+        {checks.amount && !checks.credit && checks.debit
+          ? t("راجع الحساب الدائن","Review the credit account")
+          : t("راجع القيد قبل الترحيل","Review the entry before posting")}
       </h3>
       <div className="dc-coach-checks">
         {(
@@ -147,10 +148,10 @@ export function CorrectionCoach({
         ))}
       </div>
       <p><strong>{t("تلميح","Hint")} · </strong>{hint}</p>
-      <p>
+      {reveal && <p>
         {t("ارجع للمستند:", "Return to the source:")}{" "}
         {expected.evidence[locale]}
-      </p>
+      </p>}
       {reveal && <p>{t("الأصول والالتزامات وحقوق الملكية تظهر في المركز المالي. الإيراد والمصروف يحددان أثر العملية على الربح في قائمة الدخل.","Assets, liabilities and equity affect financial position. Revenue and expenses determine profit in the income statement.")}</p>}
       {actual && (
         <div className="dc-coach-impact">

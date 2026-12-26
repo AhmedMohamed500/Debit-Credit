@@ -4,7 +4,7 @@ import "@/app/career-profile-documents.css";
 import "@/app/career-approved.css";
 import "@/app/ats-studio.css";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
-import { EvidenceJourney, EvidenceDocument } from "./evidence-journey";
+import { EvidenceJourney, EvidenceDocument, EvidenceSequence } from "./evidence-journey";
 import { buildCv } from "@/lib/career/cv";
 import { ProfilePhoto } from "./profile-photo";
 import { AccountCareerData, AccountMemberProfile, type AccountCareerProjection } from "./account-member-profile";
@@ -455,7 +455,7 @@ function Passport({ locale, passport, evidence, bullets = [], guest = false }: {
       <section className="v12-evidence-detail">{skill&&<>
         <header><small>{statusCopy[skill.status][locale]}</small><h2>{skillCatalog[skill.skillId].label[locale]}</h2><p>{skillCatalog[skill.skillId].description[locale]}</p></header>
         <h3>{t("من المهمة إلى الدليل","From mission to evidence")}</h3>
-        {records.length?records.map(e=><article key={e.evidenceId}><EvidenceDocument record={e} locale={locale}/><small>{new Date(e.completedAt).toLocaleDateString(locale)} · {e.assessmentIntegrity}</small>
+        {records.length?records.map(e=><article key={e.evidenceId}><EvidenceSequence record={e} locale={locale} status={statusCopy[skill.status][locale]} guest={guest}/><details><summary>{t("عرض المستند والمعالجة","View document and treatment")}</summary><EvidenceDocument record={e} locale={locale}/></details><small>{new Date(e.completedAt).toLocaleDateString(locale)} · {e.assessmentIntegrity}</small>
           <p>{isFoundationCompletion(e)?t("إتمام تدريب مقبول. لا توجد درجة مستقلة مسجلة.","Accepted practice completion; no independent score recorded."):t("سجل نشاط تدريبي محفوظ.","Stored training activity record.")}</p>
           <AchievementShare locale={locale} achievement={{kind:"skill",title:skillCatalog[skill.skillId].label,detail:{ar:e.titleAr,en:e.titleEn},authority:guest?"local-practice":"account-training"}}/>
         </article>):<><p>{t("لم تسجل دليلًا لهذه المهارة بعد. أكمل النشاط المؤهل في شركتك.","No evidence yet. Complete eligible work in your company.")}</p><Link href={`/${locale}/journey`}>{t("ارجع لشركتي","Return to my company")}</Link></>}

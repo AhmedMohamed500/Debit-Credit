@@ -18,6 +18,7 @@ const accounts = [
   ["bank-charges", "Bank charges", "رسوم بنكية"],
 ] as const;
 
+export const practicePreview = cases[0];
 export type PracticeScore = ReturnType<typeof scoreChallenge>;
 
 export function CompetitionPractice({ locale, onResult }: { locale: Locale; onResult: (result: PracticeScore) => void }) {

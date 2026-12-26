@@ -133,6 +133,98 @@ function evidencePlot(record: SkillEvidence) {
     : 1;
 }
 
+export function EvidenceSequence({
+  record,
+  locale,
+  status,
+  guest,
+}: {
+  record: SkillEvidence;
+  locale: Locale;
+  status: string;
+  guest: boolean;
+}) {
+  const ar = locale === "ar";
+  const account = useStudentJourney();
+  const local = useGuestJourney(locale);
+  const journey = guest ? local : account?.journey;
+  const index = evidencePlot(record);
+  const plot =
+    journey && index !== undefined
+      ? constructionPlan(journey)[index]
+      : undefined;
+  const Arrow = ar ? ArrowLeft : ArrowRight;
+  const transaction = transactions.find((t) =>
+    record.activityId.endsWith("/journal-" + t.id),
+  );
+  return (
+    <div className="v123-sequence">
+      {plot && (
+        <>
+          <figure>
+            <span
+              className="v12-portfolio-building"
+              style={buildingStyle(
+                plot.level.number,
+                plot.level.earned,
+                plot.level.total,
+              )}
+            />
+            <figcaption>{plot.name[locale]}</figcaption>
+          </figure>
+          <Arrow aria-hidden />
+        </>
+      )}
+      <figure className="v123-source">
+        <div>
+          {transaction ? (
+            <>
+              <strong>{ar ? record.titleAr : record.titleEn}</strong>
+              <bdi>{transaction.reference}</bdi>
+              <bdi>{transaction.amount.toLocaleString("en")} EGP</bdi>
+            </>
+          ) : (
+            <EvidenceDocument record={record} locale={locale} compact />
+          )}
+        </div>
+        <figcaption>{ar ? "المستند" : "Source"}</figcaption>
+      </figure>
+      <Arrow aria-hidden />
+      <figure className="v123-treatment">
+        {transaction ? (
+          <table>
+            <thead>
+              <tr>
+                <th>{ar ? "الحساب" : "Account"}</th>
+                <th>{ar ? "مدين" : "Debit"}</th>
+                <th>{ar ? "دائن" : "Credit"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[transaction.debit, transaction.credit].map((key, i) => (
+                <tr key={key}>
+                  <td>{studentAccounts[key][locale]}</td>
+                  <td>{i ? "—" : transaction.amount.toLocaleString("en")}</td>
+                  <td>{i ? transaction.amount.toLocaleString("en") : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p>
+            {(ar ? record.rationaleAr : record.rationaleEn) ??
+              skillCatalog[record.skillId].description[locale]}
+          </p>
+        )}
+        <figcaption>{ar ? "المعالجة" : "Treatment"}</figcaption>
+      </figure>
+      <strong className="v123-outcome">
+        {status} · {ar ? "نتيجة التدريب" : "Training result"}
+      </strong>
+    </div>
+  );
+}
+
 export function EvidenceJourney({
   locale,
   evidence,
@@ -160,12 +252,12 @@ export function EvidenceJourney({
         (s) => s.skillId === e.skillId && s.status !== "unassessed",
       ),
     );
-  const index = active && evidencePlot(active);
+
   const account = useStudentJourney();
   const local = useGuestJourney(locale);
   const journey = guest ? local : account?.journey;
   const plots = journey ? constructionPlan(journey) : [];
-  const plot = index === undefined ? undefined : plots[index];
+  const plot = active && plots[evidencePlot(active) ?? -1];
   const next = plots.find((p) => p.level.status === "current");
   const id = next?.level.nextMissionId;
   const route =
@@ -222,7 +314,10 @@ export function EvidenceJourney({
         </Link>
         <Arrow aria-hidden />
         <Link href={base + "/skills" + (active ? "/" + active.skillId : "")}>
-          <Scale />
+          <span className="v123-skill-paper">
+            <Scale aria-hidden />
+            {skill?.description[locale]}
+          </span>
           <b>{skill?.label[locale] ?? t("المهارات", "Skills")}</b>
         </Link>
         <Arrow aria-hidden />
@@ -264,45 +359,58 @@ export function EvidenceJourney({
           <b>{t("السيرة الذاتية", "My CV")}</b>
         </Link>
       </div>
-      {next && id && route && (
-        <div className="v122-next-project">
-          <span>
-            {t("المشروع التالي", "Next project")} ·{" "}
-            <strong>{next.name[locale]}</strong>
-          </span>
-          <span>
-            {t("المهارة التالية", "Next skill")} ·{" "}
-            <strong>{target && skillCatalog[target].label[locale]}</strong>
-          </span>
-          <Link href={route}>
-            {t("افتح المهمة", "Open mission")} ·{" "}
-            {constructionMissionTitle(id, locale)}
-          </Link>
-        </div>
-      )}
-      <h3>
-        {t("معرض الأدلة المؤهلة للسيرة", "Evidence eligible for your CV")}
-      </h3>
-      {gallery.length ? (
-        <div className="v12-gallery">
-          {gallery.map(({ record, line }) => (
-            <article key={record.evidenceId}>
-              <EvidenceDocument record={record} locale={locale} />
-              <Link href={base + "/skills/" + record.skillId}>
-                {skillCatalog[record.skillId].label[locale]}
-              </Link>
-              <p>{ar ? line.textAr : line.text}</p>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p>
-          {t(
-            "هنا هتظهر الأعمال التدريبية المؤهلة للدور المستهدف بعد إتمامها.",
-            "Eligible training work for your target role will appear here after completion.",
+      <div className="v123-portfolio-bottom">
+        {next && id && route && (
+          <div className="v122-next-project">
+            <span
+              className="v12-portfolio-building"
+              style={buildingStyle(
+                next.level.number,
+                next.level.earned,
+                next.level.total,
+              )}
+              aria-hidden
+            />
+            <span>
+              {t("المشروع التالي", "Next project")} ·{" "}
+              <strong>{next.name[locale]}</strong>
+            </span>
+            <span>
+              {t("المهارة التالية", "Next skill")} ·{" "}
+              <strong>{target && skillCatalog[target].label[locale]}</strong>
+            </span>
+            <Link href={route}>
+              {t("افتح المهمة", "Open mission")} ·{" "}
+              {constructionMissionTitle(id, locale)}
+            </Link>
+          </div>
+        )}
+        <div>
+          <h3>
+            {t("معرض الأدلة المؤهلة للسيرة", "Evidence eligible for your CV")}
+          </h3>
+          {gallery.length ? (
+            <div className="v12-gallery">
+              {gallery.map(({ record, line }) => (
+                <article key={record.evidenceId}>
+                  <EvidenceDocument record={record} locale={locale} />
+                  <Link href={base + "/skills/" + record.skillId}>
+                    {skillCatalog[record.skillId].label[locale]}
+                  </Link>
+                  <p>{ar ? line.textAr : line.text}</p>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p>
+              {t(
+                "هنا هتظهر الأعمال التدريبية المؤهلة للدور المستهدف بعد إتمامها.",
+                "Eligible training work for your target role will appear here after completion.",
+              )}
+            </p>
           )}
-        </p>
-      )}
+        </div>
+      </div>
       <small>
         {t(
           "التدريب العملي لا يُعد خبرة وظيفية أو شهادة مهنية.",

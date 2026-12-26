@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { FileText, Check, Copy } from "lucide-react";
+import { FileText, Check, Copy, Scale } from "lucide-react";
 import { transactions } from "@/lib/student/unit";
 import type { Locale } from "@/types";
 
@@ -37,9 +37,11 @@ export function StudentSourceFile({
       </nav>
       <article className="student-source-paper">
         <header>
-          <span>▂▅▇</span>
+          <Scale aria-hidden size={32} />
           <div>
-            <b>MIZAN TRADING &amp; SERVICES</b>
+            <b>
+              {say("Mizan Trading & Services", "شركة ميزان للتجارة والخدمات")}
+            </b>
             <small>
               {say(
                 "Training source reconstruction · EGP",
@@ -63,7 +65,11 @@ export function StudentSourceFile({
           </div>
           <div>
             <dt>{say("Document amount", "مبلغ المستند")}</dt>
-            <dd>{(transaction?.amount ?? 15000).toLocaleString("en")} EGP</dd>
+            <dd>
+              <bdi>
+                {(transaction?.amount ?? 15000).toLocaleString("en")} EGP
+              </bdi>
+            </dd>
           </div>
           <div>
             <dt>{say("Supporting file", "مستندات التأييد")}</dt>

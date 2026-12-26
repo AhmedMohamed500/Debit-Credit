@@ -164,7 +164,7 @@ export function CvView({
   const [pageIndex, setPageIndex] = useState(0);
   // Fit the physical A4 sheet on first display; manual zoom may then scroll.
   const [zoom, setZoom] = useState<number | null>(null);
-  const [expanded,setExpanded]=useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [fitZoom, setFitZoom] = useState(70);
   const [busy, setBusy] = useState<Format | null>(null);
   const [downloadError, setDownloadError] = useState("");
@@ -294,12 +294,17 @@ export function CvView({
     observer.observe(container);
     return () => observer.disconnect();
   }, [ready]);
-  useEffect(()=>{
-    if(!expanded)return;
-    const exit=(event:KeyboardEvent)=>{if(event.key==="Escape"){setExpanded(false);setZoom(null);}};
-    window.addEventListener("keydown",exit);
-    return ()=>window.removeEventListener("keydown",exit);
-  },[expanded]);
+  useEffect(() => {
+    if (!expanded) return;
+    const exit = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setExpanded(false);
+        setZoom(null);
+      }
+    };
+    window.addEventListener("keydown", exit);
+    return () => window.removeEventListener("keydown", exit);
+  }, [expanded]);
   const displayZoom = zoom ?? fitZoom;
   const text = blocksText(pages.flat());
   useEffect(() => {
@@ -440,21 +445,6 @@ export function CvView({
             </p>
           )}
         </div>
-        <label>
-          {say("Target accounting role", "الدور المحاسبي المستهدف")}
-          <select
-            value={prefs.targetRoleId}
-            onChange={(event) =>
-              updatePrefs({ targetRoleId: event.target.value as RoleId })
-            }
-          >
-            {roleIds.map((role) => (
-              <option key={role} value={role}>
-                {roleCatalog[role].label[locale]}
-              </option>
-            ))}
-          </select>
-        </label>
       </section>
       {needsEnglish && (
         <p className="ats-studio-warning" role="note">
@@ -522,6 +512,21 @@ export function CvView({
                   "ابنِ سيرتك من إنجازاتك",
                 )}
               </h2>
+              <label>
+                {say("Target accounting role", "الدور المحاسبي المستهدف")}
+                <select
+                  value={prefs.targetRoleId}
+                  onChange={(event) =>
+                    updatePrefs({ targetRoleId: event.target.value as RoleId })
+                  }
+                >
+                  {roleIds.map((role) => (
+                    <option key={role} value={role}>
+                      {roleCatalog[role].label[locale]}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <div className="v12-cv-identity">
                 <b>
                   {data.profile.fullName ||
@@ -533,6 +538,10 @@ export function CvView({
                     .join(" · ")}
                 </span>
                 <span dir="ltr">{data.profile.education[0]?.institution}</span>
+                <span dir="ltr">
+                  {data.profile.education[0]?.degree} ·{" "}
+                  {data.profile.graduationYear}
+                </span>
                 {owner ? (
                   <button
                     type="button"
@@ -582,7 +591,7 @@ export function CvView({
                   <FileText size={18} />
                   {busy === "docx"
                     ? say("Preparing…", "جارٍ التجهيز…")
-                    : say("Download Word", "تحميل Word")}
+                    : say("Download Word", "تحميل DOCX")}
                 </button>
                 <button
                   type="button"
@@ -590,7 +599,7 @@ export function CvView({
                   onClick={() => void download("txt")}
                 >
                   <FileText size={16} />
-                  {say("Download plain text", "تحميل نسخة نصية")}
+                  {say("Download plain text", "تحميل TXT")}
                 </button>
                 <button
                   type="button"
@@ -681,7 +690,11 @@ export function CvView({
               </Link>
             </aside>
             <section
-              className={expanded?"ats-studio-preview v122-expanded":"ats-studio-preview"}
+              className={
+                expanded
+                  ? "ats-studio-preview v122-expanded"
+                  : "ats-studio-preview"
+              }
               aria-label={say("CV preview", "معاينة السيرة")}
             >
               <div className="ats-studio-preview-toolbar cv-controls">
@@ -710,7 +723,19 @@ export function CvView({
                     +
                   </button>
                 </div>
-                <button type="button" aria-pressed={expanded} className="v122-read" onClick={()=>{setExpanded(!expanded);setZoom(expanded?null:100);}}>{expanded?say("Fit page","ملاءمة الصفحة"):say("Read full size","قراءة بالحجم الكامل")}</button>
+                <button
+                  type="button"
+                  aria-pressed={expanded}
+                  className="v122-read"
+                  onClick={() => {
+                    setExpanded(!expanded);
+                    setZoom(expanded ? null : 100);
+                  }}
+                >
+                  {expanded
+                    ? say("Fit page", "ملاءمة الصفحة")
+                    : say("Read full size", "قراءة بالحجم الكامل")}
+                </button>
                 <div className="ats-studio-zoom-controls">
                   <button
                     type="button"

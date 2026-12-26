@@ -11,13 +11,19 @@ import type {
 } from "@/lib/career/model";
 import type { Locale } from "@/types";
 import { EvidenceJourney } from "./evidence-journey";
+import { ProfilePhoto } from "./profile-photo";
+import { roleCatalog } from "@/lib/career/catalog";
 import { MemberProfile } from "./member-profile";
 
 // Owner-only view reads the same canonical projection as the CV. A cached guest
 // profile is not a source for an authenticated person's name or personal fields.
 export type AccountCareerProjection = {
   profile: CareerProfile;
-  cv: { summary: string; targetRoleId?: CvPreferences["targetRoleId"]; simulationBullets?: CvBullet[] };
+  cv: {
+    summary: string;
+    targetRoleId?: CvPreferences["targetRoleId"];
+    simulationBullets?: CvBullet[];
+  };
   evidence: SkillEvidence[];
   passport: SkillResult[];
 };
@@ -120,20 +126,52 @@ export function AccountMemberProfile({
       {({ profile, evidence, passport, cv }) =>
         profile.fullName.trim() ? (
           <>
-          <header className="v12-portfolio-heading"><h1>{locale==="ar"?"ملفي المهني":"My career profile"}</h1><bdi>{profile.fullName}</bdi><Link href={"/"+locale+"/career-profile/edit"}>{locale==="ar"?"تعديل الملف":"Edit profile"}</Link></header>
-          <EvidenceJourney locale={locale} evidence={evidence} passport={passport} bullets={cv.simulationBullets ?? []}/>
-          <MemberProfile
-            locale={locale}
-            profile={profile}
-            evidence={evidence}
-            passport={passport}
-          />
+            <header className="v12-portfolio-heading">
+              <h1>{locale === "ar" ? "ملفي المهني" : "My career profile"}</h1>
+              <div className="v123-person">
+                <ProfilePhoto locale={locale} name={profile.fullName} />
+                <div>
+                  <bdi>{profile.fullName}</bdi>
+                  <small>
+                    {roleCatalog[profile.targetRoleId].label[locale]}
+                  </small>
+                </div>
+              </div>
+              <Link href={"/" + locale + "/career-profile/edit"}>
+                {locale === "ar" ? "تعديل الملف" : "Edit profile"}
+              </Link>
+            </header>
+            <EvidenceJourney
+              locale={locale}
+              evidence={evidence}
+              passport={passport}
+              bullets={cv.simulationBullets ?? []}
+            />
+            <MemberProfile
+              locale={locale}
+              profile={profile}
+              evidence={evidence}
+              passport={passport}
+            />
           </>
         ) : (
-          <main className="career-loading" dir={locale === "ar" ? "rtl" : "ltr"}>
+          <main
+            className="career-loading"
+            dir={locale === "ar" ? "rtl" : "ltr"}
+          >
             <div role="status">
-              <p>{locale === "ar" ? "اسمك الكامل لم يُضف إلى بيانات حسابك بعد. أكمل بياناتك المحفوظة لتظهر في الملف المهني والـCV." : "Your full name has not been added to your account yet. Complete your saved details before your career profile and CV can show it."}</p>
-              <Link href={`/${locale}/student-profile?next=${encodeURIComponent(`/${locale}/career-profile`)}`}>{locale === "ar" ? "أكمل بيانات الحساب" : "Complete account details"}</Link>
+              <p>
+                {locale === "ar"
+                  ? "اسمك الكامل لم يُضف إلى بيانات حسابك بعد. أكمل بياناتك المحفوظة لتظهر في الملف المهني والـCV."
+                  : "Your full name has not been added to your account yet. Complete your saved details before your career profile and CV can show it."}
+              </p>
+              <Link
+                href={`/${locale}/student-profile?next=${encodeURIComponent(`/${locale}/career-profile`)}`}
+              >
+                {locale === "ar"
+                  ? "أكمل بيانات الحساب"
+                  : "Complete account details"}
+              </Link>
             </div>
           </main>
         )

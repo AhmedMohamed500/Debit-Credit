@@ -8,7 +8,11 @@ import "@/app/company-v12.css";
 import { PlatformNav } from "@/components/platform/platform-nav";
 import { useCloudIdentity } from "./session-boundary";
 import { CloudCompetition } from "./competition";
-import { CompetitionPractice, type PracticeScore } from "./guest-competition";
+import {
+  CompetitionPractice,
+  practicePreview,
+  type PracticeScore,
+} from "./guest-competition";
 import type { Locale } from "@/types";
 
 const views = [
@@ -41,7 +45,11 @@ export function CompetitionSection({
     <>
       <PlatformNav locale={locale} />
       <main className="cloud-page open-access ag-competition v12-competition">
-        {view==="official" && <Link className="v122-arena-return" href={path}>{say("Back to arena","العودة للساحة")}</Link>}
+        {view === "official" && (
+          <Link className="v122-arena-return" href={path}>
+            {say("Back to arena", "العودة للساحة")}
+          </Link>
+        )}
         {view !== "overview" && (
           <nav
             className="ag-competition-tabs"
@@ -94,6 +102,12 @@ export function CompetitionSection({
                     "كرر الحالات وافهم الخطأ وحسّن شغلك.",
                   )}
                 </p>
+                <div className="v123-practice-case">
+                  <strong>{practicePreview.title[locale]}</strong>
+                  {practicePreview.documents.slice(0, 2).map((doc) => (
+                    <span key={doc.id}>{doc.title[locale]}</span>
+                  ))}
+                </div>
                 <Link
                   className="ag-gold"
                   href={path + "?view=practice"}
@@ -105,6 +119,12 @@ export function CompetitionSection({
               <article>
                 <Medal aria-hidden />
                 <h3>{say("Weekly league", "الترتيب الأسبوعي")}</h3>
+                <p>
+                  {say(
+                    "Check your standing after official matches.",
+                    "تابع ترتيبك بعد المباريات الرسمية.",
+                  )}
+                </p>
                 <Link href={path + "?view=leaderboard"}>
                   {say("View standings", "عرض الترتيب")}
                 </Link>
@@ -112,6 +132,12 @@ export function CompetitionSection({
               <article>
                 <BarChart3 aria-hidden />
                 <h3>{say("My results", "نتائجي")}</h3>
+                <p>
+                  {say(
+                    "Review your completed challenges and feedback.",
+                    "راجع التحديات اللي خلصتها وملاحظات التصحيح.",
+                  )}
+                </p>
                 <Link href={path + "?view=results"}>
                   {say("Review my results", "راجع نتائجي")}
                 </Link>

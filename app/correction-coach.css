@@ -140,7 +140,7 @@
 }
 @media (min-width: 1180px) {
   .student-active-file:has(> .dc-coach) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.88fr) minmax(0, 1.16fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) minmax(0, 1.05fr);
     gap: 12px;
     grid-template-rows: auto max-content 1fr;
   }
@@ -186,8 +186,8 @@
   background: #08192cf0;
 }
 .v12-desk .student-workbench-body {
-  max-width: 1600px;
-  padding: 16px 2vw;
+  max-width: 1610px;
+  padding: 10px 1.25vw;
   width: 100%;
   display: block;
 }
@@ -195,14 +195,12 @@
   display: none;
 }
 .v12-desk .student-page #student-current-task {
-  background: #091c31de;
+  background: #091c31af;
   border: 1px solid #8c764b;
   box-shadow: 0 12px 26px #0006;
   color: #fff;
-  padding: clamp(10px, 1.5vw, 24px);
 }
 .v12-desk #student-current-task h1 {
-  font-size: clamp(20px, 2.2vw, 36px);
   color: #ffdf9e;
 }
 .v12-desk #student-current-task .student-progress a {
@@ -226,16 +224,12 @@
   background: none;
 }
 .v12-desk .student-active-file > .student-fields {
-  background: #122739;
   color: #fff;
   border: 1px solid #7c8c98;
-  gap: 10px;
   min-width: 0;
-  padding: 14px;
 }
 .v12-desk .student-active-file > .student-fields strong {
   color: #ffdb88;
-  font-size: 20px;
 }
 .v12-desk .student-active-file .student-fields :is(select, input) {
   background: #0b1a2a;
@@ -282,19 +276,12 @@
 .v12-desk .dc-coach h3 {
   font-size: 19px;
 }
-.v12-desk .dc-coach-checks span {
-  padding: 5px;
-}
 .v12-desk .dc-coach p {
   line-height: 1.5;
   font-size: 13px;
 }
 .v12-desk .dc-coach-impact table :is(td, th) {
   padding: 4px;
-}
-.v12-desk .dc-coach .dc-coach-reveal {
-  color: #ffdc87;
-  background: #193853;
 }
 .v12-desk .dc-coach-impact h4 {
   font-size: 14px;
@@ -306,9 +293,6 @@
   color: #142d4d;
 }
 @media (min-width: 1180px) {
-  .v12-desk .student-active-file:has(> .dc-coach) {
-    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr) minmax(0, 1fr);
-  }
 }
 @media (max-width: 600px) {
   .v12-desk .student-active-file .student-fields {
@@ -330,12 +314,12 @@
   padding: 14px 18px;
 }
 .v12-desk #student-current-task h1 {
-  font-size: clamp(18px, 1.5vw, 26px);
-  margin: 0 0 6px;
+  font-size: clamp(24px, 2vw, 32px);
+  margin: 0 0 10px;
 }
 .v12-desk .student-page #student-current-task > p {
   margin: 6px 0;
-  font-size: 14px;
+  font-size: 16px;
 }
 .v12-desk .student-page #student-current-task .student-progress {
   margin: 4px 0;
@@ -357,25 +341,16 @@
   border-color: #f78274;
 }
 .v12-desk .student-active-file .student-fields select {
-  font-size: 14px;
+  font-size: 16px;
 }
 .v12-desk .student-active-file .student-fields .v12-entry-line {
   grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr));
 }
-.v12-desk .student-active-file .dc-coach {
-  padding: 14px;
-}
 .v12-desk .student-active-file .dc-coach h3 {
   margin: 0 0 6px;
 }
-.v12-desk .student-active-file .dc-coach p {
-  margin: 5px 0;
-}
 .v12-desk .student-active-file .dc-coach-impact h4 {
   margin: 6px 0;
-}
-.v12-desk .student-active-file .dc-coach-impact table :is(td, th) {
-  padding: 3px 5px;
 }
 .v12-desk .student-active-file .dc-coach small {
   margin-top: 5px;
@@ -386,5 +361,378 @@
   }
   .v12-desk .student-active-file .student-fields .v12-entry-line {
     grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* V12.3: legible source, editable journal and diagnosis on the same desk. */
+.v12-desk #student-current-task .student-source-paper {
+  padding: clamp(12px, 1.4vw, 24px);
+  border: 1px solid #d9c9a8;
+  box-shadow: 0 7px 20px #0003;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.v12-desk #student-current-task .student-source-paper :is(h2, h3) {
+  color: #152d43;
+  font-size: clamp(18px, 1.5vw, 24px);
+}
+.v12-desk .student-active-file .student-fields :is(select, input),
+.v12-desk .student-active-file > button[type="submit"],
+.v12-desk .dc-coach :is(button, summary) {
+  min-height: 44px;
+}
+.v12-desk .student-active-file .student-fields :is(select, input) {
+  font-size: 16px;
+}
+.v12-desk .student-active-file .dc-coach-impact h4 {
+  font-size: 16px;
+}
+@media (min-width: 1180px) {
+  .v12-desk .student-active-file:has(> .dc-coach) {
+    gap: 16px;
+  }
+  .v12-desk .student-active-file:has(> .dc-coach) > button[type="submit"] {
+    align-self: start;
+  }
+}
+@media (max-width: 600px) {
+  .v12-desk .student-active-file .dc-coach-impact table {
+    font-size: 12px;
+  }
+  .v12-desk .student-active-file .dc-coach-impact table :is(td, th) {
+    padding: 5px 2px;
+  }
+}
+
+.v12-desk #student-current-task .v12-task-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #bba77866;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.v12-desk #student-current-task .student-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.v12-desk .student-workbench-header {
+  padding: 8px 2vw;
+}
+.v12-desk .student-workbench-header nav {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.v12-desk .student-workbench-header nav a {
+  font-size: 15px;
+}
+.v12-desk .student-active-file {
+  gap: 16px;
+}
+.v12-desk .student-active-file > .student-fields {
+  gap: 12px;
+  padding: 18px;
+  border-color: #a28b63;
+  background: #101f31;
+}
+.v12-desk .student-active-file > .student-fields strong {
+  font-size: 24px;
+}
+.v12-desk
+  .student-active-file
+  .student-fields
+  :is(.v12-entry-line, .v12-entry-head) {
+  font-size: 16px;
+  gap: 6px;
+}
+.v12-desk .student-active-file .student-fields .v12-entry-line {
+  padding: 7px 0;
+}
+.v12-desk .student-active-file .student-fields .v12-entry-line bdi {
+  background: #0c1927;
+  border: 1px solid #62788a;
+  padding: 12px 2px;
+  border-radius: 6px;
+  color: white;
+  font-weight: 700;
+}
+.v12-desk .student-active-file .student-fields .v12-entry-head {
+  grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr));
+}
+.v12-desk .student-active-file .student-fields label {
+  font-size: 16px;
+}
+.v12-desk .student-active-file > button[type="submit"] {
+  font-size: 18px;
+  min-height: 50px;
+}
+.v12-desk .student-source-file nav {
+  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  margin-bottom: 8px;
+}
+.v12-desk .student-source-file nav button {
+  padding: 8px 6px;
+  min-height: 44px;
+  justify-content: center;
+  color: #fff;
+  background: #172e43;
+  border: 1px solid #8193a3;
+  font-size: 14px;
+}
+.v12-desk .student-source-file nav button[aria-pressed="true"] {
+  color: #112536;
+  background: linear-gradient(#ffdf8f, #e7ae45);
+  border-color: #ecd39d;
+}
+.v12-desk .student-source-file .student-source-paper {
+  position: relative;
+  box-shadow:
+    0 9px 18px #0006,
+    0 0 0 4px #e1cfaa44;
+  background: linear-gradient(130deg, #fffcf5, #f7efdd);
+  border-radius: 4px;
+  padding: 20px;
+}
+.v12-desk .student-source-paper header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 7px 12px;
+  border-bottom: 2px solid #afa283;
+  padding-bottom: 10px;
+}
+.v12-desk .student-source-paper header svg {
+  color: #ac7d3c;
+}
+.v12-desk .student-source-paper header b {
+  font-weight: 800;
+  font-size: 18px;
+}
+.v12-desk .student-source-paper small {
+  font-size: 13px;
+}
+.v12-desk .student-source-paper code {
+  grid-column: 1/-1;
+  justify-self: start;
+  font-size: 15px;
+  background: #eee3cf;
+  color: #20394d;
+  border-radius: 4px;
+  padding: 3px 8px;
+}
+.v12-desk .student-source-paper h3 {
+  text-align: center;
+  font-weight: 900;
+  background: #e8decb;
+  padding: 6px;
+  margin: 12px 0;
+}
+.v12-desk .student-source-paper dl {
+  gap: 0;
+}
+.v12-desk .student-source-paper dl > div {
+  padding: 10px 0;
+  grid-template-columns: minmax(100px, 30%) minmax(0, 1fr);
+  gap: 10px;
+  border-color: #cebea3;
+}
+.v12-desk .student-source-paper dt {
+  color: #4d483d;
+}
+.v12-desk .student-source-paper dd {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.v12-desk .student-source-paper dl > div:nth-child(2) dd {
+  font-weight: 900;
+  color: #214537;
+}
+.v12-desk .student-source-paper footer {
+  font-size: 14px;
+  margin-top: 12px;
+}
+.v12-desk .student-active-file .dc-coach {
+  padding: 16px;
+  border-color: #ab925f;
+  background: #101e2e;
+}
+.v12-desk .student-active-file .dc-coach h3 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  background: #433022;
+  border: 1px solid #ac8646;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 22px;
+}
+.v12-desk .dc-coach h3 svg {
+  flex: none;
+}
+.v12-desk .dc-coach-checks {
+  margin-block: 10px;
+  gap: 5px;
+}
+.v12-desk .dc-coach-checks span {
+  font-size: 14px;
+  padding: 7px 10px;
+}
+.v12-desk .student-active-file .dc-coach p {
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 8px 0;
+}
+.v12-desk .student-active-file .dc-coach p:first-of-type {
+  padding: 12px;
+  background: #2c2b27;
+  border: 1px solid #8b774f;
+  border-radius: 8px;
+}
+.v12-desk .student-active-file .dc-coach p strong {
+  color: #ffdd8c;
+}
+.v12-desk .dc-coach .dc-coach-reveal {
+  width: 100%;
+  background: linear-gradient(#ffdf92, #e6a735);
+  color: #102834;
+  font-weight: 800;
+}
+.v12-desk .dc-coach-impact small {
+  font-size: 13px;
+}
+.v12-desk .student-active-file .dc-coach-impact table {
+  font-size: 15px;
+}
+.v12-desk .student-active-file .dc-coach-impact table :is(td, th) {
+  padding: 4px;
+}
+.v12-desk .student-active-file .dc-coach-impact table tr {
+  line-height: 1.3;
+}
+@media (min-width: 1180px) {
+  .v12-desk .student-active-file:has(> .dc-coach) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+  }
+  .v12-desk .student-active-file:has(> .dc-coach) > .student-source-file,
+  .v12-desk .student-active-file:has(> .dc-coach) > .dc-coach {
+    grid-row: 1/3;
+  }
+  .v12-desk .student-active-file:has(> .dc-coach) > .student-fields {
+    grid-row: 1;
+  }
+  .v12-desk .student-active-file:has(> .dc-coach) > button[type="submit"] {
+    grid-row: 2;
+  }
+  .v12-desk .student-active-file:not(:has(> .dc-coach)) > .student-source-file {
+    grid-row: 1/3;
+  }
+  .v12-desk .student-active-file:not(:has(> .dc-coach)) > .student-fields {
+    grid-row: 1;
+  }
+  .v12-desk
+    .student-active-file:not(:has(> .dc-coach))
+    > button[type="submit"] {
+    grid-row: 2;
+  }
+}
+@media (max-width: 1179px) {
+  .v12-desk .student-active-file > .student-source-file {
+    grid-row: 1/3;
+  }
+  .v12-desk .student-active-file > .student-fields {
+    grid-row: 1;
+  }
+  .v12-desk .student-active-file > button[type="submit"] {
+    grid-row: 2;
+  }
+  .v12-desk .student-active-file > .dc-coach {
+    grid-row: 3;
+  }
+}
+@media (max-width: 800px) {
+  .v12-desk .student-workbench-header {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .v12-desk .student-workbench-header nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .v12-desk .student-workbench-header nav a {
+    font-size: 13px;
+    padding: 5px;
+    justify-content: center;
+    text-align: center;
+  }
+  .v12-desk .student-page #student-current-task {
+    padding: 10px;
+  }
+  .v12-desk .student-active-file {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .v12-desk
+    .student-active-file
+    > :is(.student-source-file, .student-fields, .dc-coach),
+  .v12-desk .student-active-file > button[type="submit"] {
+    grid-row: auto;
+    grid-column: 1;
+  }
+  .v12-desk .student-active-file > .student-fields {
+    padding: 9px;
+  }
+  .v12-desk
+    .student-active-file
+    .student-fields
+    :is(.v12-entry-line, .v12-entry-head) {
+    font-size: 14px;
+    gap: 3px;
+  }
+  .v12-desk .student-active-file .student-fields .v12-entry-line {
+    grid-template-columns: minmax(0, 1.75fr) repeat(2, minmax(0, 1fr));
+  }
+  .v12-desk .student-active-file .student-fields select {
+    padding: 5px;
+  }
+  .v12-desk .student-source-file nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .v12-desk .student-source-file nav button {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .v12-desk .student-source-file nav button svg {
+    display: none;
+  }
+  .v12-desk .student-source-file .student-source-paper {
+    padding: 12px;
+  }
+  .v12-desk .student-source-paper dl > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+    padding: 6px 0;
+  }
+  .v12-desk .student-source-paper dd {
+    font-size: 15px;
+  }
+  .v12-desk .student-active-file .dc-coach {
+    padding: 10px;
+    margin: 0;
+  }
+  .v12-desk .student-active-file .dc-coach h3 {
+    font-size: 19px;
+  }
+  .v12-desk .student-active-file .dc-coach-impact table {
+    font-size: 13px;
   }
 }

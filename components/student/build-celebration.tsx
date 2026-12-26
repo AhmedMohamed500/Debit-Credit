@@ -119,7 +119,7 @@ export function BuildCelebration({
           aria-hidden
         />
         <figcaption>
-          {count === earned ? t("بعد", "After") : t("قبل", "Before")} ·{" "}
+          <b>{count === earned ? t("بعد", "After") : t("قبل", "Before")}</b>{" "}
           {stage?.[locale] ?? t("أرض المشروع", "Empty plot")}
         </figcaption>
       </figure>

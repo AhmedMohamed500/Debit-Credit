@@ -69,26 +69,24 @@ export function ConstructionWorld({
       behavior: "smooth",
     });
   useEffect(() => {
-    const el = map;
-    if (
-      !el ||
-      (el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)
-    )
-      return;
-    const plot = el.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (plot)
-      el.scrollBy({
-        left:
-          plot.getBoundingClientRect().left +
-          plot.offsetWidth / 2 -
-          el.getBoundingClientRect().left -
-          el.clientWidth * (el.clientWidth > 900 ? 0.6 : 0.5),
-        top:
-          plot.getBoundingClientRect().top +
-          plot.offsetHeight / 2 -
-          el.getBoundingClientRect().top -
-          el.clientHeight / 2,
+    if (!map || typeof map.scrollBy !== "function") return;
+    const centerPlot = () => {
+      const plot = map.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!plot) return;
+      const bounds = plot.getBoundingClientRect();
+      const view = map.getBoundingClientRect();
+      map.scrollBy({
+        left: bounds.left + bounds.width / 2 - view.left -
+          view.width * (view.width > 900 ? 0.6 : 0.5),
+        top: bounds.top + bounds.height / 2 - view.top - view.height / 2,
+        behavior: "instant",
       });
+    };
+    centerPlot();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(centerPlot);
+    observer.observe(map);
+    return () => observer.disconnect();
   }, [map, zoom, selected.id]);
   // Store visual acknowledgements only. Actual progress still comes from journey.
   const progressSnapshot = JSON.stringify(
@@ -173,9 +171,7 @@ export function ConstructionWorld({
   const launch = next
     ? constructionMissionRoute(level, next, locale, guest)
     : constructionMissionRoute(level, level.missionIds[0] ?? "", locale, guest);
-  const core = journey.authoritativeMissionProgress;
-  const shift = journey.localPracticeProgress;
-  const completed = plots.filter((plot) => plot.level.done).length;
+
   const ref = next ? constructionReference(next) : null;
   const authority =
     guest || level.authority === "local-practice"
@@ -235,42 +231,7 @@ export function ConstructionWorld({
       "aria-labelledby": "bw-title",
       "data-construction-world": true,
     },
-    h(
-      "header",
-      { className: "bw-header" },
-      h("h1", { id: "bw-title" }, t("شركتي", "My company")),
-      h(
-        "div",
-        { className: "bw-count" },
-        h(
-          "span",
-          null,
-          h("bdi", null, `${core.earned} / ${core.total}`),
-          h(
-            "small",
-            null,
-            guest
-              ? t(
-                  "مهام أساسية · ممارسة محلية",
-                  "Core missions · local practice",
-                )
-              : t("مهام أساسية مقبولة", "Accepted core missions"),
-          ),
-        ),
-        h(
-          "span",
-          null,
-          h("bdi", null, `${shift.earned} / ${shift.total}`),
-          h("small", null, t("أول وردية · محلي", "First Shift · local")),
-        ),
-        h(
-          "span",
-          null,
-          h("bdi", null, `${completed} / ${plots.length}`),
-          h("small", null, t("مباني مكتملة", "Buildings completed")),
-        ),
-      ),
-    ),
+    h("h1", { id: "bw-title", className: "sr-only" }, t("شركتي", "My company")),
     h(
       "div",
       { className: "bw-scene" },
@@ -402,15 +363,13 @@ export function ConstructionWorld({
                       { className: "v12-lot-progress" },
                       plot.level.earned + "/" + plot.level.total,
                     ),
-                  h(
-                    "span",
-                    { className: "bw-marker" },
-                    done ? "✓" : plot.level.number,
-                  ),
+                  h("span", { className: "bw-marker" }, plot.level.number),
                   h(
                     "span",
                     { className: "bw-map-label" },
-                    plot.level.title[locale],
+                    plot.level.number === 8
+                      ? t("أول وردية", "First Shift")
+                      : plot.level.title[locale],
                     h(
                       "small",
                       null,

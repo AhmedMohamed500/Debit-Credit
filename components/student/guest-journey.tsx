@@ -39,7 +39,7 @@ export function GuestJourney({ locale }: { locale: Locale }) {
   const journey = useGuestJourney(locale);
   const say = (en: string, arabic: string) => locale === "ar" ? arabic : en;
   return <>
-    <PlatformNav locale={locale} />
+    <PlatformNav locale={locale} journey={journey} />
     <div>
       <main className="bw-student-page open-access" data-guest-journey>
         <section id="free-practice">

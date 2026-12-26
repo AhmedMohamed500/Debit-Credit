@@ -204,7 +204,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
             <main className="student-page" dir={ar ? "rtl" : "ltr"}>
               <section className="student-card" id="student-current-task">
                 <h1>
-                  {step === "worksheet"
+                  {transaction ? <>{say("Mission", "المهمة")} · {transaction.title[locale]}</> : step === "worksheet"
                     ? say(
                         "Office computer · Trial balance workbook",
                         "كمبيوتر المكتب · ملف ميزان المراجعة",
@@ -214,6 +214,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                         "الوحدة الأولى: من المستند إلى الدفاتر",
                       )}
                 </h1>
+                <div className="v12-task-meta">
                 <details className="student-assumptions">
                   <summary>
                     {say(
@@ -240,6 +241,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                     {say("Skill evidence", "أدلة المهارات")}
                   </Link>
                 </div>
+                </div>
                 {error && progress && (
                   <p role="alert">
                     {error}{" "}
@@ -251,8 +253,8 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                 {!progress && !error && (
                   <p role="status">{say("Loading…", "جارٍ التحميل…")}</p>
                 )}
-                {notice && <p role="status">{notice}</p>}
-                {progress && focus && (
+                {notice && !correction && <p role="status">{notice}</p>}
+                {progress && focus && (!transaction || (!standalone && step !== focus)) && (
                   <p className="student-focus-notice" role="status">
                     {standalone ? say("Free practice uses a prepared training file.", "التدريب الحر يستخدم ملفًا تدريبيًا مُجهّزًا.") : accepted.includes(focus)
                       ? say(
@@ -435,7 +437,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                       )}
                       {transaction && (
                         <>
-                          <h2>{transaction.title[locale]}</h2>
+
                           <StudentSourceFile
                             key={transaction.id}
                             locale={locale}

@@ -10,6 +10,7 @@ import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./theme-provider";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
 import { activityLocation, primarySections, sectionFor } from "@/lib/platform/student-navigation";
+import type { ConstructionJourney } from "@/lib/student/construction";
 import type { Locale } from "@/types";
 
 const sectionIcons = { home: Home, journey: Route, practice: GraduationCap, competition: Trophy, career: CircleUserRound };
@@ -30,7 +31,7 @@ export function ActivityLanguageLink({ locale }: { locale: Locale }) {
   >{other === "en" ? "EN" : "ع"}</a>;
 }
 
-export function PlatformNav({ locale, marketing = false, gameHeader = false }: { locale: Locale; marketing?: boolean; gameHeader?: boolean }) {
+export function PlatformNav({ locale, marketing = false, gameHeader = false, journey }: { locale: Locale; marketing?: boolean; gameHeader?: boolean; journey?: ConstructionJourney }) {
   const ar = locale === "ar";
   const path = usePathname() || `/${locale}`;
   const active = sectionFor(path);
@@ -47,7 +48,7 @@ export function PlatformNav({ locale, marketing = false, gameHeader = false }: {
     { href: `/${locale}/career-profile`, Icon: CircleUserRound, label: ar ? "الملف المهني" : "Career profile" },
     { href: "#employer-discovery", Icon: Building2, label: ar ? "للشركات" : "For companies" },
   ] : primarySections.map(({ id, path, label }) => ({
-    href: `/${locale}${path}`, Icon: sectionIcons[id], label: label[locale], current: active === id,
+    href: `/${locale}${path}`, Icon: sectionIcons[id], label: journey && !ar && id === "career" ? "My career profile" : label[locale], current: active === id,
   }));
   return (
     <header className={`platform-nav ${marketing ? "marketing-nav" : ""}`}
@@ -61,6 +62,22 @@ export function PlatformNav({ locale, marketing = false, gameHeader = false }: {
         {marketing ? <i>▂▅▇</i> : <i className="ag-brand-bars" aria-hidden="true"><span /><span /><span /></i>}
         <span><b>Debit & Credit</b><small>by Money Coder</small></span>
       </Link>
+      {journey && (
+        <div className="bw-count" dir={ar ? "rtl" : "ltr"}>
+          <span>
+            <bdi>{journey.authoritativeMissionProgress.earned} / {journey.authoritativeMissionProgress.total}</bdi>
+            <small>{ar ? "مهام" : identity ? "Accepted core missions" : "Tasks"}</small>
+          </span>
+          <span>
+            <bdi>{journey.learningStages.filter(level => level.done).length} / {journey.learningStages.length}</bdi>
+            <small>{ar ? "مبانٍ" : "Buildings"}</small>
+          </span>
+          <span>
+            <bdi>{journey.localPracticeProgress.earned} / {journey.localPracticeProgress.total}</bdi>
+            <small>{ar ? "أول وردية · محلي" : "First Shift · local"}</small>
+          </span>
+        </div>
+      )}
       <nav className={open ? "open" : ""} id={marketing ? "landing-navigation" : navigationId}
         aria-label={ar ? "التنقل الرئيسي" : "Main navigation"}>
         {items.map(({ href, Icon, label, current }) => (

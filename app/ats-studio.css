@@ -34,7 +34,6 @@
   padding: 16px;
 }
 .career-approved .ats-studio-preview {
-  padding: 12px;
   background: #f9fcff;
 }
 .career-approved .ats-studio :is(h1, h2, h3) {
@@ -103,7 +102,6 @@
 .career-approved .ats-studio-profile {
   display: grid;
   justify-items: start;
-  gap: 8px;
 }
 .career-approved .ats-studio-profile > small,
 .career-approved .ats-studio-readiness > small {
@@ -204,9 +202,6 @@
   flex-wrap: wrap;
   gap: 7px;
   margin: 0 0 10px;
-}
-.career-approved .ats-studio-preview-toolbar > div:first-child {
-  flex: 1 0 100%;
 }
 .career-approved .ats-studio-preview-toolbar h2 {
   margin: 2px 0;
@@ -718,5 +713,206 @@
   .career-approved .ats-studio-profile .v12-cv-choice {
     padding: 12px;
     cursor: pointer;
+  }
+}
+
+/* V12.3 screen-only studio; printed/exported A4 pages retain their dimensions. */
+@media screen {
+  .career-v12 .ats-studio-grid {
+    gap: 18px;
+  }
+  .career-v12 .ats-studio-preview,
+  .career-v12 .ats-studio-profile {
+    border-color: #d9cbb2;
+  }
+  .career-v12 .ats-studio-preview:not(.v122-expanded) {
+    background: #e9e4da;
+    padding: 12px;
+  }
+  .career-v12 .ats-studio-intro {
+    padding: 6px 12px;
+    border: 0;
+    background: transparent;
+    margin-bottom: 6px;
+  }
+  .career-v12 .ats-studio-intro > div {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .career-v12 .ats-studio-intro h1 {
+    font-size: clamp(24px, 2vw, 30px);
+    order: -1;
+  }
+  .career-v12 .ats-studio-intro p {
+    font-size: 14px;
+  }
+  .career-v12 .ats-studio-profile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    background: #fffdf7;
+  }
+  .career-v12 .ats-studio-profile h2 {
+    font-size: 26px;
+  }
+  .career-v12 .ats-studio-profile > label:not(.v12-cv-choice) {
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .career-v12 .ats-studio-profile > label select {
+    min-height: 44px;
+    font-size: 16px;
+    min-width: 0;
+    flex: 1;
+    background: #fff;
+    color: #17354b;
+    border: 1px solid #d0c39e;
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .career-v12 .ats-studio-profile .v12-cv-identity span {
+    font-size: 16px;
+  }
+  .career-v12 .ats-studio-profile .v12-cv-identity b {
+    font-size: 18px;
+  }
+  .career-v12 .ats-studio-preview-toolbar > div:first-child {
+    flex: 1 1 auto;
+  }
+  .career-v12 .ats-studio-preview-toolbar {
+    gap: 8px;
+  }
+  .career-v12 .ats-studio-preview-toolbar > div:first-child h2 {
+    font-size: 18px;
+  }
+  .career-v12 .ats-studio-profile .ats-studio-download button:nth-child(n + 2) {
+    background: #f7f4ed;
+    color: #173550;
+    border-color: #bfaf95;
+  }
+  .career-v12 .ats-studio-profile h3 {
+    font-size: 19px;
+  }
+  .career-v12 .ats-studio-profile .v12-cv-identity {
+    padding: 14px;
+    border: 1px solid #decba4;
+    border-radius: 10px;
+    background: #f9f1e2;
+  }
+  .career-v12 .v12-cv-identity :is(a, button) {
+    min-height: 44px;
+    align-content: center;
+    text-align: center;
+    padding: 10px;
+    border-radius: 8px;
+    color: white;
+    background: #143551;
+  }
+  .career-v12 .ats-studio-profile .ats-studio-download {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .career-v12 .ats-studio-profile .ats-studio-download button {
+    font-size: 16px;
+    line-height: 1.4;
+    padding: 9px 6px;
+    min-width: 0;
+  }
+  .career-v12 .ats-studio-profile .ats-studio-download button:nth-child(n + 3) {
+    grid-column: auto;
+  }
+  .career-v12 .ats-studio-profile .ats-studio-download button:nth-child(4) {
+    grid-column: 1/3;
+  }
+  .career-v12
+    .ats-studio-profile
+    .ats-studio-download
+    button:nth-child(4):last-child {
+    grid-column: 1/-1;
+  }
+  .career-v12 .ats-studio-profile .ats-studio-download button:first-child {
+    color: #112b41;
+    background: linear-gradient(#ffdf91, #eab24b);
+    border-color: #ad863b;
+  }
+  .career-v12 .ats-studio-preview-toolbar :is(button, a) {
+    min-height: 44px;
+  }
+  .career-v12 .ats-studio-profile .v12-cv-choice {
+    font-size: 16px;
+  }
+  .career-v12 .ats-studio-profile .student-fields input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .career-v12 .ats-studio-profile .student-fields label {
+    font-size: 14px;
+  }
+  @container (min-width: 981px) {
+    .career-v12 .ats-studio-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+    }
+  }
+  @media (max-width: 720px) {
+    .career-v12 .ats-studio-preview:not(.v122-expanded) {
+      padding: 6px;
+    }
+    .career-v12 .ats-studio-grid {
+      gap: 10px;
+    }
+    .career-v12 .ats-studio-profile {
+      padding: 12px;
+    }
+    .career-v12 .ats-studio-profile h2 {
+      font-size: 20px;
+    }
+    .career-v12 .ats-studio-profile .ats-studio-download button {
+      font-size: 13px;
+    }
+    .career-v12 .ats-studio-profile .ats-studio-download {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .career-v12 .ats-studio-profile .ats-studio-download button:nth-child(4) {
+      grid-column: auto;
+    }
+    .career-v12 .ats-studio-profile .ats-studio-download button:nth-child(5) {
+      grid-column: 1/-1;
+    }
+    .career-v12 .ats-studio-intro > div {
+      gap: 6px;
+    }
+    .career-v12 .ats-studio-profile > label select {
+      width: 100%;
+      flex: 1 1 100%;
+    }
+  }
+  @media (max-width: 360px) {
+    .career-v12 .ats-studio-profile .ats-studio-download {
+      grid-template-columns: 1fr;
+    }
+    .career-v12 .ats-studio-profile .ats-studio-download button:nth-child(4) {
+      grid-column: 1;
+    }
+  }
+  [data-theme="dark"] .career-v12 .ats-studio-profile {
+    background: #142e44;
+    border-color: #50677a;
+  }
+  [data-theme="dark"] .career-v12 .ats-studio-preview:not(.v122-expanded) {
+    background: #10273b;
+    border-color: #50677a;
+  }
+  [data-theme="dark"] .career-v12 .ats-studio-profile .v12-cv-identity {
+    background: #17384e;
+    border-color: #65788b;
+    color: #fff;
   }
 }

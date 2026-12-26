@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
+import { buildingStyle } from "@/lib/student/construction-visual";
 import { useStudentJourney } from "./student-journey";
 import { useGuestJourney } from "./guest-journey";
 import {
@@ -71,17 +72,37 @@ export function CompanyWorkshop({ locale }: { locale: Locale }) {
         <small>{t("المهمة النشطة", "Active mission")}</small>
         <h1>{title}</h1>
         {plot && (
-          <p>
-            {plot.name[locale]} ·{" "}
-            <bdi>
-              {plot.level.earned}/{plot.level.total}
-            </bdi>
-          </p>
+          <div className="v123-workshop-stage">
+            {plot.level.earned > 0 && (
+              <span
+                className="v12-portfolio-building"
+                aria-hidden
+                style={buildingStyle(
+                  plot.level.number,
+                  plot.level.earned,
+                  plot.level.total,
+                )}
+              />
+            )}
+            <p>
+              {plot.name[locale]} ·{" "}
+              <bdi>
+                {plot.level.earned}/{plot.level.total}
+              </bdi>
+            </p>
+          </div>
         )}
         <Link href={`/${locale}/journey`}>
           {t("خريطة شركتي", "Company map")}
         </Link>
-        <a href="#workshop-tools" onClick={()=>document.getElementById("workshop-tools")?.setAttribute("open","")}>{t("كل الأدوات", "All tools")}</a>
+        <a
+          href="#workshop-tools"
+          onClick={() =>
+            document.getElementById("workshop-tools")?.setAttribute("open", "")
+          }
+        >
+          {t("كل الأدوات", "All tools")}
+        </a>
       </aside>
       <article className="v12-workshop-help">
         <h2>{t("مساعدة داخل المهمة", "Mission help")}</h2>

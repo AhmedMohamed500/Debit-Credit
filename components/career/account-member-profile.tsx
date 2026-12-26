@@ -5,17 +5,19 @@ import { cloudUser, requestJSON } from "@/lib/cloud/runtime";
 import type {
   CareerProfile,
   CvPreferences,
+  CvBullet,
   SkillEvidence,
   SkillResult,
 } from "@/lib/career/model";
 import type { Locale } from "@/types";
+import { EvidenceJourney } from "./evidence-journey";
 import { MemberProfile } from "./member-profile";
 
 // Owner-only view reads the same canonical projection as the CV. A cached guest
 // profile is not a source for an authenticated person's name or personal fields.
 export type AccountCareerProjection = {
   profile: CareerProfile;
-  cv: { summary: string; targetRoleId?: CvPreferences["targetRoleId"] };
+  cv: { summary: string; targetRoleId?: CvPreferences["targetRoleId"]; simulationBullets?: CvBullet[] };
   evidence: SkillEvidence[];
   passport: SkillResult[];
 };
@@ -115,14 +117,18 @@ export function AccountMemberProfile({
 }) {
   return (
     <AccountCareerData owner={owner} locale={locale}>
-      {({ profile, evidence, passport }) =>
+      {({ profile, evidence, passport, cv }) =>
         profile.fullName.trim() ? (
+          <>
+          <header className="v12-portfolio-heading"><h1>{locale==="ar"?"ملفي المهني":"My career profile"}</h1><bdi>{profile.fullName}</bdi><Link href={"/"+locale+"/career-profile/edit"}>{locale==="ar"?"تعديل الملف":"Edit profile"}</Link></header>
+          <EvidenceJourney locale={locale} evidence={evidence} passport={passport} bullets={cv.simulationBullets ?? []}/>
           <MemberProfile
             locale={locale}
             profile={profile}
             evidence={evidence}
             passport={passport}
           />
+          </>
         ) : (
           <main className="career-loading" dir={locale === "ar" ? "rtl" : "ltr"}>
             <div role="status">

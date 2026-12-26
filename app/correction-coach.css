@@ -1,0 +1,390 @@
+.dc-coach {
+  margin: 12px 0;
+  padding: clamp(12px, 2vw, 20px);
+  border-radius: 12px;
+  border: 1px solid #ccaa62;
+  background: #102b43;
+  color: #fff;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.dc-coach h3 {
+  font-size: clamp(16px, 2vw, 22px);
+  margin: 0 0 10px;
+  color: #ffdc91;
+}
+.dc-coach h4 {
+  margin: 12px 0 4px;
+  color: #ffdc91;
+}
+.dc-coach p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 8px 0;
+  color: #f1f6fc;
+}
+.dc-coach small {
+  display: block;
+  color: #c4d8e8;
+  margin-top: 8px;
+}
+.dc-coach-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dc-coach-checks span {
+  background: #552f30;
+  color: #ffd0c8;
+  padding: 6px 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.dc-coach-checks span[data-correct="true"] {
+  background: #1c5045;
+  color: #c0ffe0;
+}
+.dc-coach-impact table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #fff;
+  font-size: 13px;
+}
+.dc-coach-impact th,
+.dc-coach-impact td {
+  padding: 6px;
+  border-bottom: 1px solid #42617b;
+  text-align: start;
+}
+.dc-coach-impact td {
+  font-variant-numeric: tabular-nums;
+}
+.dc-coach-reveal,
+.dc-coach summary {
+  background: #1e405d;
+  color: #fff;
+  border: 1px solid #6b8499;
+  border-radius: 7px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font: inherit;
+  display: block;
+  margin: 8px 0;
+}
+.dc-coach-reveal:focus-visible,
+.dc-coach summary:focus-visible {
+  outline: 2px solid #ffda91;
+  outline-offset: 2px;
+}
+.dc-coach-practice {
+  border-top: 1px solid #47657e;
+  margin-top: 12px;
+  padding-top: 8px;
+}
+.dc-coach-practice-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 8px;
+}
+.dc-coach-practice-fields label {
+  display: grid;
+  gap: 4px;
+  color: #fff;
+  font-size: 13px;
+}
+.dc-coach-practice-fields select,
+.dc-coach-practice-fields input {
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid #7690a5;
+  border-radius: 6px;
+  background: #fff;
+  color: #132b42;
+  font: inherit;
+}
+.dc-coach-reveal:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Keep the source and draft together while reviewing a rejected entry. */
+.student-active-file:has(> .dc-coach) {
+  background: #0a2237;
+  border-radius: 14px;
+  padding: clamp(10px, 1.4vw, 20px);
+  color: #f3f8ff;
+}
+.student-active-file:has(> .dc-coach) > h2 {
+  color: #ffdf9b;
+}
+.student-active-file:has(> .dc-coach) > .student-fields {
+  background: #153650;
+  border-color: #527590;
+  color: #f4f8ff;
+}
+.student-active-file > .dc-coach {
+  margin: 0;
+  min-width: 0;
+}
+.student-active-file .dc-coach-impact table :is(th, td) {
+  background: transparent;
+  color: #fff;
+  text-align: start;
+  border-color: #50708b;
+}
+.student-active-file .dc-coach-impact thead th {
+  color: #ffdc91;
+}
+@media (min-width: 1180px) {
+  .student-active-file:has(> .dc-coach) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.88fr) minmax(0, 1.16fr);
+    gap: 12px;
+    grid-template-rows: auto max-content 1fr;
+  }
+  .student-active-file:has(> .dc-coach) > .student-source-file {
+    grid-row: 2/4;
+  }
+  .student-active-file:has(> .dc-coach) > .student-fields {
+    grid-row: 2;
+    padding: 14px;
+  }
+  .student-active-file:has(> .dc-coach) > button[type="submit"] {
+    grid-row: 3;
+  }
+  .student-active-file > .dc-coach {
+    grid-column: 3;
+    grid-row: 2/4;
+  }
+}
+@media (max-width: 1179px) {
+  .student-active-file > .dc-coach {
+    grid-column: 1/-1;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 480px) {
+  .student-active-file .dc-coach-impact table {
+    font-size: 12px;
+  }
+  .student-active-file .dc-coach-impact table :is(th, td) {
+    padding: 5px 2px;
+  }
+}
+
+.student-game .student-workbench.v12-desk {
+  background:
+    linear-gradient(#06162585, #071c2b38),
+    url("/landing/cinematic-v7/office-desk.webp") center / cover fixed;
+  color: #f4f8ff;
+  min-height: calc(100svh - 58px);
+}
+.v12-desk .student-workbench-header {
+  position: relative;
+  background: #08192cf0;
+}
+.v12-desk .student-workbench-body {
+  max-width: 1600px;
+  padding: 16px 2vw;
+  width: 100%;
+  display: block;
+}
+.v12-desk .student-work-inbox {
+  display: none;
+}
+.v12-desk .student-page #student-current-task {
+  background: #091c31de;
+  border: 1px solid #8c764b;
+  box-shadow: 0 12px 26px #0006;
+  color: #fff;
+  padding: clamp(10px, 1.5vw, 24px);
+}
+.v12-desk #student-current-task h1 {
+  font-size: clamp(20px, 2.2vw, 36px);
+  color: #ffdf9e;
+}
+.v12-desk #student-current-task .student-progress a {
+  color: #ffdc80;
+}
+.v12-desk #student-current-task .student-progress {
+  margin: 8px 0;
+}
+.v12-desk #student-current-task .student-focus-notice {
+  background: #213951;
+  color: #e7f2ff;
+  border: 0;
+  padding: 6px 12px;
+}
+.v12-desk #student-current-task .student-source-paper {
+  background: #fff8ec;
+  color: #16293d;
+}
+.v12-desk .student-active-file:has(> .dc-coach) {
+  padding: 0;
+  background: none;
+}
+.v12-desk .student-active-file > .student-fields {
+  background: #122739;
+  color: #fff;
+  border: 1px solid #7c8c98;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+}
+.v12-desk .student-active-file > .student-fields strong {
+  color: #ffdb88;
+  font-size: 20px;
+}
+.v12-desk .student-active-file .student-fields :is(select, input) {
+  background: #0b1a2a;
+  color: #fff;
+  border-color: #607c94;
+  min-width: 0;
+  width: 100%;
+  padding: 8px;
+}
+.v12-desk .student-active-file .student-fields [aria-invalid="true"] {
+  border: 2px solid #ff8c80;
+  background: #572a31;
+}
+.v12-desk .student-fields .v12-entry-line,
+.v12-entry-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  align-items: center;
+  text-align: center;
+  font-size: 14px;
+}
+.v12-entry-head {
+  background: #233a4b;
+  padding: 10px 4px;
+  border-radius: 6px;
+}
+.v12-entry-head:last-child {
+  color: #ffdf9b;
+  background: #41392e;
+}
+.v12-desk .student-fields .v12-entry-line bdi {
+  overflow-wrap: anywhere;
+}
+.v12-desk .student-active-file > button[type="submit"] {
+  background: linear-gradient(#ffdb7b, #e7a637);
+  color: #081928;
+  font-weight: 800;
+}
+.v12-desk .dc-coach {
+  background: #0a1e31;
+  box-shadow: 0 4px 16px #0003;
+}
+.v12-desk .dc-coach h3 {
+  font-size: 19px;
+}
+.v12-desk .dc-coach-checks span {
+  padding: 5px;
+}
+.v12-desk .dc-coach p {
+  line-height: 1.5;
+  font-size: 13px;
+}
+.v12-desk .dc-coach-impact table :is(td, th) {
+  padding: 4px;
+}
+.v12-desk .dc-coach .dc-coach-reveal {
+  color: #ffdc87;
+  background: #193853;
+}
+.v12-desk .dc-coach-impact h4 {
+  font-size: 14px;
+}
+.v12-desk .student-active-file > h2 {
+  color: #ffe29c;
+}
+.v12-desk .student-workbench-body .student-card:not(#student-current-task) {
+  color: #142d4d;
+}
+@media (min-width: 1180px) {
+  .v12-desk .student-active-file:has(> .dc-coach) {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .v12-desk .student-active-file .student-fields {
+    padding: 8px;
+  }
+  .v12-desk .student-fields .v12-entry-line,
+  .v12-entry-head {
+    font-size: 12px;
+  }
+  .v12-desk .student-workbench-body {
+    padding: 8px;
+  }
+}
+
+.v12-desk .student-workbench-body {
+  padding-block: 10px;
+}
+.v12-desk .student-page #student-current-task {
+  padding: 14px 18px;
+}
+.v12-desk #student-current-task h1 {
+  font-size: clamp(18px, 1.5vw, 26px);
+  margin: 0 0 6px;
+}
+.v12-desk .student-page #student-current-task > p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+.v12-desk .student-page #student-current-task .student-progress {
+  margin: 4px 0;
+}
+.v12-desk .student-page #student-current-task .student-assumptions {
+  margin: 0;
+}
+.v12-desk .student-page #student-current-task .student-active-file h2 {
+  margin: 0;
+}
+.v12-desk .student-active-file .student-fields select[aria-invalid="true"] {
+  background: #7d3230;
+  color: white;
+  border-color: #f78274;
+}
+.v12-desk .student-active-file .student-fields input[aria-invalid="true"] {
+  background: #7d3230;
+  color: white;
+  border-color: #f78274;
+}
+.v12-desk .student-active-file .student-fields select {
+  font-size: 14px;
+}
+.v12-desk .student-active-file .student-fields .v12-entry-line {
+  grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr));
+}
+.v12-desk .student-active-file .dc-coach {
+  padding: 14px;
+}
+.v12-desk .student-active-file .dc-coach h3 {
+  margin: 0 0 6px;
+}
+.v12-desk .student-active-file .dc-coach p {
+  margin: 5px 0;
+}
+.v12-desk .student-active-file .dc-coach-impact h4 {
+  margin: 6px 0;
+}
+.v12-desk .student-active-file .dc-coach-impact table :is(td, th) {
+  padding: 3px 5px;
+}
+.v12-desk .student-active-file .dc-coach small {
+  margin-top: 5px;
+}
+@media (max-width: 600px) {
+  .v12-desk .student-page #student-current-task {
+    padding: 10px;
+  }
+  .v12-desk .student-active-file .student-fields .v12-entry-line {
+    grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(0, 1fr));
+  }
+}

@@ -7,6 +7,7 @@ const config: NextConfig = {
   experimental: { cpus: 2 },
   async redirects() {
     return [
+      { source: "/landing", destination: "/ar/landing", permanent: false },
       { source: "/landing/:locale(ar|en)", destination: "/:locale/landing", permanent: false },
     ];
   },

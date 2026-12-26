@@ -229,6 +229,21 @@ export function compactCv(
   });
   return { blocks: kept, plainText: blocksText(kept), omitted, needsEnglish };
 }
+// Only omit existing, server-curated training lines. Keep the document heading
+// and the simulation notice even if the first selected item was not first.
+export function selectedCvBlocks(blocks: CvBlock[], excluded: readonly string[]) {
+  if (!excluded.length) return blocks;
+  const training = blocks.find(block => block.id === "simulation-0");
+  let first = true;
+  return blocks.flatMap(block => {
+    if (!block.id.startsWith("simulation-")) return [block];
+    if (excluded.includes(block.id)) return [];
+    if (!first || !training) return [block];
+    first = false;
+    return [{ ...block, heading: training.heading, lines: [...training.lines.slice(0,-1), block.lines.at(-1)!] }];
+  });
+}
+
 export function blocksText(blocks: CvBlock[]) {
   return blocks
     .map((block) =>

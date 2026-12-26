@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check } from "lucide-react";
+import { BuildCelebration, acceptedBuild, type BuildReceipt } from "./build-celebration";
+import { CorrectionCoach } from "./correction-coach";
 import { StudentSourceFile } from "./student-source-file";
 import { StudentWorksheet } from "./student-worksheet";
 import { requestJSON, CloudFailure } from "@/lib/cloud/runtime";
@@ -42,6 +44,9 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false);
+  const [receipt,setReceipt]=useState<BuildReceipt|null>(null);
+  const [draft,setDraft]=useState({debit:"",credit:"",amount:""});
+  const [correction,setCorrection]=useState<{step:string;answer:StudentCommand["answer"]}|null>(null);
   async function load() {
     try {
       setProgress(guest ? { data: readGuestStudent(), revision: 0 } : await requestJSON<Progress>("me/student-unit"));
@@ -83,6 +88,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
       ?.scrollIntoView({ block: "start" });
   }, [focus, progress]);
   const step = progress ? (free && focus ? focus : nextStudentStep(progress.data.accepted)) : undefined;
+  useEffect(()=>setDraft({debit:"",credit:"",amount:""}),[step]);
   const returnStep = step ?? focus;
   const transaction = transactions.find((row) => `journal-${row.id}` === step);
   const accepted = acceptedStudentStepIds(progress?.data.accepted ?? []),
@@ -112,6 +118,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
       className="student-game student-training-page"
       dir={ar ? "rtl" : "ltr"}
     >
+      {receipt && <BuildCelebration locale={locale} receipt={receipt} onClose={()=>setReceipt(null)}/>}
       {!progress && (
         <p className="student-training-load" role={error ? "alert" : "status"}>
           {error ||
@@ -127,7 +134,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
         </p>
       )}
       <section
-        className={`student-workbench ${step === "worksheet" ? "student-computer-desk" : ""}`}
+        className={`student-workbench ${transaction ? "v12-desk" : ""} ${step === "worksheet" ? "student-computer-desk" : ""}`}
         aria-label={say(
           "Mizan student accounting workbench",
           "مكتب تدريب الطالب في ميزان",
@@ -151,6 +158,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
             >
               {say("Account guide", "دليل الحسابات")}
             </Link>
+            <Link href={`/${locale}/academy?mission=${returnStep ?? ""}${free?"&practice=free":""}`}>{say("Workshop","ورشة الشركة")}</Link>
             <Link href={`/${locale}/journey${guest ? "#free-practice" : ""}`}>
               {say("Back to my journey", "العودة إلى رحلتي")}
             </Link>
@@ -311,6 +319,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                         setBusy(true);
                         setError("");
                         setNotice("");
+                        setCorrection(null);
                         try {
                           const command = { revision: progress.revision, step, answer };
                           const result = guest ? submitGuestStudent(command, progress.data, Boolean(free)) : await requestJSON<
@@ -323,6 +332,11 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                             result.evidence,
                           );
                           setProgress(result);
+                          if (result.correct && !accepted.includes(step) && result.data.accepted.includes(step)) {
+                            const following=nextStudentStep(result.data.accepted);
+                            setReceipt(acceptedBuild(locale, step, result.data.accepted, guest, following? `/${locale}/game/student?focus=${following}${free?"&practice=free":""}`:undefined));
+                          }
+                          if(!result.correct) setCorrection({step,answer});
                           window.dispatchEvent(
                             new Event("student-progress-changed"),
                           );
@@ -426,12 +440,14 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                             transaction={transaction}
                           />
                           <div className="student-fields">
+                            <strong>{say("Journal entry", "قيد اليومية")}</strong>
+                            <div className="v12-entry-head"><span>{say("Account","الحساب")}</span><span>{say("Debit","مدين")}</span><span>{say("Credit","دائن")}</span></div>
                             {(["debit", "credit"] as const).map((side) => (
-                              <label key={side}>
-                                {side === "debit"
+                              <label key={side} className="v12-entry-line">
+                                <span className="sr-only">{side === "debit"
                                   ? say("Debit account", "الحساب المدين")
-                                  : say("Credit account", "الحساب الدائن")}
-                                <select name={side} required defaultValue="">
+                                  : say("Credit account", "الحساب الدائن")}</span>
+                                <select aria-invalid={correction?.step===step && correction.answer[side]!==transaction[side]} name={side} required value={draft[side]} onChange={e=>setDraft({...draft,[side]:e.target.value})}>
                                   <option value="" disabled>
                                     {say("Select account", "اختر الحساب")}
                                   </option>
@@ -443,12 +459,14 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                                     ),
                                   )}
                                 </select>
+                                <bdi>{side==="debit"&&draft.debit?draft.amount||"—":"—"}</bdi><bdi>{side==="credit"&&draft.credit?draft.amount||"—":"—"}</bdi>
                               </label>
                             ))}
                             <label>
                               {say("Amount (EGP)", "المبلغ بالجنيه")}
                               <input
-                                name="amount"
+                                aria-invalid={correction?.step===step && correction.answer.amount!==transaction.amount}
+                                name="amount" value={draft.amount} onChange={e=>setDraft({...draft,amount:e.target.value})}
                                 type="number"
                                 min="0"
                                 step="0.01"
@@ -456,6 +474,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                                 required
                               />
                             </label>
+                            <div className="v12-entry-head"><span>{say("Total","الإجمالي")}</span><bdi>{draft.debit?draft.amount||"—":"—"}</bdi><bdi>{draft.credit?draft.amount||"—":"—"}</bdi></div>
                           </div>
                         </>
                       )}
@@ -595,6 +614,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                               )}
                         </button>
                       )}
+                      {correction?.step===step && <CorrectionCoach key={step} locale={locale} step={step} answer={correction.answer}/>}
                     </form>
                   )
                 )}

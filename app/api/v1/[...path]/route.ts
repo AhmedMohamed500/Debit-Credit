@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { competitionIdentityCommand, competitionIdentitySetting, saveCompetitionIdentity } from "@/lib/server/competition/showcase";
 import {
   endpoint,
   body,
@@ -186,6 +187,8 @@ async function handle(
         );
       case "POST migration/legacy":
         return importLegacy(user.id, await body(request, importSchema, 524288));
+      case "GET me/competition-identity": return competitionIdentitySetting(user.id);
+      case "PUT me/competition-identity": return saveCompetitionIdentity(user.id,await body(request,competitionIdentityCommand));
       case "GET competition/lobby":
         return lobby(user.id);
       case "POST competition/matchmake":

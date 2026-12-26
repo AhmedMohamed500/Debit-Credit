@@ -81,7 +81,7 @@ export function CompanyWorkshop({ locale }: { locale: Locale }) {
         <Link href={`/${locale}/journey`}>
           {t("خريطة شركتي", "Company map")}
         </Link>
-        <a href="#workshop-tools">{t("كل الأدوات", "All tools")}</a>
+        <a href="#workshop-tools" onClick={()=>document.getElementById("workshop-tools")?.setAttribute("open","")}>{t("كل الأدوات", "All tools")}</a>
       </aside>
       <article className="v12-workshop-help">
         <h2>{t("مساعدة داخل المهمة", "Mission help")}</h2>
@@ -183,15 +183,6 @@ export function CompanyWorkshop({ locale }: { locale: Locale }) {
             </Link>
           </>
         )}
-        <div className="v12-workshop-resources">
-          <Link href={`/${locale}/bootcamp/excel-foundations`}>Excel</Link>
-          <Link href={`/${locale}/game/bank-reconciliation`}>
-            {t("تسوية البنك", "Bank reconciliation")}
-          </Link>
-          <Link href={`/${locale}/detective`}>
-            {t("التحقيق", "Investigation")}
-          </Link>
-        </div>
         <Link className="v12-return-task" href={route ?? `/${locale}/journey`}>
           {route
             ? t("ارجع للمهمة", "Return to mission")

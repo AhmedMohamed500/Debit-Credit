@@ -1,4 +1,6 @@
 "use client";
+import { buildingArt, buildingStyle } from "@/lib/student/construction-visual";
+
 import { useId, useRef, useState } from "react";
 import {
   safeDisplayName,
@@ -41,35 +43,39 @@ async function renderCard(
     bg.height * scale,
   );
   const percent = sharePercent(card);
-  if (
-    (card.sprite || card.stageFrame !== undefined) &&
-    percent !== null &&
-    percent > 0
-  ) {
-    const staged = card.stageFrame !== undefined;
-    const atlas = await loadImage(
-      staged
-        ? "/build-world/construction-stages.png"
-        : "/build-world/buildings.webp",
-    );
-    const sw = atlas.width / 4,
-      sh = atlas.height / (staged ? 4 : 2);
-    const dw = w * 0.85,
-      dh = (dw * sh) / sw;
-    const y = h * 0.23,
-      x = (w - dw) / 2;
-    const col = staged ? card.stageFrame! % 4 : card.sprite!.col;
-    const row = staged ? Math.floor(card.stageFrame! / 4) : card.sprite!.row;
-    ctx.drawImage(atlas, col * sw, row * sh, sw, sh, x, y, dw, dh);
-  }
   const gradient = ctx.createLinearGradient(0, 0, 0, h);
   gradient.addColorStop(0, "#071b2cf7");
   gradient.addColorStop(0.27, "#071b2c13");
   gradient.addColorStop(0.5, "#071b2c30");
-  gradient.addColorStop(0.66, "#071b2cf5");
+  gradient.addColorStop(0.59, "#071b2cf5");
   gradient.addColorStop(1, "#071b2c");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, w, h);
+  if (card.buildingNumber && percent && card.earned && card.total) {
+    const art = buildingArt(card.buildingNumber, card.earned, card.total);
+    const atlas = await loadImage(art.src);
+    const sw = atlas.width / art.columns,
+      sh = atlas.height / art.rows;
+    const factor = Math.min((w * 0.86) / sw, (h * 0.456) / sh);
+    const dw = sw * factor,
+      dh = sh * factor;
+    ctx.save();
+    ctx.shadowColor = "#031424ab";
+    ctx.shadowBlur = 25;
+    ctx.shadowOffsetY = 12;
+    ctx.drawImage(
+      atlas,
+      art.col * sw,
+      art.row * sh,
+      sw,
+      sh,
+      (w - dw) / 2,
+      h * 0.36 - dh / 2,
+      dw,
+      dh,
+    );
+    ctx.restore();
+  }
   ctx.strokeStyle = "#f5c55c";
   ctx.lineWidth = 5;
   ctx.strokeRect(24, 24, w - 48, h - 48);
@@ -89,12 +95,13 @@ async function renderCard(
     54,
     "#f5c55c",
   );
-  line(card.title[locale], h * 0.69, 46);
+  line(card.title[locale], h * 0.672, 46);
   if (percent !== null) {
+    if (card.detail) line(card.detail[locale], h * 0.716, 30);
     line(
       `${card.earned}/${card.total} · ${percent}%`,
-      h * 0.756,
-      48,
+      h * 0.762,
+      40,
       "#f5c55c",
     );
     ctx.fillStyle = "#34516b";
@@ -243,26 +250,17 @@ export function AchievementShare({
         <strong>
           Debit &amp; Credit <small>by Money Coder</small>
         </strong>
-        {(achievement.sprite || achievement.stageFrame !== undefined) &&
-          percent !== null &&
-          percent > 0 && (
-            <span
-              className="dc-share-building"
-              style={
-                achievement.stageFrame !== undefined
-                  ? {
-                      backgroundImage:
-                        "url(/build-world/construction-stages.png)",
-                      backgroundSize: "400% 400%",
-                      backgroundPosition: `${((achievement.stageFrame % 4) * 100) / 3}% ${(Math.floor(achievement.stageFrame / 4) * 100) / 3}%`,
-                    }
-                  : {
-                      backgroundPosition: `${(achievement.sprite!.col * 100) / 3}% ${achievement.sprite!.row * 100}%`,
-                    }
-              }
-              aria-hidden
-            />
-          )}
+        {achievement.buildingNumber && percent !== null && percent > 0 && (
+          <span
+            className="dc-share-building"
+            style={buildingStyle(
+              achievement.buildingNumber,
+              achievement.earned!,
+              achievement.total!,
+            )}
+            aria-hidden
+          />
+        )}
         <div>
           <h3>
             {say("كل مهمة تبني مستقبلي", "Every mission builds my future")}

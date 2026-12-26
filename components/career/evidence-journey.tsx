@@ -1,3 +1,12 @@
+import { firstDayDocuments } from "@/lib/campaign/first-day";
+import { adjustedBalances } from "@/lib/student/financial-statements";
+import { bootcampMissions } from "@/lib/bootcamp/catalog";
+import { useStudentJourney } from "@/components/student/student-journey";
+import { useGuestJourney } from "@/components/student/guest-journey";
+import { buildingStyle } from "@/lib/student/construction-visual";
+import { foundationSkills } from "@/lib/career/foundation-practice";
+import type { BootcampMissionId } from "@/lib/bootcamp/model";
+import type { SkillId } from "@/lib/career/model";
 import Link from "next/link";
 import {
   Building2,
@@ -7,7 +16,9 @@ import {
   ArrowRight,
 } from "lucide-react";
 import {
-  constructionPlots,
+  constructionPlan,
+  constructionMissionRoute,
+  constructionMissionTitle,
   constructionReference,
 } from "@/lib/student/construction";
 import { studentAccounts, transactions } from "@/lib/student/unit";
@@ -18,13 +29,21 @@ import type { Locale } from "@/types";
 export function EvidenceDocument({
   record,
   locale,
+  compact = false,
 }: {
+  compact?: boolean;
   record: SkillEvidence;
   locale: Locale;
 }) {
   const ar = locale === "ar";
   const id = record.activityId.split("/").at(-1) ?? "";
   const transaction = transactions.find((t) => id === "journal-" + t.id);
+  const source =
+    record.missionId === "first-day" &&
+    firstDayDocuments.find((doc) => doc.id === id);
+  const foundation =
+    record.missionId === "foundations-v2" &&
+    bootcampMissions.find((m) => m.id === record.activityId.split("/")[1]);
   const ref = constructionReference(
     record.missionId === "foundations-v2"
       ? record.activityId.split("/")[1]
@@ -33,7 +52,36 @@ export function EvidenceDocument({
   return (
     <div className="v12-evidence-document">
       <strong>{ar ? record.titleAr : record.titleEn}</strong>
-      {transaction ? (
+      {source ? (
+        <>
+          <bdi>
+            {source.number} · {source.amount.toLocaleString("en")} EGP
+          </bdi>
+          <p>{source.subtitle[locale]}</p>
+          <small>{source.party[locale]}</small>
+        </>
+      ) : foundation ? (
+        <p>{foundation.brief[locale]}</p>
+      ) : record.missionId === "financial-statements-v1" ? (
+        <table>
+          <thead>
+            <tr>
+              <th>{ar ? "الحساب" : "Account"}</th>
+              <th>{ar ? "مدين" : "Debit"}</th>
+              <th>{ar ? "دائن" : "Credit"}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {adjustedBalances.slice(0, compact ? 2 : 5).map((row) => (
+              <tr key={row.id}>
+                <td>{row.label[locale]}</td>
+                <td>{row.debit.toLocaleString("en")}</td>
+                <td>{row.credit.toLocaleString("en")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : transaction ? (
         <>
           <bdi>{transaction.reference}</bdi>
           <p>{transaction.evidence[locale]}</p>
@@ -62,7 +110,7 @@ export function EvidenceDocument({
             record.inspectedEvidence?.join(" · ")}
         </p>
       )}
-      {ref && (
+      {ref && !compact && (
         <a href={ref.url} target="_blank" rel="noreferrer">
           {ref.label}
         </a>
@@ -113,7 +161,33 @@ export function EvidenceJourney({
       ),
     );
   const index = active && evidencePlot(active);
-  const plot = index === undefined ? undefined : constructionPlots[index];
+  const account = useStudentJourney();
+  const local = useGuestJourney(locale);
+  const journey = guest ? local : account?.journey;
+  const plots = journey ? constructionPlan(journey) : [];
+  const plot = index === undefined ? undefined : plots[index];
+  const next = plots.find((p) => p.level.status === "current");
+  const id = next?.level.nextMissionId;
+  const route =
+    next && id && constructionMissionRoute(next.level, id, locale, guest);
+  const target: SkillId | undefined = !id
+    ? undefined
+    : next?.level.number === 1
+      ? foundationSkills[id as BootcampMissionId]?.[0]
+      : id.startsWith("journal-")
+        ? "journal-entries"
+        : id === "document-control"
+          ? "document-analysis"
+          : id === "ledger-cash" || id === "first-shift/ledger"
+            ? "ledger-posting"
+            : id === "trial-balance" || id === "worksheet"
+              ? "trial-balance"
+              : id === "classification-error"
+                ? "error-detection"
+                : next?.level.number === 6
+                  ? "financial-statements"
+                  : "journal-entries";
+  const result = passport.find((item) => item.skillId === active?.skillId);
   const skill = active && skillCatalog[active.skillId];
   const base = "/" + locale + "/career-profile";
   return (
@@ -134,10 +208,11 @@ export function EvidenceJourney({
           {plot ? (
             <span
               className="v12-portfolio-building"
-              style={{
-                backgroundPosition:
-                  (plot.col * 100) / 3 + "% " + plot.row * 100 + "%",
-              }}
+              style={buildingStyle(
+                plot.level.number,
+                plot.level.earned,
+                plot.level.total,
+              )}
               aria-hidden
             />
           ) : (
@@ -152,7 +227,11 @@ export function EvidenceJourney({
         </Link>
         <Arrow aria-hidden />
         <Link href={base + "/skills" + (active ? "/" + active.skillId : "")}>
-          <FileText />
+          {active ? (
+            <EvidenceDocument record={active} locale={locale} compact />
+          ) : (
+            <FileText />
+          )}
           <b>
             {active
               ? ar
@@ -160,6 +239,21 @@ export function EvidenceJourney({
                 : active.titleEn
               : t("دليل التدريب", "Training evidence")}
           </b>
+        </Link>
+        <Arrow aria-hidden />
+        <Link href={base + "/skills" + (active ? "/" + active.skillId : "")}>
+          <span className="v12-paper-preview">
+            {gallery[0]
+              ? ar
+                ? gallery[0].line.textAr
+                : gallery[0].line.text
+              : result
+                ? t("عدد الأنشطة الناجحة", "Successful activities") +
+                  " · " +
+                  result.successfulActivities
+                : t("راجع حالة المهارة", "Review skill status")}
+          </span>
+          <b>{t("نتيجة التدريب", "Training result")}</b>
         </Link>
         <Arrow aria-hidden />
         <Link href={base + "/cv"}>
@@ -170,6 +264,22 @@ export function EvidenceJourney({
           <b>{t("السيرة الذاتية", "My CV")}</b>
         </Link>
       </div>
+      {next && id && route && (
+        <div className="v122-next-project">
+          <span>
+            {t("المشروع التالي", "Next project")} ·{" "}
+            <strong>{next.name[locale]}</strong>
+          </span>
+          <span>
+            {t("المهارة التالية", "Next skill")} ·{" "}
+            <strong>{target && skillCatalog[target].label[locale]}</strong>
+          </span>
+          <Link href={route}>
+            {t("افتح المهمة", "Open mission")} ·{" "}
+            {constructionMissionTitle(id, locale)}
+          </Link>
+        </div>
+      )}
       <h3>
         {t("معرض الأدلة المؤهلة للسيرة", "Evidence eligible for your CV")}
       </h3>

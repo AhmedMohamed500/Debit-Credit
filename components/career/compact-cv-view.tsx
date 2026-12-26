@@ -164,6 +164,7 @@ export function CvView({
   const [pageIndex, setPageIndex] = useState(0);
   // Fit the physical A4 sheet on first display; manual zoom may then scroll.
   const [zoom, setZoom] = useState<number | null>(null);
+  const [expanded,setExpanded]=useState(false);
   const [fitZoom, setFitZoom] = useState(70);
   const [busy, setBusy] = useState<Format | null>(null);
   const [downloadError, setDownloadError] = useState("");
@@ -293,6 +294,12 @@ export function CvView({
     observer.observe(container);
     return () => observer.disconnect();
   }, [ready]);
+  useEffect(()=>{
+    if(!expanded)return;
+    const exit=(event:KeyboardEvent)=>{if(event.key==="Escape"){setExpanded(false);setZoom(null);}};
+    window.addEventListener("keydown",exit);
+    return ()=>window.removeEventListener("keydown",exit);
+  },[expanded]);
   const displayZoom = zoom ?? fitZoom;
   const text = blocksText(pages.flat());
   useEffect(() => {
@@ -556,6 +563,57 @@ export function CvView({
                   }}
                 />
               )}
+              <div className="ats-studio-download cv-controls">
+                <button
+                  type="button"
+                  disabled={!exportReady || Boolean(busy)}
+                  onClick={() => void download("pdf")}
+                >
+                  <FileDown size={18} />
+                  {busy === "pdf"
+                    ? say("Preparing…", "جارٍ التجهيز…")
+                    : say("Download PDF", "تحميل PDF")}
+                </button>
+                <button
+                  type="button"
+                  disabled={!exportReady || Boolean(busy)}
+                  onClick={() => void download("docx")}
+                >
+                  <FileText size={18} />
+                  {busy === "docx"
+                    ? say("Preparing…", "جارٍ التجهيز…")
+                    : say("Download Word", "تحميل Word")}
+                </button>
+                <button
+                  type="button"
+                  disabled={!exportReady || Boolean(busy)}
+                  onClick={() => void download("txt")}
+                >
+                  <FileText size={16} />
+                  {say("Download plain text", "تحميل نسخة نصية")}
+                </button>
+                <button
+                  type="button"
+                  disabled={!exportReady}
+                  onClick={() => window.print()}
+                >
+                  <Printer size={16} />
+                  {say("Print / Save as PDF", "طباعة / حفظ كـPDF")}
+                </button>
+                {owner && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSaved(null);
+                      setRefresh((value) => value + 1);
+                    }}
+                  >
+                    <RefreshCw size={16} />
+                    {say("Refresh saved sources", "تحديث البيانات المحفوظة")}
+                  </button>
+                )}
+              </div>
+              {downloadError && <p role="alert">{downloadError}</p>}
               <h3>{say("Skills in this CV", "المهارات في السيرة")}</h3>
               <div className="v12-cv-skills">
                 {data.cv.skills
@@ -621,60 +679,9 @@ export function CvView({
                   "إدارة الكورسات والشهادات",
                 )}
               </Link>
-              <div className="ats-studio-download cv-controls">
-                <button
-                  type="button"
-                  disabled={!exportReady || Boolean(busy)}
-                  onClick={() => void download("pdf")}
-                >
-                  <FileDown size={18} />
-                  {busy === "pdf"
-                    ? say("Preparing…", "جارٍ التجهيز…")
-                    : say("Download PDF", "تحميل PDF")}
-                </button>
-                <button
-                  type="button"
-                  disabled={!exportReady || Boolean(busy)}
-                  onClick={() => void download("docx")}
-                >
-                  <FileText size={18} />
-                  {busy === "docx"
-                    ? say("Preparing…", "جارٍ التجهيز…")
-                    : say("Download Word", "تحميل Word")}
-                </button>
-                <button
-                  type="button"
-                  disabled={!exportReady || Boolean(busy)}
-                  onClick={() => void download("txt")}
-                >
-                  <FileText size={16} />
-                  {say("Download plain text", "تحميل نسخة نصية")}
-                </button>
-                <button
-                  type="button"
-                  disabled={!exportReady}
-                  onClick={() => window.print()}
-                >
-                  <Printer size={16} />
-                  {say("Print / Save as PDF", "طباعة / حفظ كـPDF")}
-                </button>
-                {owner && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSaved(null);
-                      setRefresh((value) => value + 1);
-                    }}
-                  >
-                    <RefreshCw size={16} />
-                    {say("Refresh saved sources", "تحديث البيانات المحفوظة")}
-                  </button>
-                )}
-              </div>
-              {downloadError && <p role="alert">{downloadError}</p>}
             </aside>
             <section
-              className="ats-studio-preview"
+              className={expanded?"ats-studio-preview v122-expanded":"ats-studio-preview"}
               aria-label={say("CV preview", "معاينة السيرة")}
             >
               <div className="ats-studio-preview-toolbar cv-controls">
@@ -703,6 +710,7 @@ export function CvView({
                     +
                   </button>
                 </div>
+                <button type="button" aria-pressed={expanded} className="v122-read" onClick={()=>{setExpanded(!expanded);setZoom(expanded?null:100);}}>{expanded?say("Fit page","ملاءمة الصفحة"):say("Read full size","قراءة بالحجم الكامل")}</button>
                 <div className="ats-studio-zoom-controls">
                   <button
                     type="button"

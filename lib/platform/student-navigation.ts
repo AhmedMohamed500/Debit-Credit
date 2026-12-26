@@ -41,6 +41,8 @@ export function activityLocation(path: string, params: Pick<URLSearchParams, "ge
     if (value && activityValue.test(value)) query.set(key, value);
   }
   if (params.get("practice") === "free") query.set("practice", "free");
+  if (params.get("journey") === "1" && query.has("practice")) query.set("journey", "1");
+  if (params.get("drill") === "1" && query.has("practice")) query.set("drill", "1");
   const returnTo = params.get("return");
   if (pathname.endsWith("/account-guide")) {
     const target = returnTo === "first-day" || returnTo === "arena" ? returnTo : missionReturn(returnTo, locale);

@@ -7,8 +7,9 @@ import { applyGameActivity } from "@/lib/game/engine";
 export const BOOTCAMP_KEY = "debit-credit-bootcamp-v1";
 const UPDATED = "debit-credit-foundations-updated";
 export class BrowserBootcampRepository {
-  constructor(private readonly scope: "guided" | "practice" = "guided") {}
+  constructor(private readonly scope: "guided" | "practice" = "guided", private readonly standalone = false) {}
   private get key() {
+    if (this.standalone) return "debit-credit-guest-foundation-drills-v1";
     return this.scope === "practice" ? "debit-credit-guest-free-foundations-v1" : BOOTCAMP_KEY;
   }
   private raw: string | null | undefined = undefined;

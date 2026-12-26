@@ -55,7 +55,7 @@ export function constructionMissionRoute(level: UnifiedJourneyLevel, missionId: 
   else if (level.id === "statements") path = `/${locale}/bootcamp/financial-statements?mission=${encodeURIComponent(missionId)}`;
   else if (level.id === "company-simulation") path = `/${locale}/game/first-shift`;
   else path = `/${locale}/game/student?focus=${encodeURIComponent(missionId)}`;
-  return guest && path.includes("?") ? path + "&practice=free" : path;
+  return guest && path.includes("?") ? path + "&practice=free&journey=1" : path;
 }
 const missionReferences: Record<string, Source> = {
   "business-world": "framework", "equation-builder": "framework",

@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { PlatformNav } from "@/components/platform/platform-nav";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
 import { CloudFailure, requestJSON } from "@/lib/cloud/runtime";
-import { readGuestStatements, submitGuestStatements } from "@/lib/student/guest-practice";
+import { readGuestStatements, submitGuestStatements, guestMissionAvailable } from "@/lib/student/guest-practice";
 import {
   adjustedBalances, nextStatementMission, statementMissionIds, statementMissions,
   type StatementMissionId,
@@ -31,7 +31,8 @@ export function FinancialStatementsTraining({ locale }: { locale: Locale }) {
   return (
     <>
       <PlatformNav locale={locale} />
-      <StatementDesk key={owner ?? "guest"} locale={locale} owner={owner} requested={requested}
+      <StatementDesk key={owner ?? search.get("journey") ?? "guest"} locale={locale} owner={owner} requested={requested}
+        standalone={!owner && search.get("practice") === "free" && search.get("journey") !== "1"}
         free={!owner && search.get("practice") === "free"} />
     </>
   );
@@ -42,11 +43,13 @@ function StatementDesk({
   owner,
   requested,
   free,
+  standalone,
 }: {
   locale: Locale;
   owner?: string;
   requested?: StatementMissionId;
   free: boolean;
+  standalone: boolean;
 }) {
   const ar = locale === "ar";
   const say = (en: string, arabic: string) => ar ? arabic : en;
@@ -67,15 +70,15 @@ function StatementDesk({
     try {
       const result = owner
         ? await requestJSON<StatementProgress>(endpoint)
-        : { data: { accepted: readGuestStatements() }, revision: 0, eligible: true };
+        : { data: { accepted: readGuestStatements(standalone) }, revision: 0, eligible: standalone || guestMissionAvailable(statementMissionIds[0]) };
       if (signal?.canceled) return;
       const next = nextStatementMission(result.data.accepted);
       setProgress(result);
-      setActive((free ? requested : undefined) ?? next ?? (requested && result.data.accepted.includes(requested) ? requested : null));
+      setActive((standalone ? requested : undefined) ?? next ?? (requested && result.data.accepted.includes(requested) ? requested : null));
     } catch {
       if (!signal?.canceled) setError("load");
     }
-  }, [free, owner, requested]);
+  }, [owner, requested, standalone]);
 
   useEffect(() => {
     const signal = { canceled: false };
@@ -85,7 +88,7 @@ function StatementDesk({
 
   const next = progress && nextStatementMission(progress.data.accepted);
   const mission = active ? statementMissions[active] : null;
-  const done = Boolean(!free && active && progress?.data.accepted.includes(active));
+  const done = Boolean(!standalone && active && progress?.data.accepted.includes(active));
 
   function open(id: StatementMissionId | null) {
     setDraft({});
@@ -97,7 +100,7 @@ function StatementDesk({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!active || !mission || !progress?.eligible || done || submitLock.current) return;
+    if (!active || (!owner && !standalone && !guestMissionAvailable(active)) || !mission || !progress?.eligible || done || submitLock.current) return;
     const answers = Object.fromEntries(mission.fields.map(({ id, options }) => [
       id, options ? draft[id] : draft[id]?.trim() ? Number(draft[id]) : Number.NaN,
     ]));
@@ -112,15 +115,15 @@ function StatementDesk({
     setError(null);
     setFeedback(null);
     try {
-      const result = !owner ? submitGuestStatements(active, answers, progress.data.accepted, progress.revision)
+      const result = !owner ? submitGuestStatements(active, answers, progress.data.accepted, progress.revision,standalone)
         : await requestJSON<StatementProgress & Feedback>(endpoint, "POST", {
         commandId: pending.current.id, revision: progress.revision, mission: active, answers,
       });
       pending.current = null;
       setProgress(result);
-      if(result.correct && !progress.data.accepted.includes(active) && result.data.accepted.includes(active)) {
+      if(!standalone && (!("persisted" in result) || result.persisted) && result.correct && !progress.data.accepted.includes(active) && result.data.accepted.includes(active)) {
         const following=nextStatementMission(result.data.accepted);
-        setReceipt(acceptedBuild(locale,active,result.data.accepted,!owner,following?"/"+locale+"/bootcamp/financial-statements?mission="+following+(free?"&practice=free":""):undefined));
+        setReceipt(acceptedBuild(locale,active,result.data.accepted,!owner,following?"/"+locale+"/bootcamp/financial-statements?mission="+following+(free?"&practice=free&journey=1":""):undefined));
       }
       setFeedback({ correct: result.correct, incorrect: result.incorrect });
       if ("persisted" in result && !result.persisted) setError("save");
@@ -168,7 +171,7 @@ function StatementDesk({
               {statementMissionIds.map((id) => (
                 <li key={id}>
                   <button type="button" aria-current={id === active ? "step" : undefined}
-                    disabled={busy || (!free && id !== next && !progress.data.accepted.includes(id))}
+                    disabled={busy || (!standalone && id !== next && !progress.data.accepted.includes(id))}
                     onClick={() => open(id)}>
                     {statementMissions[id].title[locale]}
                     {progress.data.accepted.includes(id) && <span> {say("· Accepted", "· مقبولة")}</span>}
@@ -228,7 +231,7 @@ function StatementDesk({
               </form>}
               {feedback && !feedback.correct && mission &&
                 <p role="status" className="statements-feedback">{say("Some answers need another look. Review the marked fields.", "بعض الإجابات تحتاج مراجعة. راجع الحقول المحددة.")} {mission.hint[locale]}</p>}
-              {free && feedback?.correct && mission &&
+              {standalone && feedback?.correct && mission &&
                 <p role="status" className="statements-feedback">{say("Accepted in guest practice.", "تم قبول الإجابة في تدريب الزائر.")} {mission.explanation[locale]}</p>}
               {done && mission && <>
                 <p role="status" className="statements-feedback">{say("Saved and accepted.", "تم الحفظ والقبول.")} {mission.explanation[locale]}</p>

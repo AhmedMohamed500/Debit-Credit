@@ -55,12 +55,13 @@
 }
 .bw-world .bw-plot {
   width: 23%;
-  height: 28%;
-  top: calc(var(--bw-y) + 4%);
-  transform: translate(-50%, -60%);
+  height: 26.5%;
+  top: calc(var(--bw-y) - 23%);
+  transform: translateX(-50%);
 }
 .bw-world .bw-parcel {
-  inset: 42% 4% 0;
+  inset: 42% 3% 2%;
+  transform: perspective(600px) rotateX(36deg);
   height: auto;
   border: 2px solid #946434;
   border-radius: 4px;
@@ -79,7 +80,8 @@
 .bw-world .bw-plot[data-progress]:not([data-progress="0"]) .bw-marker {
   top: 0;
   bottom: auto;
-  width: clamp(28px, 2.6vw, 46px);
+  width: clamp(24px, 2vw, 34px);
+  left: 8%;
   font-size: clamp(16px, 1.4vw, 23px);
   color: #ffda87;
   background: #081a2c;
@@ -90,12 +92,14 @@
   color: white;
 }
 .bw-world .bw-plot .bw-map-label {
-  top: 21%;
+  top: 0;
   bottom: auto;
   padding: 5px 8px;
-  font-size: clamp(12px, 1.06vw, 19px);
+  font-size: clamp(13px, 1.13vw, 20px);
   line-height: 1.2;
-  max-width: 97%;
+  white-space: normal;
+  max-width: 78%;
+  left: 57%;
   min-width: 56%;
   border-radius: 20px;
   box-shadow: 0 4px 7px #2b150a6b;
@@ -107,19 +111,22 @@
   color: #ffdb7e;
 }
 .bw-world .bw-plot .bw-building {
-  width: 88%;
-  left: 6%;
-  height: 72%;
-  bottom: -6%;
+  width: auto;
+  left: 50%;
+  max-width: 94%;
+  height: 84%;
+  bottom: -2%;
+  translate: -50% 0;
+  filter: drop-shadow(0 7px 4px #24160fa8);
   clip-path: none;
 }
 .bw-world .bw-plot .bw-new-tag {
   top: auto;
-  bottom: -10%;
+  bottom: 0;
 }
 .v12-lot-progress {
   position: absolute;
-  bottom: -10%;
+  bottom: 0;
   left: 50%;
   transform: translateX(-50%);
   background: #102b40;
@@ -210,9 +217,7 @@
 .v12-stage {
   display: block;
   aspect-ratio: 1.2;
-  background: url("/build-world/construction-stages.png") no-repeat;
-  background-size: 400% 400%;
-  background-position: var(--bw-stage-x) var(--bw-stage-y);
+  background-repeat: no-repeat;
   filter: drop-shadow(0 5px 4px #0005);
 }
 .v12-map-dock .bw-cta,
@@ -254,7 +259,7 @@
   clip-path: none !important;
 }
 dialog.v12-build-celebration {
-  width: min(1150px, 96vw);
+  width: min(1600px, 96vw);
   max-width: 96vw;
   max-height: 94dvh;
   border: 1px solid #dfbb70;
@@ -357,16 +362,22 @@ dialog.v12-build-celebration::backdrop {
 }
 @media (prefers-reduced-motion: no-preference) {
   .v12-before-after figure:last-child .v12-stage {
-    animation: v12-arrive 0.85s ease-out;
+    animation: v12-arrive 0.9s ease-out;
   }
   @keyframes v12-arrive {
     from {
       opacity: 0.15;
-      transform: translateY(-22px) scale(0.8);
+      transform: translateY(16px) scale(0.86);
+      clip-path: inset(92% 0 0);
+    }
+    60% {
+      opacity: 1;
+      clip-path: inset(25% 0 0);
     }
     to {
       opacity: 1;
       transform: none;
+      clip-path: inset(0);
     }
   }
 }
@@ -411,7 +422,10 @@ dialog.v12-build-celebration::backdrop {
 }
 .v12-stage {
   width: 100%;
-  max-height: 200px;
+  max-height: min(40svh, 390px);
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
 }
 .v12-empty-plot {
   background: none;
@@ -419,11 +433,7 @@ dialog.v12-build-celebration::backdrop {
   transform: perspective(400px) rotateX(30deg);
   border-radius: 10px;
 }
-.v12-finished {
-  background-image: url("/build-world/buildings.webp");
-  background-size: 400% 200%;
-  background-position: var(--bw-sprite-x) var(--bw-sprite-y);
-}
+
 .v12-celebration-actions {
   display: grid;
   gap: 9px;
@@ -445,25 +455,14 @@ dialog.v12-build-celebration::backdrop {
     gap: 6px;
   }
   .v12-map-scroll {
-    height: clamp(350px, 58svh, 540px);
+    height: clamp(420px, 58svh, 560px);
     order: 2;
   }
   .v12-map-plane {
-    width: calc(max(920px, 100%) * var(--map-zoom));
+    width: calc(max(1050px, 100%) * var(--map-zoom));
   }
   .bw-world .bw-plots {
     inset: 0 2%;
-  }
-  .bw-world .bw-plot {
-    height: 29%;
-    top: calc(var(--bw-y) + 5%);
-  }
-  .bw-world .bw-plot .bw-map-label {
-    font-size: 14px;
-    top: 24%;
-  }
-  .bw-world .bw-plot .bw-marker {
-    width: 30px;
   }
   .v12-zoom {
     position: static;
@@ -533,7 +532,7 @@ dialog.v12-build-celebration::backdrop {
   }
 
   .v12-before-after {
-    max-width: 400px;
+    max-width: 500px;
     width: 100%;
     margin: auto;
   }
@@ -707,8 +706,8 @@ dialog.v12-build-celebration::backdrop {
 }
 .v12-player-photo,
 .v12-player-placeholder {
-  width: clamp(54px, 7vw, 112px);
-  height: clamp(54px, 7vw, 112px);
+  width: clamp(64px, 9vw, 150px);
+  height: clamp(64px, 9vw, 150px);
   object-fit: cover;
   border-radius: 50%;
   border: 2px solid #e9c776;
@@ -1015,16 +1014,8 @@ dialog.v12-build-celebration::backdrop {
     grid-template-columns: 1fr;
   }
   .v12-match-row {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-  .v12-player-card[data-side="1"] {
-    grid-column: 1;
-    grid-row: 3;
-  }
-  .v12-versus {
-    grid-column: 1;
-    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+    gap: 4px;
   }
   .v12-versus strong {
     font-size: 34px;
@@ -1225,7 +1216,7 @@ dialog.v12-build-celebration::backdrop {
   display: grid;
   grid-template-columns: minmax(180px, 22%) 1fr minmax(340px, 36%);
   gap: 20px;
-  min-height: calc(100svh - 120px);
+  min-height: 360px;
   align-items: start;
   padding: clamp(14px, 2vw, 32px);
   background:
@@ -1549,7 +1540,7 @@ dialog.v12-build-celebration::backdrop {
 }
 .v12-portfolio-path {
   display: grid;
-  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr;
   gap: 12px;
   align-items: center;
   margin: 18px 0;
@@ -1766,5 +1757,328 @@ dialog.v12-build-celebration[open] {
   .v12-competition .v12-corporate-match h2 {
     font-size: 18px;
     margin-bottom: 6px;
+  }
+}
+
+.bw-world .bw-plot[data-state="current"] .bw-building {
+  filter: drop-shadow(0 0 8px #ffcd4e) drop-shadow(0 8px 4px #2f1b11);
+}
+.bw-world .bw-plot .bw-map-label {
+  white-space: normal;
+  font-size: clamp(13px, 1.12vw, 20px);
+}
+.bw-world .bw-plot .bw-marker,
+.bw-world .bw-plot[data-progress]:not([data-progress="0"]) .bw-marker {
+  left: 9%;
+}
+.bw-world .bw-plot .v12-lock {
+  background: #08233c;
+  border: 1px solid #ffdf91;
+  padding: 8px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  bottom: 19%;
+}
+.bw-world .bw-plot .bw-building {
+  pointer-events: none;
+}
+.bw-world .bw-plot .bw-new-tag,
+.v12-lot-progress {
+  z-index: 4;
+}
+.v12-next-stage,
+.bw-phase-image {
+  width: 100%;
+  max-height: 22svh;
+  justify-self: center;
+}
+.v12-next-stage:not(.v12-empty-plot),
+.bw-phase-image {
+  width: auto;
+  height: min(17svh, 180px);
+  max-width: 100%;
+}
+.v12-before-after figure {
+  background:
+    linear-gradient(#0b375880, #0b1c2fa6),
+    url("/build-world/desert.webp") center/cover;
+  border: 1px solid #dda955;
+  border-radius: 16px;
+  padding: 10px;
+  display: grid;
+  justify-items: center;
+}
+.v12-before-after .v12-stage {
+  height: min(36svh, 355px);
+  width: auto;
+  max-width: 100%;
+}
+.v12-before-after figcaption {
+  font-size: clamp(13px, 1.2vw, 19px);
+  font-weight: 700;
+}
+.v12-before-after .v12-empty-plot {
+  width: 86%;
+  height: auto;
+  align-self: center;
+  background: #bda27350;
+}
+.v12-before-after figure:has(.v12-empty-plot) {
+  align-self: stretch;
+  grid-template-rows: 1fr auto;
+}
+.v12-receipt .v12-celebration-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.v12-receipt .v12-celebration-actions .bw-cta {
+  background: #ffcf65;
+  color: #0a2038;
+}
+.dc-share-art:has(.dc-share-building) {
+  aspect-ratio: auto;
+  min-height: 360px;
+}
+.dc-share-art .dc-share-building {
+  position: relative;
+  inset: auto;
+  align-self: center;
+  flex: 1;
+  width: min(100%, 190px);
+  min-height: 150px;
+  filter: drop-shadow(0 5px 5px #03142590);
+}
+.dc-share-art:has(.dc-share-building) > div {
+  padding: 8px;
+  background: #071b2ce8;
+  border-radius: 8px;
+}
+#workshop-tools > summary,
+.v122-arena-return,
+.v122-next-project a,
+.v122-player-details {
+  padding: 10px 16px;
+  border-radius: 9px;
+  background: #113351;
+  color: #ffdb89;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: none;
+}
+#workshop-tools {
+  margin-block: 16px;
+}
+.v122-player-details,
+.v122-arena-return {
+  display: none;
+}
+body:has(.v12-corporate-match) .cloud-account-bar,
+.v12-competition:has(.v12-corporate-match) .ag-competition-tabs {
+  display: none;
+}
+.v12-competition:has(.v12-corporate-match) .v122-arena-return {
+  display: inline-block;
+  margin-bottom: 6px;
+}
+.v122-next-project {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 14px;
+  background: #e2eef8;
+  color: #143048;
+  border-radius: 10px;
+}
+.v12-portfolio-path .v12-evidence-document {
+  font-size: 12px;
+  padding: 8px;
+  max-width: 100%;
+  min-width: 0;
+  text-align: start;
+}
+.v12-portfolio-path .v12-evidence-document table {
+  font-size: 11px;
+  table-layout: fixed;
+}
+.v12-portfolio-path .v12-evidence-document :is(td, th) {
+  padding: 3px;
+}
+.v12-portfolio-path .v12-paper-preview {
+  padding: 12px;
+  font-size: 14px;
+  text-align: start;
+}
+@media (min-width: 980px) {
+  .v12-competition .v12-player-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .v12-competition .v12-player-achievements {
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+  .v12-competition .v12-player-achievements ul {
+    grid-template-columns: 1fr;
+  }
+  .v12-player-identity h3 {
+    font-size: clamp(16px, 1.25vw, 22px);
+  }
+  .v12-player-identity span {
+    display: none;
+  }
+  .v12-competition .v12-match-score {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 900px) {
+  .v12-portfolio-path {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .v12-portfolio-path > svg {
+    display: none;
+  }
+  .v12-portfolio-path a:last-child {
+    grid-column: 1/-1;
+  }
+  .v12-before-after .v12-stage {
+    height: auto;
+    width: 100%;
+  }
+  .v12-before-after {
+    gap: 5px;
+  }
+  .v12-before-after figure {
+    padding: 6px;
+  }
+  .v12-before-after figcaption {
+    font-size: 12px;
+  }
+  .bw-world .bw-plot .bw-map-label {
+    font-size: 15px;
+  }
+  .bw-world .bw-plot .bw-marker,
+  .bw-world .bw-plot[data-progress]:not([data-progress="0"]) .bw-marker {
+    width: 26px;
+  }
+}
+@media (max-width: 768px) {
+  .v12-competition .v12-player-card {
+    align-self: start;
+    padding: 8px;
+    text-align: center;
+  }
+  .v12-match-row .v12-player-identity {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .v12-player-photo,
+  .v12-player-placeholder {
+    width: 66px;
+    height: 66px;
+  }
+  .v12-match-row .v12-player-identity h3 {
+    font-size: 14px;
+  }
+  .v12-match-row .v12-player-identity span {
+    display: none;
+  }
+  .v12-match-row .v12-player-identity p {
+    display: block;
+    font-size: 12px;
+  }
+  .v122-player-details {
+    display: inline-block;
+    font-size: 12px;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid #79afcd;
+  }
+  .v122-player-details[aria-expanded="false"]
+    ~ :is(.v12-player-achievements, .v12-private-note) {
+    display: none;
+  }
+  .v12-match-row .v12-player-achievements ul {
+    grid-template-columns: 1fr;
+    text-align: start;
+  }
+  .v12-match-row .v12-versus strong {
+    font-size: 20px;
+  }
+  .v12-competition .v12-match-workbench .cloud-documents .cloud-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4px;
+  }
+  .v12-competition .v12-match-workbench .cloud-documents .cloud-card p {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .v12-competition .v12-match-workbench .cloud-documents .cloud-card button {
+    grid-column: 2;
+    grid-row: 1/3;
+    min-height: 44px;
+  }
+  .v12-competition .v12-match-workbench .cloud-documents .cloud-card p {
+    font-size: 13px;
+  }
+  .v12-competition .v12-match-workbench form :is(input, select) {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 901px) {
+  .bw-world .bw-plot {
+    height: 27%;
+    top: calc(var(--bw-y) - 23.5%);
+  }
+  .bw-world .bw-plot .bw-building {
+    height: 88%;
+    bottom: -2%;
+  }
+}
+@media (min-width: 901px) and (max-width: 1199px) {
+  .bw-world .bw-plot .bw-map-label {
+    font-size: 12px;
+  }
+}
+.bw-world .bw-plot .bw-new-tag,
+.v12-lot-progress {
+  padding: 2px 9px;
+}
+.v12-portfolio-path a:has(.v12-evidence-document) {
+  align-content: start;
+}
+.v12-portfolio-path .v12-evidence-document strong {
+  font-size: 13px;
+}
+.v12-portfolio-path .v12-evidence-document {
+  overflow-wrap: normal;
+}
+.v12-portfolio-path .v12-evidence-document table {
+  overflow-wrap: anywhere;
+}
+.v12-portfolio-path .v12-evidence-document p {
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .v12-portfolio-path a:has(.v12-evidence-document) {
+    grid-column: 1/-1;
+  }
+  .v12-portfolio-path .v12-evidence-document {
+    width: 100%;
+    font-size: 14px;
+  }
+  .v12-portfolio-path .v12-evidence-document table {
+    font-size: 13px;
   }
 }

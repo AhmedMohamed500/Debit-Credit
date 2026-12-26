@@ -5,7 +5,7 @@ import type { SkillEvidence, SkillId } from "./model";
 
 // Each mapping is deliberately narrow: introductory exercise completion is
 // practice, not proof of job readiness, independence or standards certification.
-const skills: Record<BootcampMissionId, readonly SkillId[]> = {
+export const foundationSkills: Record<BootcampMissionId, readonly SkillId[]> = {
   "business-world": ["accounting-fundamentals"],
   "transaction-radar": ["accounting-fundamentals"],
   "document-dock": ["document-analysis"],
@@ -32,7 +32,7 @@ export function foundationPracticeEvidence(owner: string, outcomes: readonly Fou
     const mission = bootcampMissions.find((item) => item.id === data.missionId);
     if (!mission || data.practiceOnly !== true || row.outcomeKey !== `foundations-v2/${mission.id}`) continue;
     if (!(row.createdAt instanceof Date) || !Number.isFinite(row.createdAt.valueOf())) continue;
-    for (const skillId of skills[mission.id]) {
+    for (const skillId of foundationSkills[mission.id]) {
       const activityId = `foundations-v2/${mission.id}`;
       const evidenceId = `${activityId}/${skillId}`;
       result.set(evidenceId, {

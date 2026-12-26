@@ -24,8 +24,8 @@ import {
 } from "@/lib/student/construction";
 import type { Locale } from "@/types";
 import {
-  buildPhases,
-  constructionVisualStep,
+  buildingPhase,
+  buildingStyle,
 } from "@/lib/student/construction-visual";
 import "@/app/construction-world.css";
 import "@/app/company-v12.css";
@@ -39,14 +39,6 @@ const skillStatus = {
   demonstrated: { ar: "مثبتة بالأدلة", en: "Demonstrated" },
   verified: { ar: "موثقة", en: "Verified" },
 };
-
-function stageStyle(step: number): CSSProperties {
-  const frame = buildPhases[Math.max(0, step - 1)]!.frame;
-  return {
-    "--bw-stage-x": `${((frame % 4) * 100) / 3}%`,
-    "--bw-stage-y": `${(Math.floor(frame / 4) * 100) / 3}%`,
-  } as CSSProperties;
-}
 
 export function ConstructionWorld({
   locale,
@@ -67,6 +59,10 @@ export function ConstructionWorld({
   const [celebration, setCelebration] = useState<string | null>(null);
   const [map, setMap] = useState<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(1);
+  const selected =
+    plots.find((plot) => plot.id === selectedId) ??
+    plots.find((plot) => plot.level.status === "current") ??
+    plots[plots.length - 1]!;
   const pan = (direction: number) =>
     map?.scrollBy({
       left: direction * map.clientWidth * 0.7,
@@ -74,7 +70,11 @@ export function ConstructionWorld({
     });
   useEffect(() => {
     const el = map;
-    if (!el || el.scrollWidth <= el.clientWidth) return;
+    if (
+      !el ||
+      (el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)
+    )
+      return;
     const plot = el.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (plot)
       el.scrollBy({
@@ -82,9 +82,14 @@ export function ConstructionWorld({
           plot.getBoundingClientRect().left +
           plot.offsetWidth / 2 -
           el.getBoundingClientRect().left -
-          el.clientWidth / 2,
+          el.clientWidth * (el.clientWidth > 900 ? 0.6 : 0.5),
+        top:
+          plot.getBoundingClientRect().top +
+          plot.offsetHeight / 2 -
+          el.getBoundingClientRect().top -
+          el.clientHeight / 2,
       });
-  }, [map, zoom, selectedId]);
+  }, [map, zoom, selected.id]);
   // Store visual acknowledgements only. Actual progress still comes from journey.
   const progressSnapshot = JSON.stringify(
     plots.map((plot) => ({
@@ -124,7 +129,6 @@ export function ConstructionWorld({
       if (changed.length) {
         const built = changed[changed.length - 1]!;
         start = setTimeout(() => {
-          setSelected(built.id);
           setAllMissions(false);
           setCelebration(built.id);
           try {
@@ -148,13 +152,9 @@ export function ConstructionWorld({
     setAllMissions(false);
     setCelebration(null);
   };
-  const selected =
-    plots.find((plot) => plot.id === selectedId) ??
-    plots.find((plot) => plot.level.status === "current") ??
-    plots[plots.length - 1]!;
   const { level } = selected;
-  const visualStep = constructionVisualStep(level.earned, level.total);
-  const phase = visualStep ? buildPhases[visualStep - 1]! : null;
+
+  const phase = buildingPhase(level.number, level.earned, level.total);
   const firstVisibleMission = Math.max(
     0,
     Math.min(level.earned - 1, level.total - 5),
@@ -187,44 +187,36 @@ export function ConstructionWorld({
     authority: authority as "local-practice" | "account-training",
     earned: level.earned,
     total: level.total,
-    ...(level.done && selected.id !== "foundations"
-      ? { sprite: { col: selected.col, row: selected.row } }
-      : { stageFrame: phase?.frame }),
+    buildingNumber: level.number,
   };
-  const finished = level.done && selected.id !== "foundations";
-  const stage = {
-    ...stageStyle(visualStep),
-    "--bw-sprite-x": `${(selected.col * 100) / 3}%`,
-    "--bw-sprite-y": `${selected.row * 100}%`,
-  } as CSSProperties;
+
+  const stage = buildingStyle(level.number, level.earned, level.total);
   const skillsPanel = (passport: SkillResult[]) => {
     const learned = passport.filter((item) => item.status !== "unassessed");
     return h(
       "div",
       { className: "bw-skills-list" },
       learned.length
-        ? learned
-            .slice(0, 4)
-            .map((item) =>
+        ? learned.slice(0, 4).map((item) =>
+            h(
+              Link,
+              {
+                href: `/${locale}/career-profile/skills/${item.skillId}`,
+                key: item.skillId,
+              },
               h(
-                Link,
-                {
-                  href: `/${locale}/career-profile/skills/${item.skillId}`,
-                  key: item.skillId,
-                },
-                h(
-                  "span",
-                  { className: "bw-skill-tick", "aria-hidden": true },
-                  "✓",
-                ),
-                h(
-                  "span",
-                  null,
-                  h("b", null, skillCatalog[item.skillId].label[locale]),
-                  h("small", null, skillStatus[item.status][locale]),
-                ),
+                "span",
+                { className: "bw-skill-tick", "aria-hidden": true },
+                "✓",
               ),
-            )
+              h(
+                "span",
+                null,
+                h("b", null, skillCatalog[item.skillId].label[locale]),
+                h("small", null, skillStatus[item.status][locale]),
+              ),
+            ),
+          )
         : h(
             "p",
             null,
@@ -352,16 +344,10 @@ export function ConstructionWorld({
             plots.map((plot) => {
               const current = plot.level.status === "current";
               const done = plot.level.done;
-              const step = constructionVisualStep(
-                plot.level.earned,
-                plot.level.total,
-              );
+              const step = plot.level.earned;
               const style = {
                 "--bw-x": `${(plot.x - 10) * 1.25}%`,
                 "--bw-y": `${plot.y}%`,
-                "--bw-sprite-x": `${(plot.col * 100) / 3}%`,
-                "--bw-sprite-y": `${plot.row * 100}%`,
-                ...stageStyle(step),
               } as CSSProperties;
               return h(
                 "li",
@@ -395,10 +381,12 @@ export function ConstructionWorld({
                   step > 0 &&
                     h("span", {
                       key: step,
-                      className:
-                        done && plot.id !== "foundations"
-                          ? "bw-building bw-building-finished"
-                          : "bw-building bw-building-stage",
+                      style: buildingStyle(
+                        plot.level.number,
+                        plot.level.earned,
+                        plot.level.total,
+                      ),
+                      className: "bw-building bw-building-stage",
                       "aria-hidden": true,
                     }),
                   celebration === plot.id &&
@@ -451,9 +439,7 @@ export function ConstructionWorld({
           next ? constructionMissionTitle(next, locale) : level.title[locale],
         ),
         h("div", {
-          className:
-            "v12-next-stage" +
-            (finished ? " v12-finished" : visualStep ? "" : " v12-empty-plot"),
+          className: "v12-next-stage" + (level.earned ? "" : " v12-empty-plot"),
           style: stage,
           "aria-hidden": true,
         }),
@@ -575,10 +561,7 @@ export function ConstructionWorld({
             "aria-live": "polite",
           },
           h("div", {
-            className:
-              level.done && selected.id !== "foundations"
-                ? "bw-phase-image bw-phase-finished"
-                : "bw-phase-image",
+            className: "bw-phase-image",
             style: stage,
             "aria-hidden": true,
           }),
@@ -650,7 +633,11 @@ export function ConstructionWorld({
             t("انتقل لقطعة الأرض التالية ←", "Open the next plot →"),
           ),
         level.earned > 0 &&
-          h(AchievementShare, { locale, achievement: shareBuilding }),
+          h(AchievementShare, {
+            key: selected.id,
+            locale,
+            achievement: shareBuilding,
+          }),
         h("p", { className: "bw-task-intro" }, level.description[locale]),
         h(
           "ol",

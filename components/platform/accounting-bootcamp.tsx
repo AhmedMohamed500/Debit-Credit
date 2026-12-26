@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import type { Locale } from "@/types";
 import { bootcampMissions, foundationEntries, getBootcampMission } from "@/lib/bootcamp/catalog";
+import { guestMissionAvailable } from "@/lib/student/guest-practice";
 import { PlatformNav } from "./platform-nav";
 import {
   bootcampMissionReady,
@@ -53,10 +54,11 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
   const router = useRouter();
   const identity = useCloudIdentity();
   const free = !identity && searchParams.get("practice") === "free";
+  const standalone = free && (searchParams.get("drill") === "1" || (searchParams.get("journey") !== "1" && searchParams.get("mission") !== "business-world"));
   const ar = locale === "ar",
     say = (en: string, arabic: string) => (ar ? arabic : en),
     Arrow = ar ? ArrowLeft : ArrowRight,
-    repo = useMemo(() => new BrowserBootcampRepository(free ? "practice" : "guided"), [free]),
+    repo = useMemo(() => new BrowserBootcampRepository(free ? "practice" : "guided", standalone), [free,standalone]),
     state = useSyncExternalStore(
       repo.subscribe,
       repo.snapshot,
@@ -101,7 +103,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     if (
       !requested ||
       !getBootcampMission(requested) ||
-      (!free && !isBootcampMissionUnlocked(saved, requested))
+      (free ? !standalone && !guestMissionAvailable(requested) : !isBootcampMissionUnlocked(saved, requested))
     ) {
       setScreen("map");
       return;
@@ -111,10 +113,10 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     setScreen("mission");
     setFeedback(null);
     setHint(false);
-  }, [free, repo, requestedMission]);
-  const missionPath = (id: BootcampMissionId) => `/${locale}/bootcamp?mission=${id}${free ? "&practice=free" : ""}`;
+  }, [free, repo, requestedMission, standalone]);
+  const missionPath = (id: BootcampMissionId) => `/${locale}/bootcamp?mission=${id}${free ? "&practice=free" + (standalone ? "&drill=1" : "&journey=1") : ""}`;
   const open = (id: BootcampMissionId) => {
-    if (!free && !isBootcampMissionUnlocked(state, id)) return;
+    if (free ? !standalone && !guestMissionAvailable(id) : !isBootcampMissionUnlocked(state, id)) return;
     repo.save({ ...state, currentMissionId: id });
     setScreen("mission");
     setFeedback(null);
@@ -159,6 +161,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     setHint(false);
   };
   const finish = async () => {
+    if (free && !standalone && !guestMissionAvailable(mission.id)) return;
     let next;
     try {
       next = cloudUser()
@@ -175,18 +178,18 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
       return;
     }
     if (next === state) return;
-    repo.save(next);
+    const saved = repo.save(next);
     if (!free) syncFoundationRewards(next);
     if (mission.id === "business-world" && cloudUser())
       void recordCloudBetaEvent("first_mission_completed").catch(() => {});
     window.dispatchEvent(new Event("student-progress-changed"));
     setFeedback(null);
 
-    const earlierGuestIds = free ? new BrowserBootcampRepository().get().completedMissionIds : [];
+    const earlierGuestIds = free && !standalone ? new BrowserBootcampRepository().get().completedMissionIds : [];
     const completedIds = new Set([...earlierGuestIds, ...next.completedMissionIds]);
     const following = bootcampMissions.find((item) => !completedIds.has(item.id));
-    if (!completed && next.completedMissionIds.includes(mission.id)) {
-      setReceipt(acceptedBuild(locale,mission.id,[...completedIds],!cloudUser(),following ? missionPath(following.id) : undefined));
+    if (!standalone && (!free || !saved.storageWarning) && !completed && !earlierGuestIds.includes(mission.id) && next.completedMissionIds.includes(mission.id)) {
+      setReceipt(acceptedBuild(locale,mission.id,[...completedIds],!cloudUser(),following ? missionPath(following.id) : `/${locale}/journey`));
     }
     if (!free && mission.id === "mizan-boss") {
       setScreen("result");
@@ -196,10 +199,11 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     if (following) {
       repo.save({ ...next, currentMissionId: following.id });
       router.replace(missionPath(following.id));
+    } else if (standalone) {
+      setScreen("map");
     } else {
-      router.push(`/${locale}/journey`);
+      setScreen("result");
     }
-    window.scrollTo(0, 0);
     window.scrollTo(0, 0);
   };
   const continueTask = () => {

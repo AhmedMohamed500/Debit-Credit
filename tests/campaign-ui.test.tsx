@@ -210,6 +210,8 @@ describe("Chapter 1 cinematic First Day UI", () => {
       ),
     ).toBe(true);
     expect(localStorage.getItem(GAME_KEY)).toBeTruthy();
+    expect(screen.getByRole("dialog", {name:"Mission accepted"})).toHaveTextContent("1/5");
+    fireEvent.click(screen.getByRole("button",{name:"Review task"}));
     fireEvent.click(
       screen.getByRole("button", {
         name: "File in Processed · return to desk",
@@ -455,5 +457,7 @@ describe("First Shift desk objects", () => {
     expect(
       screen.getByRole("dialog", { name: "General Ledger" }),
     ).toHaveTextContent("Supplier balance");
+    expect(screen.getByRole("dialog", {name:"Mission accepted"})).toHaveTextContent("5/5");
+    fireEvent.click(screen.getByRole("button",{name:"Review task"}));
   });
 });

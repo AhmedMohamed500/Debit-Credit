@@ -115,6 +115,7 @@ export function CorporateMatch({
   winner?: string | null;
 }) {
   const t = (a: string, e: string) => (locale === "ar" ? a : e);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const ordered = [...players].sort(
     (a, b) => Number(b.userId === viewer) - Number(a.userId === viewer),
   );
@@ -167,6 +168,16 @@ export function CorporateMatch({
                 </p>
               </div>
             </div>
+            <button
+              type="button"
+              className="v122-player-details"
+              aria-expanded={expanded === player.userId}
+              onClick={() =>
+                setExpanded(expanded === player.userId ? null : player.userId)
+              }
+            >
+              {t("التفاصيل", "Details")}
+            </button>
             {player.showcase ? (
               <div className="v12-player-achievements">
                 <strong>

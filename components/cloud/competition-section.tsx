@@ -41,6 +41,7 @@ export function CompetitionSection({
     <>
       <PlatformNav locale={locale} />
       <main className="cloud-page open-access ag-competition v12-competition">
+        {view==="official" && <Link className="v122-arena-return" href={path}>{say("Back to arena","العودة للساحة")}</Link>}
         {view !== "overview" && (
           <nav
             className="ag-competition-tabs"

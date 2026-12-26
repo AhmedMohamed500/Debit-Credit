@@ -1,17 +1,16 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { firstDayDocuments } from "@/lib/campaign/first-day";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+
 import type { Locale } from "@/types";
 import {
-  constructionPlots,
   constructionMissionTitle,
-  constructionMissionRoute,
   constructionPlan,
 } from "@/lib/student/construction";
 import {
-  buildPhases,
-  constructionVisualStep,
+  buildingPhase,
+  buildingStyle,
 } from "@/lib/student/construction-visual";
 import { bootcampMissions } from "@/lib/bootcamp/catalog";
 import { transactions } from "@/lib/student/unit";
@@ -24,7 +23,7 @@ import { AchievementShare } from "./achievement-share";
 import "@/app/company-v12.css";
 
 export type BuildReceipt = {
-  plot: (typeof constructionPlots)[number];
+  plot: ReturnType<typeof constructionPlan>[number];
   mission: string;
   earned: number;
   total: number;
@@ -46,28 +45,22 @@ export function acceptedBuild(
     accepted,
     foundationCompleted: accepted,
     statementAccepted: accepted,
+    shiftMissionIds: accepted,
   });
   const plot = constructionPlan(journey).find((p) =>
     p.level.completedMissionIds.includes(mission),
   );
   if (!plot) return null;
   const { level } = plot;
-  const following = journey.learningStages.find((l) => l.status === "current");
-  const target = level.nextMissionId
-    ? level
-    : following?.number === level.number + 1
-      ? following
-      : undefined;
-  const route = target?.nextMissionId
-    ? constructionMissionRoute(target, target.nextMissionId, locale, local)
-    : null;
+  const route =
+    level.authority === "local-practice" ? undefined : `/${locale}/journey`;
   return {
     plot,
     mission,
     earned: level.earned,
     total: level.total,
     local,
-    next: next ?? route ?? undefined,
+    next: next ?? route,
   };
 }
 
@@ -75,45 +68,53 @@ export function BuildCelebration({
   locale,
   receipt,
   onClose,
+  onNext,
 }: {
   locale: Locale;
   receipt: BuildReceipt;
   onClose: () => void;
+  onNext?: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = dialog.current!;
-    node.showModal();
-    return () => node.close();
+    if (typeof node.showModal === "function") node.showModal();
+    else node.open = true;
+    return () => {
+      if (typeof node.close === "function") node.close();
+      else node.open = false;
+    };
   }, []);
   const t = (ar: string, en: string) => (locale === "ar" ? ar : en);
   const { plot, mission, earned, total, next, local } = receipt;
-  const phase = buildPhases[constructionVisualStep(earned, total) - 1];
-  const finished = earned === total && plot.id !== "foundations";
+  const phase = buildingPhase(plot.level.number, earned, total)!;
   const title = constructionMissionTitle(mission, locale);
   const lesson =
     bootcampMissions.find((m) => m.id === mission)?.brief[locale] ??
     transactions.find((row) => "journal-" + row.id === mission)?.evidence[
       locale
     ] ??
-    statementMissions[mission as StatementMissionId]?.explanation[locale];
+    statementMissions[mission as StatementMissionId]?.explanation[locale] ??
+    firstDayDocuments.find((doc) => "first-shift/" + doc.id === mission)
+      ?.subtitle[locale] ??
+    (mission === "first-shift/journal"
+      ? t(
+          "مطابقة القيود مع المستندات الثلاثة",
+          "Matching journal entries to all three documents",
+        )
+      : mission === "first-shift/ledger"
+        ? t(
+            "مراجعة أرصدة الأستاذ بعد الترحيل",
+            "Reviewing ledger balances after posting",
+          )
+        : undefined);
   const building = (count: number) => {
-    const stage = buildPhases[constructionVisualStep(count, total) - 1];
-    const frame = stage?.frame ?? 0;
-    const complete = finished && count === earned;
-    const style = {
-      "--bw-stage-x": `${((frame % 4) * 100) / 3}%`,
-      "--bw-stage-y": `${(Math.floor(frame / 4) * 100) / 3}%`,
-      "--bw-sprite-x": `${(plot.col * 100) / 3}%`,
-      "--bw-sprite-y": `${plot.row * 100}%`,
-    } as CSSProperties;
+    const stage = buildingPhase(plot.level.number, count, total);
+    const style = buildingStyle(plot.level.number, count, total);
     return (
-      <figure>
+      <figure data-stage={count}>
         <span
-          className={
-            "v12-stage" +
-            (complete ? " v12-finished" : stage ? "" : " v12-empty-plot")
-          }
+          className={"v12-stage" + (stage ? "" : " v12-empty-plot")}
           style={style}
           aria-hidden
         />
@@ -157,10 +158,16 @@ export function BuildCelebration({
           <Link href={`/${locale}/journey`} onClick={onClose}>
             {t("ارجع للشركة", "Back to company")}
           </Link>
-          {next && (
-            <Link className="bw-cta" href={next} onClick={onClose}>
+          {onNext ? (
+            <button type="button" className="bw-cta" onClick={onNext}>
               {t("المهمة التالية", "Next mission")}
-            </Link>
+            </button>
+          ) : (
+            next && (
+              <Link className="bw-cta" href={next} onClick={onClose}>
+                {t("المهمة التالية", "Next mission")}
+              </Link>
+            )
           )}
           <button type="button" onClick={onClose}>
             {t("راجع المهمة", "Review task")}
@@ -180,9 +187,7 @@ export function BuildCelebration({
           earned,
           total,
           authority: local ? "local-practice" : "account-training",
-          ...(finished
-            ? { sprite: { col: plot.col, row: plot.row } }
-            : { stageFrame: phase.frame }),
+          buildingNumber: plot.level.number,
         }}
       />
     </dialog>

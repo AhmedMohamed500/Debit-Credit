@@ -8,8 +8,7 @@ export type AchievementCard = {
   detail?: ShareText;
   earned?: number;
   total?: number;
-  sprite?: { col: number; row: number };
-  stageFrame?: number;
+  buildingNumber?: number;
 };
 export const publicLanding =
   "https://debit-credit-accounting-reality.vercel.app";

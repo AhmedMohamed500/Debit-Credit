@@ -29,7 +29,7 @@ export type UnifiedJourneyLevel = JourneyItem & {
 
 type LearningOutcome = JourneyItem & { kind: "outcome"; available: boolean };
 
-const levelDefinitions = [
+export const levelDefinitions = [
   {
     id: "foundations",
     authority: "server",

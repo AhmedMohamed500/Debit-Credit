@@ -98,22 +98,25 @@ export default async function Page({
     <>
       <PlatformNav locale={locale} />
       <main className="v12-workshop" dir={locale === "ar" ? "rtl" : "ltr"}>
-        <CompanyWorkshop locale={locale}/>
-        <div id="workshop-tools" className="v12-workshop-grid">
-          {tools.map(({ Icon, title, desc, links }) => (
-            <article key={title}>
-              <Icon aria-hidden />
-              <h2>{title}</h2>
-              <p>{desc}</p>
-              {links.map(([path, name]) => (
-                <Link key={path} href={`/${locale}${path}`}>
-                  {name}
-                </Link>
-              ))}
-            </article>
-          ))}
-        </div>
-        <AcademyPlatform locale={locale} embedded />
+        <CompanyWorkshop locale={locale} />
+        <details id="workshop-tools">
+          <summary>{t("كل الأدوات", "All tools")}</summary>
+          <div className="v12-workshop-grid">
+            {tools.map(({ Icon, title, desc, links }) => (
+              <article key={title}>
+                <Icon aria-hidden />
+                <h2>{title}</h2>
+                <p>{desc}</p>
+                {links.map(([path, name]) => (
+                  <Link key={path} href={`/${locale}${path}`}>
+                    {name}
+                  </Link>
+                ))}
+              </article>
+            ))}
+          </div>
+          <AcademyPlatform locale={locale} embedded />
+        </details>
       </main>
     </>
   );

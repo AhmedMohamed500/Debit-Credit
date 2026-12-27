@@ -88,10 +88,12 @@ export function CompetitionSection({
                     "حالة محاسبية واحدة. راجع المستندات واتخذ القرار.",
                   )}
                 </p>
-                <strong>VS</strong>
+                <strong className="v124-vs" aria-hidden>VS</strong>
                 <Link className="ag-gold" href={path + "?view=official"}>
+                  <Trophy size={20} aria-hidden />
                   {say("Enter the arena", "ادخل المنافسة الرسمية")}
                 </Link>
+                {!identity && <small className="v124-arena-signin">{say("Sign-in required for official matches", "المنافسة الرسمية تتطلب تسجيل الدخول")}</small>}
               </article>
               <article>
                 <Gamepad2 aria-hidden />
@@ -116,7 +118,7 @@ export function CompetitionSection({
                   {say("Start practice", "ابدأ التدريب")}
                 </Link>
               </article>
-              <article>
+              <article className="v124-arena-shortcut">
                 <Medal aria-hidden />
                 <h3>{say("Weekly league", "الترتيب الأسبوعي")}</h3>
                 <p>
@@ -129,7 +131,7 @@ export function CompetitionSection({
                   {say("View standings", "عرض الترتيب")}
                 </Link>
               </article>
-              <article>
+              <article className="v124-arena-shortcut">
                 <BarChart3 aria-hidden />
                 <h3>{say("My results", "نتائجي")}</h3>
                 <p>

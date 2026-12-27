@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { firstDayDocuments } from "@/lib/campaign/first-day";
 import Link from "next/link";
+import { CheckCircle2, ArrowLeft, ArrowRight, Building2, RotateCcw } from "lucide-react";
 
 import type { Locale } from "@/types";
 import {
@@ -135,17 +136,18 @@ export function BuildCelebration({
     >
       <section className="v12-receipt">
         <small>
-          ✓ {t("نجاح المهمة", "Mission accepted")} ·{" "}
+          <CheckCircle2 size={20} aria-hidden /> {t("نجاح المهمة", "Mission accepted")} ·{" "}
           <bdi>
             {earned}/{total}
           </bdi>
         </small>
-        <h2>
-          {plot.name[locale]} · {phase[locale]}
-        </h2>
+        <h2>{t("أحسنت! أضفت جزءًا جديدًا لشركتك", "Well done! Your company is growing")}</h2>
+        <p className="v124-build-phase">{plot.name[locale]} · {phase[locale]}</p>
         <div className="v12-before-after">
           {building(earned - 1)}
-          <b aria-hidden>{t("←", "→")}</b>
+          <span className="v124-build-arrow" aria-hidden>
+            {locale === "ar" ? <ArrowLeft /> : <ArrowRight />}
+          </span>
           {building(earned)}
         </div>
         <div className="v12-lesson">
@@ -156,7 +158,7 @@ export function BuildCelebration({
         </div>
         <div className="v12-celebration-actions">
           <Link href={`/${locale}/journey`} onClick={onClose}>
-            {t("ارجع للشركة", "Back to company")}
+            <Building2 size={19} aria-hidden /> {t("ارجع للشركة", "Back to company")}
           </Link>
           {onNext ? (
             <button type="button" className="bw-cta" onClick={onNext}>
@@ -170,7 +172,7 @@ export function BuildCelebration({
             )
           )}
           <button type="button" onClick={onClose}>
-            {t("راجع المهمة", "Review task")}
+            <RotateCcw size={17} aria-hidden /> {t("راجع المهمة", "Review task")}
           </button>
         </div>
       </section>

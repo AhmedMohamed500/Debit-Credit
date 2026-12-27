@@ -84,7 +84,7 @@ export function EvidenceDocument({
       ) : transaction ? (
         <>
           <bdi>{transaction.reference}</bdi>
-          <p>{transaction.evidence[locale]}</p>
+          {!compact && <p>{transaction.evidence[locale]}</p>}
           <table>
             <thead>
               <tr>
@@ -393,11 +393,15 @@ export function EvidenceJourney({
             <div className="v12-gallery">
               {gallery.map(({ record, line }) => (
                 <article key={record.evidenceId}>
-                  <EvidenceDocument record={record} locale={locale} />
+                  <EvidenceDocument record={record} locale={locale} compact />
                   <Link href={base + "/skills/" + record.skillId}>
                     {skillCatalog[record.skillId].label[locale]}
                   </Link>
-                  <p>{ar ? line.textAr : line.text}</p>
+                  <details className="v124-gallery-detail">
+                    <summary>{t("راجع الدليل الكامل", "Review full evidence")}</summary>
+                    <EvidenceDocument record={record} locale={locale} />
+                    <p>{ar ? line.textAr : line.text}</p>
+                  </details>
                 </article>
               ))}
             </div>

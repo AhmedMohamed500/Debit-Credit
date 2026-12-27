@@ -332,7 +332,13 @@ export function ConstructionWorld({
                     "aria-current": current ? "step" : undefined,
                     "aria-label": `${plot.level.number}. ${plot.level.title[locale]} — ${plot.percent}% — ${plot.level.statusReason[locale]}`,
                   },
-                  h("span", { className: "bw-parcel", "aria-hidden": true }),
+                  h(
+                    "span",
+                    { className: "bw-parcel", "aria-hidden": true },
+                    ...[0, 1, 2, 3].map((corner) =>
+                      h("i", { className: "v124-survey-stake", key: corner }),
+                    ),
+                  ),
                   !done &&
                     !current &&
                     h(LockKeyhole, {
@@ -397,11 +403,25 @@ export function ConstructionWorld({
           null,
           next ? constructionMissionTitle(next, locale) : level.title[locale],
         ),
-        h("div", {
-          className: "v12-next-stage" + (level.earned ? "" : " v12-empty-plot"),
-          style: stage,
-          "aria-hidden": true,
-        }),
+        h(
+          "div",
+          { className: "v124-dock-visual", "aria-hidden": true },
+          h("div", {
+            className: "v12-next-stage" + (level.earned ? "" : " v12-empty-plot"),
+            style: stage,
+          }),
+        ),
+        h(
+          "div",
+          { className: "v124-dock-progress" },
+          h("span", null, t("تقدم المبنى", "Building progress")),
+          h("bdi", null, level.earned + "/" + level.total),
+          h("progress", {
+            max: Math.max(1, level.total),
+            value: level.earned,
+            "aria-label": t("تقدم المبنى", "Building progress"),
+          }),
+        ),
         launch && (guest || journey.setup.done)
           ? h(
               Link,

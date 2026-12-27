@@ -236,9 +236,11 @@ export function CloudCompetition({
                 !match.players.find((p) => p.userId === identity?.user.id)
                   ?.submitted && (
                   <div className="v12-match-workbench">
-                    <div className="cloud-documents">
-                      {challenge.documents.map((doc) => (
-                        <article className="cloud-card" key={doc.id}>
+                    <div className="cloud-documents v124-dossier">
+                      <h3 className="v124-dossier-title">{say("Case file", "ملف الحالة")}</h3>
+                      {challenge.documents.map((doc, index) => (
+                        <article className="cloud-card" data-inspected={match.inspected.includes(doc.id)} key={doc.id}>
+                          <span className="v124-dossier-number" aria-hidden>{String(index+1).padStart(2,"0")}</span>
                           <h3>{doc.title[locale]}</h3>
                           <p>{doc.summary[locale]}</p>
                           <button

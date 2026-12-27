@@ -451,18 +451,29 @@ function Passport({ locale, passport, evidence, bullets = [], guest = false }: {
       {(["unassessed","practiced","demonstrated","verified"] as const).map(id=><span className={id} key={id}><strong className="bw-passport-count">{passport.filter(s=>s.status===id).length}</strong>{statusCopy[id][locale]}{id==="verified"&&<small>{t("للتقييمات المعيارية المستقبلية","Future standardized assessments")}</small>}</span>)}
     </div>
     <div className="v12-evidence-studio">
-      <section><h2>{t("مهارات شركتك","Your company skills")}</h2><div className="v12-evidence-list">{passport.map(s=><button type="button" key={s.skillId} aria-pressed={selected===s.skillId} onClick={()=>setSelected(s.skillId)}><span>{skillCatalog[s.skillId].label[locale]}</span><small>{statusCopy[s.status][locale]}</small></button>)}</div></section>
+      <section className="v124-skill-navigator">
+        <h2>{t("مهارات شركتك","Your company skills")}</h2>
+        <div className="v12-evidence-list">{passport.map(s=>
+          <button type="button" key={s.skillId} aria-pressed={selected===s.skillId} data-skill-status={s.status} onClick={()=>setSelected(s.skillId)}>
+            <span className="v124-skill-node" aria-hidden>{s.status==="unassessed"?<Lock size={14}/>:<Check size={16}/>}</span>
+            <span>{skillCatalog[s.skillId].label[locale]}</span>
+            <small>{statusCopy[s.status][locale]}</small>
+          </button>
+        )}</div>
+      </section>
       <section className="v12-evidence-detail">{skill&&<>
         <header><small>{statusCopy[skill.status][locale]}</small><h2>{skillCatalog[skill.skillId].label[locale]}</h2><p>{skillCatalog[skill.skillId].description[locale]}</p></header>
         <h3>{t("من المهمة إلى الدليل","From mission to evidence")}</h3>
-        {records.length?records.map(e=><article key={e.evidenceId}><EvidenceSequence record={e} locale={locale} status={statusCopy[skill.status][locale]} guest={guest}/><details><summary>{t("عرض المستند والمعالجة","View document and treatment")}</summary><EvidenceDocument record={e} locale={locale}/></details><small>{new Date(e.completedAt).toLocaleDateString(locale)} · {e.assessmentIntegrity}</small>
+        {records.length?records.map((e,index)=> <details className="v124-evidence-record" key={e.evidenceId} open={index===0}>
+          <summary>{ar?e.titleAr:e.titleEn} <small>{new Date(e.completedAt).toLocaleDateString(locale)}</small></summary>
+          <article><EvidenceSequence record={e} locale={locale} status={statusCopy[skill.status][locale]} guest={guest}/><details><summary>{t("عرض المستند والمعالجة","View document and treatment")}</summary><EvidenceDocument record={e} locale={locale}/></details><small>{new Date(e.completedAt).toLocaleDateString(locale)} · {e.assessmentIntegrity}</small>
           <p>{isFoundationCompletion(e)?t("إتمام تدريب مقبول. لا توجد درجة مستقلة مسجلة.","Accepted practice completion; no independent score recorded."):t("سجل نشاط تدريبي محفوظ.","Stored training activity record.")}</p>
           <AchievementShare locale={locale} achievement={{kind:"skill",title:skillCatalog[skill.skillId].label,detail:{ar:e.titleAr,en:e.titleEn},authority:guest?"local-practice":"account-training"}}/>
-        </article>):<><p>{t("لم تسجل دليلًا لهذه المهارة بعد. أكمل النشاط المؤهل في شركتك.","No evidence yet. Complete eligible work in your company.")}</p><Link href={`/${locale}/journey`}>{t("ارجع لشركتي","Return to my company")}</Link></>}
+        </article></details>):<><p>{t("لم تسجل دليلًا لهذه المهارة بعد. أكمل النشاط المؤهل في شركتك.","No evidence yet. Complete eligible work in your company.")}</p><Link href={`/${locale}/journey`}>{t("ارجع لشركتي","Return to my company")}</Link></>}
         <Link href={`/${locale}/career-profile/skills/${skill.skillId}`}>{t("تفاصيل الأدلة والقياس","Evidence and assessment details")}</Link>
       </>}</section>
       <aside><h2>{t("أثرها في سيرتك الذاتية","Impact on your CV")}</h2>
-        <div className="v12-cv-paper"><h3>SIMULATION & TRAINING</h3>{cvLines.length?<ul>{cvLines.map((line,i)=><li key={line.evidenceId+":"+i}>{line.text}</li>)}</ul>:<p>{t("لا يوجد بند مؤهل للسيرة الذاتية لهذه المهارة حتى الآن.","No eligible CV bullet for this skill yet.")}</p>}</div>
+        <div className="v12-cv-paper"><h3>SIMULATION & TRAINING</h3>{cvLines.length?<><ul>{cvLines.slice(0,2).map((line,i)=><li key={line.evidenceId+":"+i}>{line.text}</li>)}</ul>{cvLines.length>2&&<details className="v124-more-cv"><summary>{t("عرض باقي البنود","More CV bullets")} ({cvLines.length-2})</summary><ul>{cvLines.slice(2).map((line,i)=><li key={line.evidenceId+":"+i}>{line.text}</li>)}</ul></details>}</>:<p>{t("لا يوجد بند مؤهل للسيرة الذاتية لهذه المهارة حتى الآن.","No eligible CV bullet for this skill yet.")}</p>}</div>
         <p>{t("تعرض المعاينة بنود التدريب المؤهلة الموجودة بالفعل، وليس خبرة توظيف أو شهادة معيار.","This preview shows existing eligible training bullets, not employment or a standards credential.")}</p>
         <Link href={`/${locale}/career-profile/cv`}>{t("افتح السيرة الإنجليزية","Open English CV")}</Link>
       </aside>

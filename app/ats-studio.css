@@ -916,3 +916,75 @@
     color: #fff;
   }
 }
+
+/* V12.4 screen-only: actual A4 paper is the focal point; controls are
+   grouped and flat. No change to print styles or exported CV contents. */
+@media screen {
+  .career-v12 .ats-studio-preview:not(.v122-expanded) {
+    border: 0;
+    border-radius: 14px;
+    background: #e6e2d8;
+    padding: 9px;
+  }
+  .career-v12 .ats-studio-preview-scroll {
+    border: 0;
+    border-radius: 4px;
+    background: #d8d7d1;
+  }
+  .career-v12 .ats-studio-profile {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: clamp(12px, 1.5vw, 24px);
+    gap: 12px;
+  }
+  .career-v12 .ats-studio-profile .v12-cv-identity {
+    border: 0;
+    border-block: 1px solid #d7cab0;
+    border-radius: 0;
+    background: transparent;
+    padding: 12px 0;
+    grid-template-columns: minmax(0,1fr) minmax(0,auto);
+  }
+  .career-v12 .ats-studio-profile .v12-cv-identity :is(a,button) {
+    font-size: 14px;
+    border-radius: 999px;
+  }
+  .career-v12 .ats-studio-profile .ats-studio-download button {
+    border-radius: 999px;
+    font-size: 14px;
+  }
+  .career-v12 .ats-studio-profile .v12-cv-skills a {
+    border: 0;
+    border-radius: 999px;
+    background: #efe4cb;
+    padding: 5px 11px;
+    line-height: 1.4;
+  }
+  .career-v12 .ats-studio-profile .v12-cv-choice {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #d9cfbc;
+    border-radius: 0;
+    padding: 10px 2px;
+  }
+  .career-v12 .ats-studio-profile .v12-cv-choice:has(input:checked) {
+    color: #244c3d;
+  }
+  @container (min-width: 981px) {
+    .career-v12 .ats-studio-grid {
+      grid-template-columns: minmax(0,1.23fr) minmax(0,1fr);
+      align-items: start;
+      gap: 22px;
+    }
+  }
+  @media (max-width: 720px) {
+    .career-v12 .ats-studio-profile .v12-cv-identity { grid-template-columns: minmax(0,1fr); }
+    .career-v12 .ats-studio-profile .v12-cv-identity button { grid-row: auto; grid-column: 1; }
+  }
+  [data-theme="dark"] .career-v12 .ats-studio-profile { background: transparent; }
+  [data-theme="dark"] .career-v12 .ats-studio-profile .v12-cv-identity { background: transparent; border-color: #4d6479; }
+  [data-theme="dark"] .career-v12 .ats-studio-profile .v12-cv-choice { border-color: #4d6479; color: #dce9f1; }
+  [data-theme="dark"] .career-v12 .ats-studio-preview:not(.v122-expanded) { background: #19384d; }
+}

@@ -72,7 +72,7 @@ export function CompetitionSection({
           </nav>
         )}
         {view === "overview" && (
-          <section className="v12-arena-lobby">
+          <section className="v12-arena-lobby dc-arena">
             <header className="v12-arena-intro">
               <h1>
                 {say("Accounting Competition", "ساحة المنافسات المحاسبية")}
@@ -95,7 +95,7 @@ export function CompetitionSection({
                 </Link>
                 {!identity && <small className="v124-arena-signin">{say("Sign-in required for official matches", "المنافسة الرسمية تتطلب تسجيل الدخول")}</small>}
               </article>
-              <article>
+              <article className="dc-arena-practice">
                 <Gamepad2 aria-hidden />
                 <h3>{say("Practice on your own", "تدريب بدون ترتيب")}</h3>
                 <p>
@@ -107,7 +107,7 @@ export function CompetitionSection({
                 <div className="v123-practice-case">
                   <strong>{practicePreview.title[locale]}</strong>
                   {practicePreview.documents.slice(0, 2).map((doc) => (
-                    <span key={doc.id}>{doc.title[locale]}</span>
+                    <div className="dc-practice-document" key={doc.id}><strong>{doc.title[locale]}</strong><p>{doc.summary[locale]}</p></div>
                   ))}
                 </div>
                 <Link

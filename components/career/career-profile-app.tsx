@@ -453,15 +453,22 @@ function Passport({ locale, passport, evidence, bullets = [], guest = false }: {
     <div className="v12-evidence-studio">
       <section className="v124-skill-navigator">
         <h2>{t("مهارات شركتك","Your company skills")}</h2>
-        <div className="v12-evidence-list">{passport.map(s=>
-          <button type="button" key={s.skillId} aria-pressed={selected===s.skillId} data-skill-status={s.status} onClick={()=>setSelected(s.skillId)}>
-            <span className="v124-skill-node" aria-hidden>{s.status==="unassessed"?<Lock size={14}/>:<Check size={16}/>}</span>
-            <span>{skillCatalog[s.skillId].label[locale]}</span>
-            <small>{statusCopy[s.status][locale]}</small>
-          </button>
-        )}</div>
+        <div className="v12-evidence-list dc-skill-index">
+          {(["demonstrated","practiced","verified","unassessed"] as const).map(status => {
+            const items = passport.filter(s => s.status === status);
+            return items.length > 0 && <section className="dc-skill-group" key={status}>
+              <h3>{statusCopy[status][locale]} <bdi>{items.length}</bdi></h3>
+              {items.map(s=>
+                <button type="button" key={s.skillId} aria-pressed={selected===s.skillId} data-skill-status={s.status} onClick={()=>setSelected(s.skillId)}>
+                  <span className="v124-skill-node" aria-hidden>{s.status==="unassessed"?<Lock size={14}/>:<Check size={16}/>}</span>
+                  <span>{skillCatalog[s.skillId].label[locale]}</span>
+                </button>
+              )}
+            </section>;
+          })}
+        </div>
       </section>
-      <section className="v12-evidence-detail">{skill&&<>
+      <section className="v12-evidence-detail dc-evidence-sheet">{skill&&<>
         <header><small>{statusCopy[skill.status][locale]}</small><h2>{skillCatalog[skill.skillId].label[locale]}</h2><p>{skillCatalog[skill.skillId].description[locale]}</p></header>
         <h3>{t("من المهمة إلى الدليل","From mission to evidence")}</h3>
         {records.length?records.map((e,index)=> <details className="v124-evidence-record" key={e.evidenceId} open={index===0}>

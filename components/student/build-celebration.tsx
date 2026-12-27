@@ -11,7 +11,6 @@ import {
 } from "@/lib/student/construction";
 import {
   buildingPhase,
-  buildingStyle,
 } from "@/lib/student/construction-visual";
 import { bootcampMissions } from "@/lib/bootcamp/catalog";
 import { transactions } from "@/lib/student/unit";
@@ -21,6 +20,7 @@ import {
 } from "@/lib/student/financial-statements";
 import { studentJourney } from "@/lib/student/journey";
 import { AchievementShare } from "./achievement-share";
+import { ConstructionArtwork } from "./construction-artwork";
 import "@/app/company-v12.css";
 
 export type BuildReceipt = {
@@ -111,14 +111,10 @@ export function BuildCelebration({
         : undefined);
   const building = (count: number) => {
     const stage = buildingPhase(plot.level.number, count, total);
-    const style = buildingStyle(plot.level.number, count, total);
     return (
       <figure data-stage={count}>
-        <span
-          className={"v12-stage" + (stage ? "" : " v12-empty-plot")}
-          style={style}
-          aria-hidden
-        />
+        <ConstructionArtwork className="v12-stage" number={plot.level.number}
+          earned={count} total={total}/>
         <figcaption>
           <b>{count === earned ? t("بعد", "After") : t("قبل", "Before")}</b>{" "}
           {stage?.[locale] ?? t("أرض المشروع", "Empty plot")}
@@ -129,20 +125,23 @@ export function BuildCelebration({
   return (
     <dialog
       ref={dialog}
-      className="v12-build-celebration"
+      className="v12-build-celebration dc-celebration"
       dir={locale === "ar" ? "rtl" : "ltr"}
       onCancel={onClose}
       aria-label={t("نجاح المهمة", "Mission accepted")}
     >
       <section className="v12-receipt">
+        <header className="dc-receipt-head">
         <small>
           <CheckCircle2 size={20} aria-hidden /> {t("نجاح المهمة", "Mission accepted")} ·{" "}
           <bdi>
             {earned}/{total}
           </bdi>
         </small>
-        <h2>{t("أحسنت! أضفت جزءًا جديدًا لشركتك", "Well done! Your company is growing")}</h2>
-        <p className="v124-build-phase">{plot.name[locale]} · {phase[locale]}</p>
+        <h2>{t("أحسنت! ", "Well done! ")}{phase[locale]}</h2>
+        <p className="v124-build-phase">{plot.name[locale]}</p>
+        <progress value={earned} max={Math.max(total, 1)} aria-label={t("تقدم المبنى", "Building progress")}/>
+        </header>
         <div className="v12-before-after">
           {building(earned - 1)}
           <span className="v124-build-arrow" aria-hidden>

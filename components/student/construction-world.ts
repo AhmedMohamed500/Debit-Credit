@@ -30,6 +30,7 @@ import {
 import "@/app/construction-world.css";
 import "@/app/company-v12.css";
 import { AchievementShare } from "./achievement-share";
+import { ConstructionArtwork } from "./construction-artwork";
 
 const copy = (locale: Locale, ar: string, en: string) =>
   locale === "ar" ? ar : en;
@@ -346,15 +347,12 @@ export function ConstructionWorld({
                       "aria-hidden": true,
                     }),
                   step > 0 &&
-                    h("span", {
+                    h(ConstructionArtwork, {
                       key: step,
-                      style: buildingStyle(
-                        plot.level.number,
-                        plot.level.earned,
-                        plot.level.total,
-                      ),
+                      number: plot.level.number,
+                      earned: plot.level.earned,
+                      total: plot.level.total,
                       className: "bw-building bw-building-stage",
-                      "aria-hidden": true,
                     }),
                   celebration === plot.id &&
                     h(
@@ -406,9 +404,11 @@ export function ConstructionWorld({
         h(
           "div",
           { className: "v124-dock-visual", "aria-hidden": true },
-          h("div", {
-            className: "v12-next-stage" + (level.earned ? "" : " v12-empty-plot"),
-            style: stage,
+          h(ConstructionArtwork, {
+            number: level.number,
+            earned: level.earned,
+            total: level.total,
+            className: "v12-next-stage",
           }),
         ),
         h(

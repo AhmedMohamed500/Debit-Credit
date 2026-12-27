@@ -780,3 +780,30 @@
   .v12-desk .student-page #student-current-task { padding: 10px; }
   .v12-desk .student-active-file .dc-coach-impact table { font-size: 12px; }
 }
+
+.v12-desk .dc-task-word { color:#f5d38d; }
+.v12-desk .dc-journal-flow {
+  display:flex; align-items:center; gap:4px; justify-content:flex-start;
+  max-width:440px; margin:8px 0 10px; min-width:0;
+}
+.v12-desk .dc-journal-flow span {
+  flex:1; display:grid; align-content:center; text-align:center; min-height:36px;
+  background:#172e44; border:1px solid #a58c58; border-radius:5px;
+  color:#ecf0f0; padding:5px 8px; font-size:14px;font-weight:750;
+}
+.v12-desk .dc-journal-flow span[aria-current="step"] {
+  color:#132a3c; background:linear-gradient(#ffe0a0,#dba643); border-color:#f3d48c;
+}
+.v12-desk .student-active-file .student-source-file .student-source-paper {
+  position:relative;background:#fff9ec;
+  border-color:#d5c29d;box-shadow:0 5px 15px #020b1480;
+}
+.v12-desk .student-active-file .student-source-file .student-source-paper::before {
+  content:"";display:block;width:64px;height:7px;margin:-8px auto 8px;
+  border-radius:2px;background:linear-gradient(#a19378,#dbd3be,#807565);
+}
+.v12-desk .student-active-file .student-fields { border-color:#c8a26080; }
+.v12-desk .student-active-file .dc-coach { border-inline-start-width:2px; }
+@media(max-width:450px){
+  .v12-desk .dc-journal-flow span { font-size:12px; padding-inline:4px; }
+}

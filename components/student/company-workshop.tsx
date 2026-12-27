@@ -3,7 +3,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
-import { buildingStyle } from "@/lib/student/construction-visual";
+import { buildingPhase } from "@/lib/student/construction-visual";
+import { ConstructionArtwork } from "./construction-artwork";
+import { BookOpen, Calculator, ArrowLeft, ArrowRight, HardHat } from "lucide-react";
 import { useStudentJourney } from "./student-journey";
 import { useGuestJourney } from "./guest-journey";
 import {
@@ -67,29 +69,19 @@ export function CompanyWorkshop({ locale }: { locale: Locale }) {
     statement?.explanation[locale] ??
     plot?.level.description[locale];
   return (
-    <section className="v12-workshop-scene">
+    <section className="v12-workshop-scene dc-workshop">
       <aside className="v12-workshop-task">
         <small>{t("المهمة النشطة", "Active mission")}</small>
         <h1>{title}</h1>
         {plot && (
           <div className="v123-workshop-stage">
-            {plot.level.earned > 0 && (
-              <span
-                className="v12-portfolio-building"
-                aria-hidden
-                style={buildingStyle(
-                  plot.level.number,
-                  plot.level.earned,
-                  plot.level.total,
-                )}
-              />
-            )}
-            <p>
-              {plot.name[locale]} ·{" "}
-              <bdi>
-                {plot.level.earned}/{plot.level.total}
-              </bdi>
-            </p>
+            <span className="dc-workshop-building-title"><HardHat size={18} aria-hidden/>{plot.name[locale]}</span>
+            <ConstructionArtwork className="dc-workshop-building" number={plot.level.number} earned={plot.level.earned} total={plot.level.total}/>
+            <p>{buildingPhase(plot.level.number, plot.level.earned, plot.level.total)?.[locale] ?? t("أرض المشروع", "Empty plot")}</p>
+            <div className="dc-workshop-progress">
+              <bdi>{plot.level.earned}/{plot.level.total}</bdi>
+              <progress value={plot.level.earned} max={Math.max(1, plot.level.total)} aria-label={t("تقدم المبنى", "Building progress")}/>
+            </div>
           </div>
         )}
         <Link href={`/${locale}/journey`}>
@@ -105,7 +97,7 @@ export function CompanyWorkshop({ locale }: { locale: Locale }) {
         </a>
       </aside>
       <article className="v12-workshop-help">
-        <h2>{t("مساعدة داخل المهمة", "Mission help")}</h2>
+        <h2><BookOpen aria-hidden size={24}/>{t("مساعدة داخل المهمة", "Mission help")}</h2>
         <div className="v12-help-tabs">
           {(["help", "example", "guide"] as const).map((key, i) => (
             <button
@@ -145,7 +137,10 @@ export function CompanyWorkshop({ locale }: { locale: Locale }) {
           <div className="v12-workshop-example">
             {transaction ? (
               <>
-                <bdi>{transaction.reference}</bdi>
+                <header className="dc-workshop-doc-heading">
+                  <strong>{transaction.title[locale]}</strong>
+                  <bdi>{transaction.reference}</bdi>
+                </header>
                 <p>{transaction.evidence[locale]}</p>
                 <table>
                   <thead>
@@ -204,12 +199,15 @@ export function CompanyWorkshop({ locale }: { locale: Locale }) {
             </Link>
           </>
         )}
+        <Link className="dc-workshop-excel" href={`/${locale}/bootcamp/excel-foundations`}><Calculator size={18} aria-hidden/>{t("معمل Excel المحاسبي", "Excel accounting lab")}</Link>
         <Link className="v12-return-task" href={route ?? `/${locale}/journey`}>
           {route
             ? t("ارجع للمهمة", "Return to mission")
             : t("ارجع لشركتي", "Back to company")}
+          {ar ? <ArrowLeft size={20} aria-hidden/> : <ArrowRight size={20} aria-hidden/>}
         </Link>
       </article>
+      <p className="dc-workshop-illustration">{t("مشهد توضيحي لموقع البناء", "Illustrative construction site")}</p>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
-import { buildingArt, buildingStyle } from "@/lib/student/construction-visual";
+import { buildingArt } from "@/lib/student/construction-visual";
+import { ConstructionArtwork } from "./construction-artwork";
 
 import { useId, useRef, useState } from "react";
 import {
@@ -251,15 +252,8 @@ export function AchievementShare({
           Debit &amp; Credit <small>by Money Coder</small>
         </strong>
         {achievement.buildingNumber && percent !== null && percent > 0 && (
-          <span
-            className="dc-share-building"
-            style={buildingStyle(
-              achievement.buildingNumber,
-              achievement.earned!,
-              achievement.total!,
-            )}
-            aria-hidden
-          />
+          <ConstructionArtwork className="dc-share-building" number={achievement.buildingNumber}
+            earned={achievement.earned!} total={achievement.total!} />
         )}
         <div>
           <h3>

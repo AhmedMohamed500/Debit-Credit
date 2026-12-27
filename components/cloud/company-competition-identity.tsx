@@ -127,7 +127,7 @@ export function CorporateMatch({
   };
   return (
     <section
-      className="v12-corporate-match"
+      className="v12-corporate-match dc-match-stage"
       aria-label={t("شركة ضد شركة", "Company vs company")}
     >
       <h2>{t("شركة ضد شركة", "Company vs company")}</h2>
@@ -136,14 +136,16 @@ export function CorporateMatch({
           <article
             className="v12-player-card"
             data-side={index}
+            data-has-showcase={Boolean(player.showcase)}
+            data-submitted={player.submitted}
             key={player.userId}
           >
             <div className="v12-player-identity">
               {player.showcase?.photo?.startsWith("data:image/webp;base64,") ? (
                 <Image
                   src={player.showcase.photo}
-                  width={144}
-                  height={144}
+                  width={180}
+                  height={180}
                   unoptimized
                   alt=""
                   className="v12-player-photo"

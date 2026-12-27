@@ -204,7 +204,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
             <main className="student-page" dir={ar ? "rtl" : "ltr"}>
               <section className="student-card" id="student-current-task">
                 <h1>
-                  {transaction ? <>{say("Mission", "المهمة")} · {transaction.title[locale]}</> : step === "worksheet"
+                  {transaction ? <><span className="dc-task-word">{say("Mission", "المهمة")}</span> · {transaction.title[locale]}</> : step === "worksheet"
                     ? say(
                         "Office computer · Trial balance workbook",
                         "كمبيوتر المكتب · ملف ميزان المراجعة",
@@ -214,6 +214,11 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                         "الوحدة الأولى: من المستند إلى الدفاتر",
                       )}
                 </h1>
+                {transaction && <div className="dc-journal-flow" aria-label={say("Task workflow","خطوات المهمة")}>
+                  <span>{say("Source document","المستند")}</span>
+                  <span aria-current="step">{say("Journal entry","القيد")}</span>
+                  <span>{say("Review the impact","الأثر")}</span>
+                </div>}
                 <div className="v12-task-meta">
                 <details className="student-assumptions">
                   <summary>

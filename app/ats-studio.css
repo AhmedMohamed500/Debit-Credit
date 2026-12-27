@@ -988,3 +988,25 @@
   [data-theme="dark"] .career-v12 .ats-studio-profile .v12-cv-choice { border-color: #4d6479; color: #dce9f1; }
   [data-theme="dark"] .career-v12 .ats-studio-preview:not(.v122-expanded) { background: #19384d; }
 }
+
+@media screen {
+  .career-v12 .ats-studio-grid { align-items:start; gap:clamp(10px,1.2vw,22px); }
+  .career-v12 .ats-studio-preview-scroll {
+    background:#e4ddd0;
+    border:1px solid #c9beaa;
+    border-radius:5px;
+  }
+  .career-v12 .ats-studio-preview-toolbar { gap:8px; padding:10px; }
+  .career-v12 .ats-studio-profile { border-radius:7px; border:1px solid #d9c9a9; }
+  .career-v12 .v12-cv-choice {
+    background:#fffaf0;border-bottom:1px solid #d9cdb7;border-radius:0;padding:10px 8px;
+    line-height:1.55; font-size:14px;
+  }
+  .career-v12 .ats-studio-download { gap:6px; }
+  .career-v12 .ats-studio-download :is(button,a) { border-radius:5px; min-height:44px; }
+  [data-theme="dark"] .career-v12 .v12-cv-choice { background:#142b3e;border-color:#526576; }
+  @media(max-width:600px) {
+    .career-v12 .ats-studio-preview-toolbar{padding:6px;gap:6px}
+    .career-v12 .ats-studio-preview-scroll{border-radius:3px}
+  }
+}

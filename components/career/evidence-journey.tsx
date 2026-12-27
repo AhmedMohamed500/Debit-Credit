@@ -3,7 +3,7 @@ import { adjustedBalances } from "@/lib/student/financial-statements";
 import { bootcampMissions } from "@/lib/bootcamp/catalog";
 import { useStudentJourney } from "@/components/student/student-journey";
 import { useGuestJourney } from "@/components/student/guest-journey";
-import { buildingStyle } from "@/lib/student/construction-visual";
+import { ConstructionArtwork } from "@/components/student/construction-artwork";
 import { foundationSkills } from "@/lib/career/foundation-practice";
 import type { BootcampMissionId } from "@/lib/bootcamp/model";
 import type { SkillId } from "@/lib/career/model";
@@ -158,18 +158,11 @@ export function EvidenceSequence({
     record.activityId.endsWith("/journal-" + t.id),
   );
   return (
-    <div className="v123-sequence">
+    <div className="v123-sequence dc-evidence-sequence">
       {plot && (
         <>
           <figure>
-            <span
-              className="v12-portfolio-building"
-              style={buildingStyle(
-                plot.level.number,
-                plot.level.earned,
-                plot.level.total,
-              )}
-            />
+            <ConstructionArtwork className="v12-portfolio-building" number={plot.level.number} earned={plot.level.earned} total={plot.level.total}/>
             <figcaption>{plot.name[locale]}</figcaption>
           </figure>
           <Arrow aria-hidden />
@@ -283,7 +276,7 @@ export function EvidenceJourney({
   const skill = active && skillCatalog[active.skillId];
   const base = "/" + locale + "/career-profile";
   return (
-    <section className="v12-portfolio-journey" dir={ar ? "rtl" : "ltr"}>
+    <section className="v12-portfolio-journey dc-portfolio" dir={ar ? "rtl" : "ltr"}>
       <header>
         <h2>{t("رحلة إنجازاتي", "My achievements")}</h2>
         <small>
@@ -295,18 +288,10 @@ export function EvidenceJourney({
               )}
         </small>
       </header>
-      <div className="v12-portfolio-path">
+      <div className="v12-portfolio-path dc-portfolio-path">
         <Link href={"/" + locale + "/journey"}>
           {plot ? (
-            <span
-              className="v12-portfolio-building"
-              style={buildingStyle(
-                plot.level.number,
-                plot.level.earned,
-                plot.level.total,
-              )}
-              aria-hidden
-            />
+            <ConstructionArtwork className="v12-portfolio-building" number={plot.level.number} earned={plot.level.earned} total={plot.level.total}/>
           ) : (
             <Building2 />
           )}
@@ -316,7 +301,8 @@ export function EvidenceJourney({
         <Link href={base + "/skills" + (active ? "/" + active.skillId : "")}>
           <span className="v123-skill-paper">
             <Scale aria-hidden />
-            {skill?.description[locale]}
+            <strong>{skill?.label[locale] ?? t("مهارات المحاسبة", "Accounting skills")}</strong>
+            {result && <small>{t("أنشطة ناجحة", "Successful activities") + " · " + result.successfulActivities}</small>}
           </span>
           <b>{skill?.label[locale] ?? t("المهارات", "Skills")}</b>
         </Link>
@@ -335,26 +321,12 @@ export function EvidenceJourney({
               : t("دليل التدريب", "Training evidence")}
           </b>
         </Link>
-        <Arrow aria-hidden />
-        <Link href={base + "/skills" + (active ? "/" + active.skillId : "")}>
-          <span className="v12-paper-preview">
-            {gallery[0]
-              ? ar
-                ? gallery[0].line.textAr
-                : gallery[0].line.text
-              : result
-                ? t("عدد الأنشطة الناجحة", "Successful activities") +
-                  " · " +
-                  result.successfulActivities
-                : t("راجع حالة المهارة", "Review skill status")}
-          </span>
-          <b>{t("نتيجة التدريب", "Training result")}</b>
-        </Link>
+
         <Arrow aria-hidden />
         <Link href={base + "/cv"}>
           <span className="v12-paper-preview" lang="en" dir="ltr">
-            Training projects
-            <small>{gallery[0]?.line.text ?? "Accounting practice"}</small>
+            <strong>TRAINING &amp; SIMULATION</strong>
+            <small>{gallery[0]?.line.text ?? "No eligible CV bullet yet."}</small>
           </span>
           <b>{t("السيرة الذاتية", "My CV")}</b>
         </Link>
@@ -362,15 +334,7 @@ export function EvidenceJourney({
       <div className="v123-portfolio-bottom">
         {next && id && route && (
           <div className="v122-next-project">
-            <span
-              className="v12-portfolio-building"
-              style={buildingStyle(
-                next.level.number,
-                next.level.earned,
-                next.level.total,
-              )}
-              aria-hidden
-            />
+            <ConstructionArtwork className="v12-portfolio-building" number={next.level.number} earned={next.level.earned} total={next.level.total}/>
             <span>
               {t("المشروع التالي", "Next project")} ·{" "}
               <strong>{next.name[locale]}</strong>

@@ -235,7 +235,7 @@ export function CloudCompetition({
                 match.status === "PLAYING" &&
                 !match.players.find((p) => p.userId === identity?.user.id)
                   ?.submitted && (
-                  <div className="v12-match-workbench">
+                  <div className="v12-match-workbench dc-match-desk">
                     <div className="cloud-documents v124-dossier">
                       <h3 className="v124-dossier-title">{say("Case file", "ملف الحالة")}</h3>
                       {challenge.documents.map((doc, index) => (
@@ -277,6 +277,7 @@ export function CloudCompetition({
                         );
                       }}
                     >
+                      <h3 className="dc-match-form-title">{say("Your decision", "قرارك المحاسبي")}</h3>
                       <label>
                         {say("Decision", "القرار")}
                         <select name="action">
@@ -319,11 +320,11 @@ export function CloudCompetition({
                     <aside className="v12-match-status">
                       <h3>{say("Match status", "حالة المواجهة")}</h3>
                       {match.players.map((p) => (
-                        <p key={p.userId}>
-                          <bdi>{p.profile.displayName}</bdi> ·{" "}
-                          {p.submitted
+                        <p key={p.userId} data-submitted={p.submitted}>
+                          <bdi>{p.profile.displayName}</bdi>
+                          <span>{p.submitted
                             ? say("Submitted", "تم التسليم")
-                            : say("Working", "قيد الحل")}
+                            : say("Working", "قيد الحل")}</span>
                         </p>
                       ))}
                       <small>

@@ -2284,7 +2284,7 @@
 }
 .bw-world .v12-map-dock .v124-dock-visual { padding:0; overflow:hidden; min-height:0; }
 .bw-world .v12-map-dock .v124-dock-visual .dc-construction-art {
-  width:100%; height:clamp(100px,12vw,202px); max-height:unset; margin:0;
+  width:100%; height:100%; max-height:100%; aspect-ratio:auto; margin:0;
   background:none!important;
 }
 .bw-world .v12-map-dock .bw-cta { border-radius:7px; }
@@ -2649,7 +2649,10 @@ dialog.dc-celebration::backdrop{background:#04101ccf;backdrop-filter:blur(3px)}
   .dc-match-stage .v12-player-card:has(.v122-player-details[aria-expanded="false"]) :is(.v12-player-achievements,.v12-private-note){display:none}
   .dc-match-stage .v12-player-achievements ul{grid-template-columns:minmax(0,1fr)}
   .dc-match-desk{grid-template-columns:minmax(0,1fr)}
-  .dc-match-desk form{grid-template-columns:minmax(0,1fr)}
+  .dc-match-desk form{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:8px}
+  .dc-match-desk .v124-dossier .cloud-card{padding:8px;gap:4px}
+  .dc-match-desk .v124-dossier .cloud-card button{grid-column:2;grid-row:2;align-self:center}
+  .dc-match-desk .v124-dossier .cloud-card p{grid-column:1}
 }
 
 /* Portfolio: a visual route from real building → earned skill → document → CV.
@@ -2705,14 +2708,49 @@ dialog.dc-celebration::backdrop{background:#04101ccf;backdrop-filter:blur(3px)}
   .career-v12 .dc-evidence-sequence .dc-construction-art{height:145px}
 }
 
+body:has(.v12-competition .dc-match-stage) .cloud-account-bar,
+.approved-game-shell .platform-nav:has(+ .v12-competition .dc-match-stage),
+.v12-competition:has(.dc-match-stage) .ag-competition-tabs {
+  display: none;
+}
+.v12-competition:has(.dc-match-stage) .v122-arena-return {
+  display: block;
+  width: fit-content;
+  min-height: 44px;
+  align-content: center;
+}
 .v12-competition:has(.dc-match-stage) .v12-official-work {
   width: 100%;
   max-width: none;
   padding: clamp(8px,1.1vw,18px);
 }
 .v12-competition .v12-official-work:has(.dc-match-stage) > p[role="status"] {
-  margin: 10px 0;
+  margin: 6px 0;
   text-align: center;
+}
+@media (min-width: 1101px) {
+  .v12-competition:has(.dc-match-stage) .v122-arena-return {
+    position: absolute;
+    inset-block-start: 28px;
+    inset-inline-start: 32px;
+    z-index: 1;
+  }
+  .v12-competition:has(.dc-match-stage) .v12-official-work {
+    padding: 8px;
+  }
+  .dc-match-stage {
+    min-height: clamp(255px, 32svh, 350px);
+    padding: 10px 16px;
+    gap: 8px;
+  }
+  .v12-competition .v12-case-heading {
+    margin: 6px 0;
+    padding: 6px 15px;
+  }
+  .dc-match-desk form {
+    padding: 16px;
+    gap: 10px;
+  }
 }
 .v12-competition .v12-case-heading h2 {
   color: #ffe4aa;

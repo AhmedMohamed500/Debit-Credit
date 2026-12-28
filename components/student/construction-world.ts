@@ -6,6 +6,7 @@ import {
   useEffect,
   useId,
   type CSSProperties,
+  type ChangeEvent,
 } from "react";
 import { LockKeyhole, Minus, Plus, ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
@@ -29,6 +30,8 @@ import {
 } from "@/lib/student/construction-visual";
 import "@/app/construction-world.css";
 import "@/app/company-v12.css";
+import "@/app/construction-campus.css";
+import { campusLotStyle, campusMinZoom, campusMaxZoom, campusFocusZoom } from "@/lib/student/construction-campus-layout";
 import { AchievementShare } from "./achievement-share";
 import { ConstructionArtwork } from "./construction-artwork";
 
@@ -59,7 +62,7 @@ export function ConstructionWorld({
   const taskId = useId();
   const [celebration, setCelebration] = useState<string | null>(null);
   const [map, setMap] = useState<HTMLDivElement | null>(null);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(campusMinZoom);
   const selected =
     plots.find((plot) => plot.id === selectedId) ??
     plots.find((plot) => plot.level.status === "current") ??
@@ -72,13 +75,17 @@ export function ConstructionWorld({
   useEffect(() => {
     if (!map || typeof map.scrollBy !== "function") return;
     const centerPlot = () => {
-      const plot = map.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (zoom === campusMinZoom) {
+        map.scrollBy({ left: -map.scrollLeft, top: -map.scrollTop, behavior: "instant" });
+        return;
+      }
+      const plot = map.querySelector<HTMLElement>('.bw-site-button[aria-pressed="true"]');
       if (!plot) return;
       const bounds = plot.getBoundingClientRect();
       const view = map.getBoundingClientRect();
       map.scrollBy({
         left: bounds.left + bounds.width / 2 - view.left -
-          view.width * (view.width > 900 ? 0.6 : 0.5),
+          view.width / 2,
         top: bounds.top + bounds.height / 2 - view.top - view.height / 2,
         behavior: "instant",
       });
@@ -227,7 +234,7 @@ export function ConstructionWorld({
   return h(
     "section",
     {
-      className: "bw-world",
+      className: "bw-world dc-campus",
       dir: locale === "ar" ? "rtl" : "ltr",
       "aria-labelledby": "bw-title",
       "data-construction-world": true,
@@ -235,7 +242,7 @@ export function ConstructionWorld({
     h("h1", { id: "bw-title", className: "sr-only" }, t("شركتي", "My company")),
     h(
       "div",
-      { className: "bw-scene" },
+      { className: "bw-scene dc-campus-scene", "data-zoomed": zoom > campusMinZoom },
       h(
         "div",
         { className: "v12-zoom", dir: "ltr" },
@@ -244,6 +251,8 @@ export function ConstructionWorld({
           {
             type: "button",
             "aria-label": t("يسار", "Pan left"),
+            className: "dc-campus-pan",
+            disabled: zoom <= campusMinZoom,
             onClick: () => pan(-1),
           },
           h(ArrowLeft),
@@ -253,8 +262,8 @@ export function ConstructionWorld({
           {
             type: "button",
             "aria-label": t("تصغير الخريطة", "Zoom out"),
-            disabled: zoom <= 1,
-            onClick: () => setZoom(zoom - 0.25),
+            disabled: zoom <= campusMinZoom,
+            onClick: () => setZoom((value) => Math.max(campusMinZoom, value - 0.25)),
           },
           h(Minus),
         ),
@@ -263,8 +272,8 @@ export function ConstructionWorld({
           {
             type: "button",
             "aria-label": t("تكبير الخريطة", "Zoom in"),
-            disabled: zoom >= 1.75,
-            onClick: () => setZoom(zoom + 0.25),
+            disabled: zoom >= campusMaxZoom,
+            onClick: () => setZoom((value) => Math.min(campusMaxZoom, value + 0.25)),
           },
           h(Plus),
         ),
@@ -273,10 +282,18 @@ export function ConstructionWorld({
           {
             type: "button",
             "aria-label": t("يمين", "Pan right"),
+            className: "dc-campus-pan",
+            disabled: zoom <= campusMinZoom,
             onClick: () => pan(1),
           },
           h(ArrowRight),
         ),
+        zoom > campusMinZoom &&
+          h("button", {
+            type: "button", className: "dc-campus-reset",
+            onClick: () => setZoom(campusMinZoom),
+            "aria-label": t("عرض الخريطة كاملة", "Show full map"),
+          }, t("عرض الكل", "Full map")),
       ),
       h(
         "div",
@@ -307,10 +324,7 @@ export function ConstructionWorld({
               const current = plot.level.status === "current";
               const done = plot.level.done;
               const step = plot.level.earned;
-              const style = {
-                "--bw-x": `${(plot.x - 10) * 1.25}%`,
-                "--bw-y": `${plot.y}%`,
-              } as CSSProperties;
+              const style = campusLotStyle(plot.level.number) as CSSProperties;
               return h(
                 "li",
                 {
@@ -318,6 +332,7 @@ export function ConstructionWorld({
                   className: "bw-plot",
                   style,
                   "data-plot": plot.id,
+                  "data-campus-row": plot.level.number <= 4 ? "front" : "rear",
                   "data-state": plot.level.status,
                   "data-progress": plot.percent,
                   "data-build-step": step,
@@ -333,13 +348,7 @@ export function ConstructionWorld({
                     "aria-current": current ? "step" : undefined,
                     "aria-label": `${plot.level.number}. ${plot.level.title[locale]} — ${plot.percent}% — ${plot.level.statusReason[locale]}`,
                   },
-                  h(
-                    "span",
-                    { className: "bw-parcel", "aria-hidden": true },
-                    ...[0, 1, 2, 3].map((corner) =>
-                      h("i", { className: "v124-survey-stake", key: corner }),
-                    ),
-                  ),
+                  h("span", { className: "bw-parcel", "aria-hidden": true }),
                   !done &&
                     !current &&
                     h(LockKeyhole, {
@@ -367,17 +376,16 @@ export function ConstructionWorld({
                       { className: "v12-lot-progress" },
                       plot.level.earned + "/" + plot.level.total,
                     ),
-                  h("span", { className: "bw-marker" }, plot.level.number),
                   h(
                     "span",
-                    { className: "bw-map-label" },
-                    plot.level.number === 8
-                      ? t("أول وردية", "First Shift")
-                      : plot.level.title[locale],
+                    { className: "dc-campus-pin" },
+                    h("span", { className: "bw-marker" }, plot.level.number),
                     h(
-                      "small",
-                      null,
-                      `${plot.level.earned}/${plot.level.total}`,
+                      "span",
+                      { className: "bw-map-label" },
+                      plot.level.number === 8
+                        ? t("أول وردية", "First Shift")
+                        : plot.level.title[locale],
                     ),
                   ),
                 ),
@@ -385,6 +393,21 @@ export function ConstructionWorld({
             }),
           ),
         ),
+      ),
+      h(
+        "div",
+        { className: "dc-campus-chooser" },
+        h("select", {
+          value: selected.id,
+          "aria-label": t("اختر مرحلة الشركة", "Choose a company stage"),
+          onChange: (event: ChangeEvent<HTMLSelectElement>) => selectPlot(event.target.value),
+        }, plots.map((plot) => h("option", { value: plot.id, key: plot.id },
+          `${plot.level.number}. ${plot.level.number === 8 ? t("أول وردية", "First Shift") : plot.level.title[locale]}`))),
+        h("button", {
+          type: "button",
+          onClick: () => setZoom(campusFocusZoom(map?.clientWidth ?? 390)),
+          "aria-label": t("ركز على المرحلة المختارة", "Focus selected plot"),
+        }, t("ركز على المرحلة", "Focus plot")),
       ),
       h(
         "aside",
@@ -400,16 +423,6 @@ export function ConstructionWorld({
           "h2",
           null,
           next ? constructionMissionTitle(next, locale) : level.title[locale],
-        ),
-        h(
-          "div",
-          { className: "v124-dock-visual", "aria-hidden": true },
-          h(ConstructionArtwork, {
-            number: level.number,
-            earned: level.earned,
-            total: level.total,
-            className: "v12-next-stage",
-          }),
         ),
         h(
           "div",
@@ -464,14 +477,6 @@ export function ConstructionWorld({
             },
             t("ارجع للمهمة الحالية", "Back to current task"),
           ),
-        h(
-          Link,
-          {
-            className: "v12-placement",
-            href: `/${locale}/career-league/placement`,
-          },
-          t("حدد مستواك (اختياري)", "Optional placement"),
-        ),
       ),
       h(
         "div",
@@ -618,6 +623,10 @@ export function ConstructionWorld({
             achievement: shareBuilding,
           }),
         h("p", { className: "bw-task-intro" }, level.description[locale]),
+        h(Link, {
+          className: "dc-campus-placement",
+          href: `/${locale}/career-league/placement`,
+        }, t("حدد مستواك (اختياري)", "Optional placement")),
         h(
           "ol",
           {

@@ -1,0 +1,409 @@
+/* Approved campus map — only ConstructionWorld opts into this scene.
+   The photographic land, the geometry and the earned building art are separate.
+   Existing assessment routes, evidence and other screens are untouched. */
+.bw-world.dc-campus .bw-scene.dc-campus-scene {
+  position: relative;
+  display: block;
+  height: clamp(620px, calc(100svh - 68px), 1040px);
+  min-height: 0;
+  aspect-ratio: auto;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0b2239;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v12-map-scroll {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bda16b #13283a;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v12-map-plane {
+  width: calc(100% * var(--map-zoom, 1));
+  height: calc(100% * var(--map-zoom, 1));
+  min-width: 100%;
+  min-height: 100%;
+  background: #cb995e url("/build-world/company-campus-map.webp") center / 100% 100% no-repeat;
+  container: company-campus / inline-size;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plots {
+  inset: 0;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot {
+  left: var(--campus-left);
+  top: var(--campus-top);
+  width: var(--campus-width);
+  height: var(--campus-height);
+  transform: none;
+  translate: none;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-site-button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 0;
+  isolation: isolate;
+}
+/* The stakes and roads are part of the environment photo. Only current/selected
+   plots receive the precisely aligned translucent quadrilateral highlight. */
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .bw-parcel {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  pointer-events: none;
+  animation: none;
+  filter: none;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .bw-parcel::before,
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .bw-parcel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .bw-parcel::before {
+  clip-path: var(--campus-shape);
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .bw-parcel::after {
+  clip-path: var(--campus-outline);
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot[data-state="current"] .bw-parcel,
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-site-button[aria-pressed="true"] .bw-parcel {
+  filter: drop-shadow(0 0 7px #ffcf55c0);
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-site-button[aria-pressed="true"] .bw-parcel::after {
+  background: #fff6d1bc;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot[data-state="current"] .bw-parcel::before {
+  background: #ffda6920;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot[data-state="current"] .bw-parcel::after {
+  background: #ffe18e;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .bw-building.dc-construction-art {
+  position: absolute;
+  left: var(--campus-center-x);
+  bottom: -2%;
+  width: 100%;
+  height: 132%;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  translate: -50% 0;
+  filter: none;
+  clip-path: none !important;
+  pointer-events: none;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot[data-campus-row="rear"] .bw-building.dc-construction-art {
+  height: 142%;
+  width: 98%;
+  bottom: -1%;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .v12-lock {
+  display: block;
+  left: var(--campus-center-x);
+  top: var(--campus-center-y);
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  width: clamp(14px, 2.05cqw, 34px);
+  height: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: #fff7e0;
+  filter: drop-shadow(0 2px 2px #573119);
+  pointer-events: none;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .dc-campus-pin {
+  position: absolute;
+  left: var(--campus-center-x);
+  top: 0;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  direction: ltr;
+  z-index: 7;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .bw-site-button .bw-marker {
+  position: relative;
+  inset: auto;
+  left: auto;
+  top: auto;
+  bottom: auto;
+  transform: none;
+  translate: none;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: clamp(23px, 2.8cqw, 49px);
+  height: auto;
+  aspect-ratio: 1;
+  font-size: clamp(13px, 1.65cqw, 26px);
+  font-weight: 900;
+  border: 2px solid #e8c77c;
+  color: #ffe49e;
+  background: #0b2134;
+  box-shadow: 0 3px 6px #39271460;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot[data-state="current"] .bw-site-button .bw-marker {
+  background: #0b2134;
+  color: #ffdd82;
+  border-color: #ffe59f;
+  box-shadow: 0 0 0 3px #b57f26, 0 0 10px #fddb84;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot[data-state="done"] .bw-site-button .bw-marker {
+  background: #176b52;
+  color: white;
+  border-color: #c0f5dc;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .bw-site-button .bw-map-label {
+  position: relative;
+  inset: auto;
+  top: auto;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  translate: none;
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+  z-index: 4;
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  padding: 4px clamp(5px, .9cqw, 15px);
+  padding-inline-start: clamp(5px, 1cqw, 16px);
+  margin-left: -3px;
+  background: #0b2134f2;
+  color: white;
+  border: 1px solid #d1b67d;
+  border-radius: 9px;
+  font-size: clamp(11px, 1.12cqw, 19px);
+  line-height: 1.25;
+  font-weight: 800;
+  box-shadow: 0 3px 5px #2e1e1350;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot[data-state="current"] .bw-site-button .bw-map-label {
+  color: #ffe19a;
+  border-color: #ffdf88;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .v12-lot-progress,
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .bw-new-tag {
+  left: var(--campus-center-x);
+  bottom: 0;
+  top: auto;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  z-index: 8;
+  font-size: clamp(10px, .95cqw, 15px);
+  line-height: 1.25;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v12-zoom {
+  left: 14px;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 12;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v12-zoom button:nth-child(3) { order: -2; }
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v12-zoom button:nth-child(2) { order: -1; }
+.bw-world.dc-campus .bw-scene.dc-campus-scene[data-zoomed="false"] .dc-campus-pan {
+  display: none;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .dc-campus-reset {
+  width: auto;
+  min-width: 44px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 750;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .dc-campus-chooser {
+  display: none;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v12-map-dock {
+  position: absolute;
+  top: auto;
+  bottom: 2%;
+  left: 1.1%;
+  right: auto;
+  width: clamp(200px, 18vw, 310px);
+  max-width: none;
+  margin: 0;
+  padding: clamp(12px, 1.1vw, 19px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  align-items: start;
+  background: #091e31f5;
+  border: 1px solid #e6c379;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px #33210e55;
+  color: #f5f7fa;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v12-map-dock > * {
+  min-width: 0;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v12-map-dock > small {
+  color: #f5cf79;
+  font-size: clamp(13px, .95vw, 16px);
+  line-height: 1.4;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v12-map-dock h2 {
+  margin: 0;
+  font-size: clamp(16px, 1.35vw, 23px);
+  overflow-wrap: anywhere;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v124-dock-progress {
+  align-items: center;
+  gap: 5px 8px;
+  grid-column: 1/-1;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v124-dock-progress progress {
+  height: 7px;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v12-map-dock .bw-cta {
+  min-height: 46px;
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .v12-map-dock .v12-workshop-btn {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  padding: 4px;
+  color: #fff5df !important;
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene .bw-legend {
+  position: absolute;
+  inset: auto 12px 12px auto;
+  margin: 0;
+  background: #071b2ce6;
+}
+.bw-world.dc-campus .dc-campus-placement {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffe19b;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bw-world.dc-campus .bw-scene.dc-campus-scene :is(button,a,select):focus-visible {
+  outline: 3px solid #fcdf94;
+  outline-offset: 3px;
+}
+@container company-campus (max-width: 700px) {
+  /* Real 44px hit regions still surround each numeric pin. The accessible
+     stage selector below the complete overview carries the full stage names. */
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .bw-site-button .bw-map-label {
+    display: none;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .bw-site-button .bw-marker {
+    width: 24px;
+    font-size: 13px;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .v12-lot-progress,
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .bw-plot .bw-new-tag {
+    font-size: 10px;
+    padding: 2px 5px;
+  }
+}
+@media (max-width: 900px), (max-height: 760px) {
+  /* No overlay obscures the stage plots on a phone or a short desktop. */
+  .bw-world.dc-campus .bw-scene.dc-campus-scene {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .v12-map-scroll {
+    order: 0;
+    height: clamp(220px, 65vw, 540px);
+    flex: none;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .v12-zoom {
+    position: static;
+    align-self: center;
+    order: 1;
+    flex-direction: row;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .v12-zoom button {
+    order: 0;
+    width: 44px;
+    height: 44px;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .dc-campus-reset {
+    width: auto;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .dc-campus-chooser {
+    order: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 8px;
+    margin: 0 10px;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .dc-campus-chooser :is(select,button) {
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 1px solid #6f8794;
+    border-radius: 7px;
+    background: #122d43;
+    color: #fff3cf;
+    font: inherit;
+    font-size: 13px;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .dc-campus-chooser button {
+    border-color: #dcba74;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .v12-map-dock {
+    position: static;
+    inset: auto;
+    order: 3;
+    width: auto;
+    margin: 0 10px;
+    padding: 13px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .v12-map-dock :is(h2,small,.v124-dock-progress,.bw-expand) {
+    grid-column: 1/-1;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .v12-map-dock .bw-cta {
+    order: 0;
+  }
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .bw-legend {
+    position: static;
+    align-self: center;
+    order: 4;
+    font-size: 11px;
+  }
+}
+@media (max-width: 380px) {
+  .bw-world.dc-campus .bw-scene.dc-campus-scene .dc-campus-chooser {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

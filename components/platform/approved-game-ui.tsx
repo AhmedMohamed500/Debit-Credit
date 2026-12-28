@@ -116,7 +116,7 @@ function nextMissionTitle(journey: ReturnType<typeof studentJourney>) {
 }
 
 function journeyActivity(route: string, guest = false) {
-  return guest && route.includes("?") ? `${route}&practice=free` : route;
+  return guest && route.includes("?") ? `${route}&practice=free` + (route.endsWith("mission=business-world") ? "" : "&journey=1") : route;
 }
 
 export function JourneyProgress({ journey, locale, guest }: {

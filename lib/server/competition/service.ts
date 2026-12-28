@@ -9,6 +9,7 @@ import {
 } from "@/lib/local-competition/v2";
 import type { LocalPlayerProfile } from "@/lib/local-competition/model";
 import { foundationState } from "../progress/foundations";
+import { matchIdentity } from "./showcase";
 const day = () => new Date().toISOString().slice(0, 10);
 async function player(userId: string) {
   const [p, f] = await Promise.all([
@@ -217,6 +218,7 @@ export async function matchFor(userId: string, id: string) {
   });
   if (!m || !m.players.some((p) => p.userId === userId))
     throw new HttpError(404, "MATCH_NOT_FOUND");
+  const identities = await Promise.all(m.players.map(p=>matchIdentity(userId,p.userId).catch(()=>null)));
   const fixture = {
     ...(await player(userId)),
     level: m.league === "foundation" ? 1 : 2,
@@ -228,7 +230,8 @@ export async function matchFor(userId: string, id: string) {
     league: m.league,
     challenge: publicChallenge(c),
     winnerUserId: m.status === "COMPLETED" ? m.winnerUserId : null,
-    players: m.players.map((p) => ({
+    players: m.players.map((p, index) => ({
+      showcase: identities[index],
       userId: p.userId,
       profile: p.user.profile,
       submitted: !!p.submittedAt,

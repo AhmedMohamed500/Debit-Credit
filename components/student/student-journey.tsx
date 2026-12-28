@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { PlatformNav } from "@/components/platform/platform-nav";
 import { ConstructionWorld } from "./construction-world";
 import { usePathname } from "next/navigation";
 import { Play } from "lucide-react";
@@ -198,11 +199,19 @@ export function StudentJourneyHome({ locale }: { locale: Locale }) {
   const identity = useCloudIdentity();
   if (!context) return null;
   if (context.error || context.loading)
-    return <main className="student-journey-page"><JourneyNextAction /></main>;
+    return (
+      <>
+        <PlatformNav locale={locale} />
+        <main className="student-journey-page"><JourneyNextAction /></main>
+      </>
+    );
   return (
-    <main className="bw-student-page" dir={locale === "ar" ? "rtl" : "ltr"}>
-      <ConstructionWorld locale={locale} journey={context.journey} owner={identity?.user.id} />
-      <StudentBetaFeedback locale={locale} />
-    </main>
+    <>
+      <PlatformNav locale={locale} journey={context.journey} />
+      <main className="bw-student-page" dir={locale === "ar" ? "rtl" : "ltr"}>
+        <ConstructionWorld locale={locale} journey={context.journey} owner={identity?.user.id}
+          extraActions={<StudentBetaFeedback locale={locale} />} />
+      </main>
+    </>
   );
 }

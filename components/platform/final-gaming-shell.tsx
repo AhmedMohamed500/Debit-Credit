@@ -1,17 +1,17 @@
 import Link from "next/link";
-import { BarChart3, BookOpen, BriefcaseBusiness, FileSpreadsheet, FlaskConical, Gamepad2, Home, Landmark, Route, Trophy } from "lucide-react";
+import { BarChart3, BookOpen, BriefcaseBusiness, FileSpreadsheet, FlaskConical, Landmark, Route, Trophy } from "lucide-react";
 import { primarySections } from "@/lib/platform/student-navigation";
 import type { Locale } from "@/types";
 import "@/app/final-gaming.css";
 
-const icons = { home: Home, journey: Route, practice: Gamepad2, competition: Trophy, career: BriefcaseBusiness };
+const icons = { journey: Route, competition: Trophy, career: BriefcaseBusiness };
 
 export function GamingRail({ locale, section }: { locale: Locale; section: "home" | "practice" }) {
   return <aside className="fg-rail">
     <nav aria-label={locale === "ar" ? "وجهات الطالب" : "Student destinations"}>
       {primarySections.map(({ id, path, label }) => {
         const Icon = icons[id];
-        return <Link key={id} href={`/${locale}${path}`} aria-current={section === id ? "page" : undefined}>
+        return <Link key={id} href={`/${locale}${path}`} aria-current={id === "journey" ? "page" : undefined}>
           <Icon aria-hidden />{label[locale]}
         </Link>;
       })}

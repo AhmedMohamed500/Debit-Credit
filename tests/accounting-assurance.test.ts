@@ -6,7 +6,7 @@ import { accountByCode, accountCityPilot, gradePilot, pilotImpact } from "@/lib/
 import { newBankWorkpaper, bankReconciliation } from "@/lib/bank-reconciliation/engine";
 import { adjustedBalances, projectStatements } from "@/lib/student/financial-statements";
 import { gradeStudent, emptyStudentState, studentLedger, trialTotals } from "@/lib/student/unit";
-import { readGuestStudent, submitGuestStudent } from "@/lib/student/guest-practice";
+import { guestMissionAvailable, readGuestStudent, submitGuestStudent } from "@/lib/student/guest-practice";
 
 describe("accounting assurance", () => {
   it("keeps the perpetual sales revenue and expense legs separate", () => {
@@ -83,6 +83,9 @@ describe("accounting assurance", () => {
       correct: true, evidence: [], data: { accepted: ["ledger-cash"] },
     });
     expect(readGuestStudent().accepted).toEqual(["ledger-cash"]);
+    expect(readGuestStudent(true).accepted).toEqual([]);
+    expect(guestMissionAvailable("journal-inventory")).toBe(false);
+    expect(guestMissionAvailable("business-world")).toBe(true);
     const wrong = { revision: 0, step: "document-control", answer: { action: "post-duplicate" } };
     expect(gradeStudent(emptyStudentState(), wrong, "2026-12-11").correct).toBe(false);
   });

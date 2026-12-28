@@ -199,7 +199,7 @@ describe("platform UI", () => {
     const { container } = render(<GameHub locale="en" />);
     expect(container.querySelector("main")).toHaveClass("command-game");
     expect(container.querySelectorAll(".platform-nav")).toHaveLength(1);
-    expect(screen.getByRole("navigation", { name: "Main navigation" }).querySelectorAll("a")).toHaveLength(5);
+    expect(screen.getByRole("navigation", { name: "Main navigation" }).querySelectorAll("a")).toHaveLength(3);
     expect(screen.getByRole("link", { name: "Start Your First Accounting Mission" })).toHaveAttribute("href", "/en/bootcamp?mission=business-world&practice=free");
     expect(container.querySelector(".passport-panel")).not.toHaveTextContent("XP");
     expect(screen.getByRole("region", { name: "Interactive Mizan Trading map" })).toBeInTheDocument();

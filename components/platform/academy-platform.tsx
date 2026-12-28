@@ -11,7 +11,7 @@ import { academyCourses, academyLessonCount } from "@/data/academy";
 import { accountLearningGuide } from "@/data/account-learning-guide";
 import "@/app/account-city-practice.css";
 
-export function AcademyPlatform({ locale }: { locale: Locale }) {
+export function AcademyPlatform({ locale, embedded = false }: { locale: Locale; embedded?: boolean }) {
   const ar = locale === "ar";
   const say = (en: string, arabic: string) => (ar ? arabic : en);
   const catalog = [
@@ -35,14 +35,14 @@ export function AcademyPlatform({ locale }: { locale: Locale }) {
   ] as const;
   const lessonIcons = [BookOpenCheck, Building2, FileText, Scale, Landmark, Calculator];
   return (
-    <main className="platform-page academy-platform">
-      <PlatformNav locale={locale} />
-      <header className="ag-section-banner ag-academy-banner">
+    <div className="platform-page academy-platform">
+      {!embedded && <PlatformNav locale={locale} />}
+      {!embedded && <header className="ag-section-banner ag-academy-banner">
         <h1><GraduationCap />{say("Practice Labs", "التدريب الحر")}</h1>
         <p>{say("Choose an optional exercise, or return to your next mission.", "اختار تدريبًا اختياريًا، أو ارجع لمهمتك التالية.")}{" "}
           <Link href={`/${locale}/journey`}>{say("My Journey", "رحلتي")}</Link></p>
-      </header>
-      <section className="academy-catalog ag-practice-catalog" aria-label={say("Practice activities", "أنشطة التدريب الحر")}>
+      </header>}
+      {!embedded && <section className="academy-catalog ag-practice-catalog" aria-label={say("Practice activities", "أنشطة التدريب الحر")}>
         <div>{catalog.map(([title, Icon, items]) => <article key={title}>
           <header><Icon aria-hidden /><h2>{title}</h2></header>
           <ul>{items.map(([path, name, description]) => <li key={path}>
@@ -50,7 +50,7 @@ export function AcademyPlatform({ locale }: { locale: Locale }) {
             <p>{description}</p>
           </li>)}</ul>
         </article>)}</div>
-      </section>
+      </section>}
       <section className="ag-academy-selection" id="lessons">
         <div className="ag-academy-art"><b>{say("From foundations to practice", "من الأساسيات إلى التطبيق")}</b></div>
         <div>
@@ -83,6 +83,6 @@ export function AcademyPlatform({ locale }: { locale: Locale }) {
         <h2>{say("Account lifecycle simulator", "محاكي دورة الحساب")}</h2>
         <AccountLifecycle locale={locale} />
       </section>
-    </main>
+    </div>
   );
 }

@@ -2,24 +2,22 @@ import { safeNext } from "@/lib/auth/safe-next";
 import type { Locale } from "@/types";
 
 export const primarySections = [
-  { id: "home", path: "/game", label: { ar: "الرئيسية", en: "Home" } },
-  { id: "journey", path: "/journey", label: { ar: "رحلتي", en: "My Journey" } },
-  { id: "practice", path: "/academy", label: { ar: "التدريب الحر", en: "Practice Labs" } },
+  { id: "journey", path: "/journey", label: { ar: "شركتي", en: "My company" } },
   { id: "competition", path: "/competition", label: { ar: "المنافسات", en: "Competition" } },
-  { id: "career", path: "/career-profile", label: { ar: "ملفي المهني", en: "Career Profile" } },
+  { id: "career", path: "/career-profile/skills", label: { ar: "ملفي المهني", en: "Career Profile" } },
 ] as const;
 
 export const firstMission = "/bootcamp?mission=business-world&practice=free";
 
 export function sectionFor(pathname: string) {
   const route = pathname.replace(/^\/(ar|en)(?=\/|$)/, "").replace(/\/$/, "");
-  if (route === "/game") return "home";
+  if (route === "/game") return "journey";
   if (/^\/(competition|challenges|leaderboard|accounting-arena)(\/|$)/.test(route)) return "competition";
   if (/^\/(career|career-profile|career-league)(\/|$)/.test(route)) return "career";
   if (/^\/(journey|student|bootcamp|game\/(student|first-shift))(\/|$)/.test(route) &&
       route !== "/bootcamp/excel-foundations") return "journey";
   if (/^\/(academy|account-guide|bootcamp\/excel-foundations|game|arena|campaign|detective|money-flow|journal|ledger|trial-balance|financial-statements)(\/|$)/.test(route))
-    return "practice";
+    return "journey";
   return null;
 }
 
@@ -43,6 +41,8 @@ export function activityLocation(path: string, params: Pick<URLSearchParams, "ge
     if (value && activityValue.test(value)) query.set(key, value);
   }
   if (params.get("practice") === "free") query.set("practice", "free");
+  if (params.get("journey") === "1" && query.has("practice")) query.set("journey", "1");
+  if (params.get("drill") === "1" && query.has("practice")) query.set("drill", "1");
   const returnTo = params.get("return");
   if (pathname.endsWith("/account-guide")) {
     const target = returnTo === "first-day" || returnTo === "arena" ? returnTo : missionReturn(returnTo, locale);

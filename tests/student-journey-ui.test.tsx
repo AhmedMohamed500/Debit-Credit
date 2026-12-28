@@ -6,6 +6,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import type { CloudIdentity } from "@/lib/cloud/runtime";
 import { initialState } from "@/lib/campaign/director";
@@ -92,8 +93,30 @@ const setSavedProgress = (
         : { data: { accepted } },
     ),
   );
-afterEach(cleanup);
+// JSDOM does not implement the browser's modal top layer. Simulate only the
+// open/close attribute so the test still exercises the real component handlers.
+const dialogPrototype = HTMLDialogElement.prototype;
+const nativeShowModal = Object.getOwnPropertyDescriptor(dialogPrototype, "showModal");
+const nativeClose = Object.getOwnPropertyDescriptor(dialogPrototype, "close");
+afterEach(() => {
+  cleanup();
+  for (const [name, descriptor] of [
+    ["showModal", nativeShowModal],
+    ["close", nativeClose],
+  ] as const) {
+    if (descriptor) Object.defineProperty(dialogPrototype, name, descriptor);
+    else Reflect.deleteProperty(dialogPrototype, name);
+  }
+});
 beforeEach(() => {
+  Object.defineProperty(dialogPrototype, "showModal", {
+    configurable: true,
+    value(this: HTMLDialogElement) { this.setAttribute("open", ""); },
+  });
+  Object.defineProperty(dialogPrototype, "close", {
+    configurable: true,
+    value(this: HTMLDialogElement) { this.removeAttribute("open"); },
+  });
   localStorage.clear();
   fixture.path = "/en";
   fixture.ready = true;
@@ -213,7 +236,7 @@ describe("Account-safe student journey guidance", () => {
     render(view());
     expect(
       (
-        await screen.findByRole("link", { name: "Start next mission" })
+        await screen.findByRole("link", { name: "Start mission" })
       ).getAttribute("href"),
     ).toBe("/en/bootcamp?mission=business-world");
     expect(
@@ -226,6 +249,12 @@ describe("Account-safe student journey guidance", () => {
     ).toHaveLength(8);
     expect(screen.queryByText("Excel Foundations")).toBeNull();
     expect(screen.getByRole("button", { name: /6\. Financial Statements/ })).toBeVisible();
+    expect(screen.queryByRole("dialog", { name: "Stage details" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Stage missions" }));
+    const details = screen.getByRole("dialog", { name: "Stage details" });
+    expect(details).toHaveAttribute("open");
+    expect(within(details).getByRole("link", { name: "Start next mission" }))
+      .toHaveAttribute("href", "/en/bootcamp?mission=business-world");
     for (const outcome of [
       "Skill Passport",
       "Practical Work",
@@ -234,15 +263,18 @@ describe("Account-safe student journey guidance", () => {
       "Achievements",
     ])
       expect(
-        screen.getByRole("link", { name: new RegExp(outcome) }),
+        within(details).getByRole("link", { name: new RegExp(outcome) }),
       ).toBeVisible();
+    fireEvent.click(within(details).getByRole("button", { name: "Close" }));
+    expect(details).not.toHaveAttribute("open");
+    expect(screen.getByRole("link", { name: "Start mission" })).toBeVisible();
   });
   it("waits for saved progress and does not invent a starting point on a failed request", async () => {
     fixture.request.mockRejectedValue(new Error("unavailable"));
     render(view());
     await screen.findByRole("alert");
     expect(
-      screen.queryByRole("link", { name: "Start next mission" }),
+      screen.queryByRole("link", { name: "Start mission" }),
     ).toBeNull();
     setSavedProgress([...stepIds], [...bootcampMissionIds]);
     await act(async () =>
@@ -250,13 +282,13 @@ describe("Account-safe student journey guidance", () => {
     );
     expect(
       (
-        await screen.findByRole("link", { name: "Start next mission" })
+        await screen.findByRole("link", { name: "Start mission" })
       ).getAttribute("href"),
     ).toBe("/en/bootcamp/financial-statements?mission=classify-balances");
   });
   it("refreshes next-step guidance after an accepted server task", async () => {
     render(view());
-    await screen.findByRole("link", { name: "Start next mission" });
+    await screen.findByRole("link", { name: "Start mission" });
     setSavedProgress([...stepIds], [...bootcampMissionIds]);
     await act(async () =>
       window.dispatchEvent(new Event("student-progress-changed")),
@@ -264,7 +296,7 @@ describe("Account-safe student journey guidance", () => {
     await waitFor(() =>
       expect(
         screen
-          .getByRole("link", { name: "Start next mission" })
+          .getByRole("link", { name: "Start mission" })
           .getAttribute("href"),
       ).toBe("/en/bootcamp/financial-statements?mission=classify-balances"),
     );
@@ -272,7 +304,7 @@ describe("Account-safe student journey guidance", () => {
   it("does not show previous student's completion during an account switch", async () => {
     setSavedProgress([...stepIds], [...bootcampMissionIds]);
     const result = render(view());
-    await screen.findByRole("link", { name: "Start next mission" });
+    await screen.findByRole("link", { name: "Start mission" });
     const resolves: Array<(value: unknown) => void> = [];
     fixture.request.mockImplementation(
       (route: string) => route === "me/cv" ? Promise.resolve(null) : new Promise((resolve) => resolves.push(resolve)),
@@ -280,7 +312,7 @@ describe("Account-safe student journey guidance", () => {
     fixture.identity = identity("student-b");
     result.rerender(view());
     expect(
-      screen.queryByRole("link", { name: "Start next mission" }),
+      screen.queryByRole("link", { name: "Start mission" }),
     ).toBeNull();
     expect(screen.getByRole("status").textContent).toContain(
       "Loading your saved account progress",
@@ -298,7 +330,7 @@ describe("Account-safe student journey guidance", () => {
     });
     expect(
       screen
-        .getByRole("link", { name: "Start next mission" })
+        .getByRole("link", { name: "Start mission" })
         .getAttribute("href"),
     ).toBe("/en/bootcamp?mission=business-world");
   });
@@ -310,11 +342,12 @@ describe("Account-safe student journey guidance", () => {
     render(view());
     await screen.findAllByText("Source Documents");
     fireEvent.click(screen.getByRole("button", { name: /2\. Source Documents/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Stage missions" }));
     expect(
-      screen.getByText("Equipment purchase").closest("li"),
+      screen.getByText("Equipment purchase", {selector: ".bw-missions li span"}).closest("li"),
     ).toHaveAttribute("data-done", "true");
     expect(
-      screen.getByText("Source-document control").closest("li"),
+      screen.getByText("Source-document control", {selector: ".bw-missions li span"}).closest("li"),
     ).toHaveAttribute("data-done", "false");
   });
   it("preserves the previously completed levels and offers Level 6 as the next step", async () => {
@@ -336,12 +369,14 @@ describe("Account-safe student journey guidance", () => {
     expect(
       screen.getByText("5 / 5"),
     ).toBeVisible();
-    expect(screen.getByRole("link", { name: "Start next mission" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Start mission" })).toHaveAttribute(
       "href", "/en/bootcamp/financial-statements?mission=classify-balances",
     );
   });
   it("submits bounded beta feedback without asking for contact details", async () => {
     render(view());
+    await screen.findByRole("link", { name: "Start mission" });
+    fireEvent.click(screen.getByRole("button", { name: "Stage missions" }));
     await screen.findByText("Help improve the beta");
     fireEvent.click(screen.getByText("Help improve the beta"));
     fireEvent.change(screen.getByLabelText("Experience rating"), {

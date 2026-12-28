@@ -1,3 +1,4 @@
+import { selectedCvBlocks } from "@/lib/career/compact-cv";
 import { roleCatalog } from "@/lib/career/catalog";
 import { requireUser } from "@/lib/server/auth/guards";
 import { automaticCvFor } from "@/lib/server/profiles/cv";
@@ -34,7 +35,12 @@ export async function GET(request: Request) {
       throw new HttpError(409, "CV_CHANGED_REFRESH_PREVIEW");
     const validation = validateCvExport(result.data);
     if (validation) throw new HttpError(422, validation);
-    const file = await exportAccountCv(result.data, format as CvExportFormat);
+    const excluded = url.searchParams.getAll("omit");
+    if (excluded.length && (!expectedVersion || excluded.length > 6 ||
+      excluded.some(id => !result.data.compact.blocks.some(block => block.id === id && block.id.startsWith("simulation-")))))
+      throw new HttpError(400, "INVALID_CV_SELECTION");
+    const blocks = selectedCvBlocks(result.data.compact.blocks, excluded);
+    const file = await exportAccountCv({ ...result.data, compact: { ...result.data.compact, blocks } }, format as CvExportFormat);
     return new Response(new Uint8Array(file.bytes), {
       status: 200,
       headers: {

@@ -3,12 +3,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Check } from "lucide-react";
+import { BuildCelebration, acceptedBuild, type BuildReceipt } from "./build-celebration";
+import { CorrectionCoach } from "./correction-coach";
 import { StudentSourceFile } from "./student-source-file";
 import { StudentWorksheet } from "./student-worksheet";
 import { requestJSON, CloudFailure } from "@/lib/cloud/runtime";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
 import { PlatformNav } from "@/components/platform/platform-nav";
-import { readGuestStudent, submitGuestStudent } from "@/lib/student/guest-practice";
+import { readGuestStudent, submitGuestStudent, guestMissionAvailable } from "@/lib/student/guest-practice";
 import { BrowserSkillEvidenceRepository } from "@/lib/career/repository";
 import type { SkillEvidence } from "@/lib/career/model";
 import {
@@ -38,13 +40,18 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
   const focus =
     requestedFocus && stepIds.includes(requestedFocus) ? requestedFocus : null;
   const free = guest && searchParams?.get("practice") === "free";
+  const standalone = free && searchParams.get("journey") !== "1";
+  const practiceArgs = free ? "&practice=free" + (standalone ? "" : "&journey=1") : "";
   const [progress, setProgress] = useState<Progress | null>(null),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false);
+  const [receipt,setReceipt]=useState<BuildReceipt|null>(null);
+  const [draft,setDraft]=useState({debit:"",credit:"",amount:""});
+  const [correction,setCorrection]=useState<{step:string;answer:StudentCommand["answer"]}|null>(null);
   async function load() {
     try {
-      setProgress(guest ? { data: readGuestStudent(), revision: 0 } : await requestJSON<Progress>("me/student-unit"));
+      setProgress(guest ? { data: readGuestStudent(standalone), revision: 0 } : await requestJSON<Progress>("me/student-unit"));
       setError("");
     } catch {
       setError(
@@ -58,7 +65,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
   useEffect(() => {
     let alive = true;
     const pending = guest
-      ? Promise.resolve({ data: readGuestStudent(), revision: 0 })
+      ? Promise.resolve({ data: readGuestStudent(standalone), revision: 0 })
       : requestJSON<Progress>("me/student-unit");
     void pending
       .then((result) => {
@@ -75,18 +82,20 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
     return () => {
       alive = false;
     };
-  }, [ar, guest]);
+  }, [ar, guest, standalone]);
   useEffect(() => {
     if (!progress || !focus) return;
     document
       .getElementById("student-current-task")
       ?.scrollIntoView({ block: "start" });
   }, [focus, progress]);
-  const step = progress ? (free && focus ? focus : nextStudentStep(progress.data.accepted)) : undefined;
+  const step = progress ? (standalone && focus ? focus : nextStudentStep(progress.data.accepted)) : undefined;
+  const locked = guest && !standalone && step && !guestMissionAvailable(step);
+  useEffect(()=>setDraft({debit:"",credit:"",amount:""}),[step]);
   const returnStep = step ?? focus;
   const transaction = transactions.find((row) => `journal-${row.id}` === step);
   const accepted = acceptedStudentStepIds(progress?.data.accepted ?? []),
-    balances = studentLedger(free && step ? stepIds.slice(0, stepIds.indexOf(step)) : accepted);
+    balances = studentLedger(standalone && step ? stepIds.slice(0, stepIds.indexOf(step)) : accepted);
   function downloadWorksheet() {
     // Export only the learner's accepted postings. No personal data in this file.
     const lines = [
@@ -112,6 +121,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
       className="student-game student-training-page"
       dir={ar ? "rtl" : "ltr"}
     >
+      {receipt && <BuildCelebration locale={locale} receipt={receipt} onClose={()=>setReceipt(null)}/>}
       {!progress && (
         <p className="student-training-load" role={error ? "alert" : "status"}>
           {error ||
@@ -127,7 +137,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
         </p>
       )}
       <section
-        className={`student-workbench ${step === "worksheet" ? "student-computer-desk" : ""}`}
+        className={`student-workbench ${transaction ? "v12-desk" : ""} ${step === "worksheet" ? "student-computer-desk" : ""}`}
         aria-label={say(
           "Mizan student accounting workbench",
           "مكتب تدريب الطالب في ميزان",
@@ -145,12 +155,13 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
           </div>
           <nav>
             <Link
-              href={`/${locale}/account-guide?return=${encodeURIComponent(`/${locale}/game/student${returnStep ? `?focus=${returnStep}${free ? "&practice=free" : ""}` : ""}`)}`}
+              href={`/${locale}/account-guide?return=${encodeURIComponent(`/${locale}/game/student${returnStep ? `?focus=${returnStep}${practiceArgs}` : ""}`)}`}
               target="_blank"
               rel="noopener noreferrer"
             >
               {say("Account guide", "دليل الحسابات")}
             </Link>
+            <Link href={`/${locale}/academy?mission=${returnStep ?? ""}${practiceArgs}`}>{say("Workshop","ورشة الشركة")}</Link>
             <Link href={`/${locale}/journey${guest ? "#free-practice" : ""}`}>
               {say("Back to my journey", "العودة إلى رحلتي")}
             </Link>
@@ -193,7 +204,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
             <main className="student-page" dir={ar ? "rtl" : "ltr"}>
               <section className="student-card" id="student-current-task">
                 <h1>
-                  {step === "worksheet"
+                  {transaction ? <><span className="dc-task-word">{say("Mission", "المهمة")}</span> · {transaction.title[locale]}</> : step === "worksheet"
                     ? say(
                         "Office computer · Trial balance workbook",
                         "كمبيوتر المكتب · ملف ميزان المراجعة",
@@ -203,6 +214,12 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                         "الوحدة الأولى: من المستند إلى الدفاتر",
                       )}
                 </h1>
+                {transaction && <div className="dc-journal-flow" aria-label={say("Task workflow","خطوات المهمة")}>
+                  <span>{say("Source document","المستند")}</span>
+                  <span aria-current="step">{say("Journal entry","القيد")}</span>
+                  <span>{say("Review the impact","الأثر")}</span>
+                </div>}
+                <div className="v12-task-meta">
                 <details className="student-assumptions">
                   <summary>
                     {say(
@@ -229,6 +246,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                     {say("Skill evidence", "أدلة المهارات")}
                   </Link>
                 </div>
+                </div>
                 {error && progress && (
                   <p role="alert">
                     {error}{" "}
@@ -240,10 +258,10 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                 {!progress && !error && (
                   <p role="status">{say("Loading…", "جارٍ التحميل…")}</p>
                 )}
-                {notice && <p role="status">{notice}</p>}
-                {progress && focus && (
+                {notice && !correction && <p role="status">{notice}</p>}
+                {progress && focus && (!transaction || (!standalone && step !== focus)) && (
                   <p className="student-focus-notice" role="status">
-                    {free ? say("Free practice uses a prepared training file.", "التدريب الحر يستخدم ملفًا تدريبيًا مُجهّزًا.") : accepted.includes(focus)
+                    {standalone ? say("Free practice uses a prepared training file.", "التدريب الحر يستخدم ملفًا تدريبيًا مُجهّزًا.") : accepted.includes(focus)
                       ? say(
                           "The selected task is already accepted. The desk is showing your current work.",
                           "المهمة المحددة مقبولة بالفعل. المكتب يعرض شغلك الحالي.",
@@ -263,7 +281,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                   <>
                     <h2>{say("Unit completed", "أنهيت الوحدة")}</h2>
                     <p>
-                      {say(
+                      {guest ? say("Your practice is saved on this browser.","تدريبك محفوظ على المتصفح ده.") : say(
                         "Your accepted tasks are saved to your account and translated into simulation achievements on your CV. This is not a professional certification.",
                         "تاسكاتك المقبولة محفوظة بحسابك واتحولت لإنجازات محاكاة في سيرتك تلقائيًا. هذا ليس شهادة مهنية.",
                       )}
@@ -285,8 +303,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                     </Link>
                   </>
                 ) : (
-                  progress &&
-                  step && (
+                  progress && locked ? <Link href={`/${locale}/journey`}>{say("Continue your current mission first","كمّل مهمتك الحالية الأول")}</Link> : progress && step && (
                     <form
                       key={step}
                       className={
@@ -296,7 +313,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                       }
                       onSubmit={async (event) => {
                         event.preventDefault();
-                        if (busy) return;
+                        if (busy || (guest && !standalone && !guestMissionAvailable(step))) return;
                         const fields = new FormData(event.currentTarget),
                           answer: StudentCommand["answer"] = {};
                         for (const [name, value] of fields) {
@@ -311,9 +328,10 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                         setBusy(true);
                         setError("");
                         setNotice("");
+                        setCorrection(null);
                         try {
                           const command = { revision: progress.revision, step, answer };
-                          const result = guest ? submitGuestStudent(command, progress.data, Boolean(free)) : await requestJSON<
+                          const result = guest ? submitGuestStudent(command, progress.data, standalone,standalone) : await requestJSON<
                             Progress & {
                               correct: boolean;
                               evidence: SkillEvidence[];
@@ -323,6 +341,11 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                             result.evidence,
                           );
                           setProgress(result);
+                          if (!standalone && (!("persisted" in result) || result.persisted) && result.correct && !accepted.includes(step) && result.data.accepted.includes(step)) {
+                            const following=nextStudentStep(result.data.accepted);
+                            setReceipt(acceptedBuild(locale, step, result.data.accepted, guest, following && step !== "trial-balance" ? `/${locale}/game/student?focus=${following}${practiceArgs}` : undefined));
+                          }
+                          if(!result.correct) setCorrection({step,answer});
                           window.dispatchEvent(
                             new Event("student-progress-changed"),
                           );
@@ -419,19 +442,21 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                       )}
                       {transaction && (
                         <>
-                          <h2>{transaction.title[locale]}</h2>
+
                           <StudentSourceFile
                             key={transaction.id}
                             locale={locale}
                             transaction={transaction}
                           />
                           <div className="student-fields">
+                            <strong>{say("Journal entry", "قيد اليومية")}</strong>
+                            <div className="v12-entry-head"><span>{say("Account","الحساب")}</span><span>{say("Debit","مدين")}</span><span>{say("Credit","دائن")}</span></div>
                             {(["debit", "credit"] as const).map((side) => (
-                              <label key={side}>
-                                {side === "debit"
+                              <label key={side} className="v12-entry-line">
+                                <span className="sr-only">{side === "debit"
                                   ? say("Debit account", "الحساب المدين")
-                                  : say("Credit account", "الحساب الدائن")}
-                                <select name={side} required defaultValue="">
+                                  : say("Credit account", "الحساب الدائن")}</span>
+                                <select aria-invalid={correction?.step===step && correction.answer[side]!==transaction[side]} name={side} required value={draft[side]} onChange={e=>setDraft({...draft,[side]:e.target.value})}>
                                   <option value="" disabled>
                                     {say("Select account", "اختر الحساب")}
                                   </option>
@@ -443,12 +468,14 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                                     ),
                                   )}
                                 </select>
+                                <bdi>{side==="debit"&&draft.debit?draft.amount||"—":"—"}</bdi><bdi>{side==="credit"&&draft.credit?draft.amount||"—":"—"}</bdi>
                               </label>
                             ))}
                             <label>
                               {say("Amount (EGP)", "المبلغ بالجنيه")}
                               <input
-                                name="amount"
+                                aria-invalid={correction?.step===step && correction.answer.amount!==transaction.amount}
+                                name="amount" value={draft.amount} onChange={e=>setDraft({...draft,amount:e.target.value})}
                                 type="number"
                                 min="0"
                                 step="0.01"
@@ -456,6 +483,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                                 required
                               />
                             </label>
+                            <div className="v12-entry-head"><span>{say("Total","الإجمالي")}</span><bdi>{draft.debit?draft.amount||"—":"—"}</bdi><bdi>{draft.credit?draft.amount||"—":"—"}</bdi></div>
                           </div>
                         </>
                       )}
@@ -595,6 +623,7 @@ function StudentDesk({ locale, guest }: { locale: "ar" | "en"; guest: boolean })
                               )}
                         </button>
                       )}
+                      {correction?.step===step && <CorrectionCoach key={step} locale={locale} step={step} answer={correction.answer}/>}
                     </form>
                   )
                 )}

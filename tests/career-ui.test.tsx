@@ -68,12 +68,12 @@ describe("Career Profile UI", () => {
   it("renders the English passport in LTR and never promotes game evidence to Verified", async () => {
     seedCareer();
     const { container } = render(<CareerProfileApp locale="en" view="skills" />);
-    await screen.findByRole("heading", { name: "Accounting Skill Passport" });
+    await screen.findByRole("heading", { name: "My achievement journey" });
     expect(container.querySelector(".career-app")).toHaveAttribute("dir", "ltr");
-    expect(screen.getByText("Journal Entries")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Journal Entries/ })).toBeInTheDocument();
     expect(screen.getAllByText("Demonstrated").length).toBeGreaterThan(0);
     expect(screen.queryByText("Verified", { selector: ".passport-row em" })).toBeNull();
-    expect(screen.getByRole("link", { name: /Review English CV/ })).toHaveAttribute("href", "/en/career-profile/cv");
+    expect(screen.getByRole("link", { name: /Open English CV/ })).toHaveAttribute("href", "/en/career-profile/cv");
   });
 
   it("explains a Skill Passport record with its case, attempts, assistance, and reviewed evidence", async () => {

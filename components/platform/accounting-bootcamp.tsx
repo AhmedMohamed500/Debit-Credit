@@ -1,4 +1,6 @@
 "use client";
+import { BuildCelebration, acceptedBuild, type BuildReceipt } from "@/components/student/build-celebration";
+import { LearningCorrection } from "@/components/student/correction-coach";
 import Link from "next/link";
 import { useCloudIdentity } from "@/components/cloud/session-boundary";
 import {
@@ -19,6 +21,7 @@ import {
 } from "lucide-react";
 import type { Locale } from "@/types";
 import { bootcampMissions, foundationEntries, getBootcampMission } from "@/lib/bootcamp/catalog";
+import { guestMissionAvailable } from "@/lib/student/guest-practice";
 import { PlatformNav } from "./platform-nav";
 import {
   bootcampMissionReady,
@@ -38,6 +41,7 @@ import type {
 } from "@/lib/bootcamp/model";
 import { FoundationWorldMap } from "@/components/foundations/world-map";
 import { FoundationMissionGameplay } from "@/components/foundations/mission-gameplay";
+import { FirstCompanyMission } from "@/components/foundations/first-company-mission";
 import { GuideCharacter } from "@/components/foundations/visuals";
 import { FoundationBooks } from "@/components/foundations/accounting-journey";
 import {
@@ -51,10 +55,11 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
   const router = useRouter();
   const identity = useCloudIdentity();
   const free = !identity && searchParams.get("practice") === "free";
+  const standalone = free && (searchParams.get("drill") === "1" || (searchParams.get("journey") !== "1" && searchParams.get("mission") !== "business-world"));
   const ar = locale === "ar",
     say = (en: string, arabic: string) => (ar ? arabic : en),
     Arrow = ar ? ArrowLeft : ArrowRight,
-    repo = useMemo(() => new BrowserBootcampRepository(free ? "practice" : "guided"), [free]),
+    repo = useMemo(() => new BrowserBootcampRepository(free ? "practice" : "guided", standalone), [free,standalone]),
     state = useSyncExternalStore(
       repo.subscribe,
       repo.snapshot,
@@ -66,9 +71,11 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
   const [screen, setScreen] = useState<"map" | "mission" | "result">("map"),
     [feedback, setFeedback] = useState<{
       correct: boolean;
+      rejected?: boolean;
       text: string;
     } | null>(null),
     [hint, setHint] = useState(false);
+  const [receipt,setReceipt]=useState<BuildReceipt|null>(null);
   const mission = getBootcampMission(state.currentMissionId)!,
     task = currentFoundationTask(state),
     ready = bootcampMissionReady(state, mission.id),
@@ -97,7 +104,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     if (
       !requested ||
       !getBootcampMission(requested) ||
-      (!free && !isBootcampMissionUnlocked(saved, requested))
+      (free ? !standalone && !guestMissionAvailable(requested) : !isBootcampMissionUnlocked(saved, requested))
     ) {
       setScreen("map");
       return;
@@ -107,10 +114,10 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     setScreen("mission");
     setFeedback(null);
     setHint(false);
-  }, [free, repo, requestedMission]);
-  const missionPath = (id: BootcampMissionId) => `/${locale}/bootcamp?mission=${id}${free ? "&practice=free" : ""}`;
+  }, [free, repo, requestedMission, standalone]);
+  const missionPath = (id: BootcampMissionId) => `/${locale}/bootcamp?mission=${id}${free ? "&practice=free" + (standalone ? "&drill=1" : "&journey=1") : ""}`;
   const open = (id: BootcampMissionId) => {
-    if (!free && !isBootcampMissionUnlocked(state, id)) return;
+    if (free ? !standalone && !guestMissionAvailable(id) : !isBootcampMissionUnlocked(state, id)) return;
     repo.save({ ...state, currentMissionId: id });
     setScreen("mission");
     setFeedback(null);
@@ -144,6 +151,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     }
     setFeedback({
       correct: result.correct,
+      rejected: !result.correct,
       text: result.correct
         ? task.explanation[locale]
         : say(
@@ -154,6 +162,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     setHint(false);
   };
   const finish = async () => {
+    if (free && !standalone && !guestMissionAvailable(mission.id)) return;
     let next;
     try {
       next = cloudUser()
@@ -170,36 +179,72 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
       return;
     }
     if (next === state) return;
-    repo.save(next);
+    const saved = repo.save(next);
     if (!free) syncFoundationRewards(next);
     if (mission.id === "business-world" && cloudUser())
       void recordCloudBetaEvent("first_mission_completed").catch(() => {});
     window.dispatchEvent(new Event("student-progress-changed"));
     setFeedback(null);
+
+    const earlierGuestIds = free && !standalone ? new BrowserBootcampRepository().get().completedMissionIds : [];
+    const completedIds = new Set([...earlierGuestIds, ...next.completedMissionIds]);
+    const following = bootcampMissions.find((item) => !completedIds.has(item.id));
+    if (!standalone && (!free || !saved.storageWarning) && !completed && !earlierGuestIds.includes(mission.id) && next.completedMissionIds.includes(mission.id)) {
+      setReceipt(acceptedBuild(locale,mission.id,[...completedIds],!cloudUser(),following ? missionPath(following.id) : `/${locale}/journey`));
+    }
     if (!free && mission.id === "mizan-boss") {
       setScreen("result");
       window.scrollTo(0, 0);
       return;
     }
-    const earlierGuestIds = free ? new BrowserBootcampRepository().get().completedMissionIds : [];
-    const completedIds = new Set([...earlierGuestIds, ...next.completedMissionIds]);
-    const following = bootcampMissions.find((item) => !completedIds.has(item.id));
     if (following) {
       repo.save({ ...next, currentMissionId: following.id });
       router.replace(missionPath(following.id));
+    } else if (standalone) {
+      setScreen("map");
     } else {
-      router.push(`/${locale}/journey`);
+      setScreen("result");
     }
-    window.scrollTo(0, 0);
     window.scrollTo(0, 0);
   };
   const continueTask = () => {
     setFeedback(null);
     setHint(false);
   };
+  // Keep the approved company map and all other mission interfaces untouched.
+  if (screen === "mission" && mission.id === "business-world") {
+    return (
+      <>
+        {receipt && <BuildCelebration locale={locale} receipt={receipt} onClose={() => setReceipt(null)} />}
+        <FirstCompanyMission
+          locale={locale}
+          mission={mission}
+          task={task}
+          done={done}
+          draft={task ? state.drafts[`${mission.id}/${task.id}`] : undefined}
+          ready={ready}
+          completed={completed}
+          feedback={feedback}
+          storageWarning={state.storageWarning}
+          free={free}
+          standalone={standalone}
+          onDraft={(value) => {
+            if (task) repo.save({
+              ...state,
+              drafts: { ...state.drafts, [`${mission.id}/${task.id}`]: value },
+            });
+          }}
+          onSubmit={submit}
+          onContinue={continueTask}
+          onFinish={finish}
+        />
+      </>
+    );
+  }
   return (
     <>
     <PlatformNav locale={locale} />
+    {receipt && <BuildCelebration locale={locale} receipt={receipt} onClose={()=>setReceipt(null)}/>}
     <main className="fdn-page fdn-unified" dir={ar ? "rtl" : "ltr"}>
       <div className="fdn-main">
         {screen === "map" ? (
@@ -263,9 +308,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
               </span>
               <h1 id="foundation-title">{mission.title[locale]}</h1>
               <p>{mission.brief[locale]}</p>
-              {mission.id === "business-world" && <Link className="fdn-back" href={`/${locale}/bootcamp/accounting-reality`}>
-                {say("Try Accounting Reality · optional practice", "جرّب واقع المحاسبة · تدريب اختياري")}
-              </Link>}
+              <Link className="fdn-back" href={"/"+locale+"/academy?mission="+mission.id}>{say("Workshop","ورشة الشركة")}</Link>
               <div className="fdn-mission-meter">
                 <progress
                   max={mission.tasks.length}
@@ -361,9 +404,7 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
                       onSubmit={submit}
                     />
                     {feedback && !feedback.correct && (
-                      <p className="fdn-error" role="alert">
-                        {feedback.text}
-                      </p>
+                      feedback.rejected ? <LearningCorrection locale={locale} message={feedback.text} hint={say("Review the source document and identify what changes before selecting an answer.", "راجع المستند وحدد ما الذي تغير قبل اختيار الإجابة.")} explanation={task.explanation[locale]}/> : <p className="fdn-error" role="alert">{feedback.text}</p>
                     )}
                     <button className="fdn-hint" onClick={() => setHint(!hint)}>
                       {say("A small hint", "تلميح صغير")}

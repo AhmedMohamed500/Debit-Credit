@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { AccountingBootcamp } from "@/components/platform/accounting-bootcamp";
 import { BeginnerJournalBuilder } from "@/components/foundations/journal-builder";
 import { FoundationMissionGameplay } from "@/components/foundations/mission-gameplay";
@@ -11,6 +11,8 @@ vi.mock("next/navigation", () => ({
 }));
 beforeEach(() => {
   localStorage.clear();
+  HTMLDialogElement.prototype.showModal = function() { this.open=true; };
+  HTMLDialogElement.prototype.close = function() { this.open=false; };
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -54,35 +56,39 @@ describe("Accounting Foundations UI", () => {
       );
       expect(
         screen.getByRole("button", {
-          name: locale === "ar" ? "حرّك المال" : "Move the money",
+          name: locale === "ar" ? "انقل الاستثمار" : "Move the investment",
         }),
       ).toBeInTheDocument();
     },
   );
-  it("requires observing a transfer, then both affected accounts and awards a single learning reward", () => {
+  it("requires observing a transfer, then both affected accounts and awards a single learning reward", async () => {
     render(<AccountingBootcamp locale="en" />);
     fireEvent.click(screen.getByRole("button", { name: "Let’s begin" }));
     expect(
+      screen.queryByRole("button", { name: "I saw the movement · continue" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Move the investment" }));
+    expect(screen.getByRole("button", { name: "I saw the movement · continue" })).toBeEnabled();
+    await act(async () => { fireEvent.click(
       screen.getByRole("button", { name: "I saw the movement · continue" }),
-    ).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Move the money" }));
-    fireEvent.click(
-      screen.getByRole("button", { name: "I saw the movement · continue" }),
-    );
+    ); });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(screen.getByRole("button", { name: "Cash" }));
-    fireEvent.click(
+    await act(async () => { fireEvent.click(
       screen.getByRole("button", { name: "Check affected accounts" }),
-    );
+    ); });
     expect(screen.getByRole("alert")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Capital" }));
-    fireEvent.click(
+    await act(async () => { fireEvent.click(
       screen.getByRole("button", { name: "Check affected accounts" }),
-    );
+    ); });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    fireEvent.click(
+    await act(async () => { fireEvent.click(
       screen.getByRole("button", { name: "Collect reward · next mission" }),
-    );
+    ); });
+    expect(screen.getByRole("dialog", { name: "Mission accepted" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button",{name:"Review task"}));
     expect(screen.getByRole("heading", { name: "Is this a transaction?" })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem("debit-credit-player-v1")!).xp).toBe(
       120,

@@ -21,6 +21,10 @@ describe("project organization safeguards", () => {
         expect(root).toContain("/landing");
         expect(root).toMatch(/if \(!personal\.data\)/);
         expect(root).toContain("/student-profile?next=");
+      } else if (route === "/journey") {
+        expect(read(file)).toContain("return <GuestJourney");
+        expect(read(file)).toContain("/student-profile?next=");
+        expect(read(file)).toContain("showJourney");
       } else expect(read(file)).not.toMatch(/\bredirect\s*\(/);
       expect(read(file)).not.toMatch(/index\s*:\s*false/);
     },

@@ -24,7 +24,7 @@ export default async function Page({
   const personal = await personalFor(user.id);
   if (!personal.data)
     redirect(
-      `/${locale}/student-profile?next=${encodeURIComponent(`/${locale}/game`)}`,
+      `/${locale}/student-profile?next=${encodeURIComponent(`/${locale}/journey`)}`,
     );
-  redirect(`/${locale}/game`);
+  redirect(`/${locale}/journey`);
 }

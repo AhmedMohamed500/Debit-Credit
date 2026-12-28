@@ -73,12 +73,7 @@ export function GameHub({ locale, showJourney = false }: { locale: Locale; showJ
   const unlockedCompanies = companyTiers.filter((item) => companyUnlocked(item.id, passport, completedMissionIds, careerState.assessmentResults));
   const currentCompany = unlockedCompanies.at(-1) ?? companyTiers[0];
   if (showJourney && studentJourney)
-    return (
-      <>
-        <PlatformNav locale={locale} />
-        <StudentJourneyHome locale={locale} />
-      </>
-    );
+    return <StudentJourneyHome locale={locale} />;
   if (showJourney) return <GuestJourney locale={locale} />;
   return (
     <main className="platform-page command-game fg-world">

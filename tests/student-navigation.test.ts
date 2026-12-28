@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { activityLocation, missionReturn, primarySections, sectionFor } from "@/lib/platform/student-navigation";
 
 describe("student navigation", () => {
-  it("keeps the map, practice, competition and career in five stable destinations", () => {
+  it("keeps three destinations and groups all workshop tools under My Company", () => {
     expect(primarySections.map((section) => section.path)).toEqual([
-      "/game", "/journey", "/academy", "/competition", "/career-profile",
+      "/journey", "/competition", "/career-profile/skills",
     ]);
     expect(sectionFor("/ar/bootcamp/financial-statements")).toBe("journey");
-    expect(sectionFor("/ar/bootcamp/excel-foundations")).toBe("practice");
+    expect(sectionFor("/ar/bootcamp/excel-foundations")).toBe("journey");
     expect(sectionFor("/en/career-profile/cv")).toBe("career");
   });
 

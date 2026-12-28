@@ -104,8 +104,8 @@ describe("Chapter 1 cinematic First Day UI", () => {
       const { container } = render(<GameApp locale={locale} />);
       expect(container.querySelectorAll(".shift-navigation")).toHaveLength(1);
       const nav = container.querySelector(".platform-nav nav")!;
-      expect(nav.querySelectorAll("a")).toHaveLength(5);
-      expect(nav.querySelector(`a[href="/${locale}/career-profile"]`)).toBeTruthy();
+      expect(nav.querySelectorAll("a")).toHaveLength(3);
+      expect(nav.querySelector(`a[href="/${locale}/career-profile/skills"]`)).toBeTruthy();
       expect(container.querySelector(".shift-breadcrumb a[href*='return=first-day']")).toBeTruthy();
       expect(container.querySelector(".platform-lang")).toHaveAttribute("hreflang", locale === "ar" ? "en" : "ar");
       enterShift();
@@ -210,6 +210,8 @@ describe("Chapter 1 cinematic First Day UI", () => {
       ),
     ).toBe(true);
     expect(localStorage.getItem(GAME_KEY)).toBeTruthy();
+    expect(screen.getByRole("dialog", {name:"Mission accepted"})).toHaveTextContent("1/5");
+    fireEvent.click(screen.getByRole("button",{name:"Review task"}));
     fireEvent.click(
       screen.getByRole("button", {
         name: "File in Processed · return to desk",
@@ -455,5 +457,7 @@ describe("First Shift desk objects", () => {
     expect(
       screen.getByRole("dialog", { name: "General Ledger" }),
     ).toHaveTextContent("Supplier balance");
+    expect(screen.getByRole("dialog", {name:"Mission accepted"})).toHaveTextContent("5/5");
+    fireEvent.click(screen.getByRole("button",{name:"Review task"}));
   });
 });

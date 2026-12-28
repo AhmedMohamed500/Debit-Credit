@@ -52,7 +52,7 @@ describe("auth route deployment contract", () => {
             false,
           );
     expect(nextConfig).not.toHaveProperty("rewrites");
-    expect(await nextConfig.redirects?.()).toEqual([{ source: "/landing/:locale(ar|en)", destination: "/:locale/landing", permanent: false }]);
+    expect(await nextConfig.redirects?.()).toEqual([{ source: "/landing", destination: "/ar/landing", permanent: false }, { source: "/landing/:locale(ar|en)", destination: "/:locale/landing", permanent: false }]);
   });
   it.each(["ar", "en"])(
     "resolves actual %s destinations rather than a literal locale",

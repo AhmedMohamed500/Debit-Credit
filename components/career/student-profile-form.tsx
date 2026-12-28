@@ -15,8 +15,9 @@ export function StudentProfileForm({
   locale,
   next,
   email,
-  saved,
+  saved, onSaved,
 }: {
+  onSaved?: () => void;
   locale: Locale;
   next: string;
   email: string;
@@ -54,8 +55,9 @@ export function StudentProfileForm({
   ] as const;
   return (
     <main className="student-page" dir={ar ? "rtl" : "ltr"}>
-      <Link href={`/${locale}`}>Debit & Credit</Link>
+      {!onSaved && <Link href={`/${locale}`}>Debit & Credit</Link>}
       <section className="student-card">
+        {!onSaved && <>
         <h1>
           {say(
             "Set up your automatic accounting CV",
@@ -81,6 +83,7 @@ export function StudentProfileForm({
             "الـCV بالإنجليزي. اكتب الاسم والمكان والتعليم واللغات والخبرة الحقيقية بالإنجليزي؛ لا نختلق ترجمة لبياناتك الشخصية.",
           )}
         </p>
+        </>}
         <form
           onSubmit={async (event) => {
             event.preventDefault();
@@ -133,7 +136,8 @@ export function StudentProfileForm({
                 revision: saved.revision,
                 details: result.data,
               });
-              window.location.assign(next);
+              if (onSaved) onSaved();
+              else window.location.assign(next);
             } catch (failure) {
               setError(
                 failure instanceof CloudFailure && failure.status === 409
@@ -329,7 +333,7 @@ export function StudentProfileForm({
           <button disabled={busy}>
             {busy
               ? say("Saving…", "جارٍ الحفظ…")
-              : say("Save and start learning", "احفظ وابدأ التعلم")}
+              : onSaved ? say("Save details", "احفظ البيانات") : say("Save and start learning", "احفظ وابدأ التعلم")}
           </button>
         </form>
       </section>

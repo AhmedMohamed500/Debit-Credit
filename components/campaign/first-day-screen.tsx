@@ -21,7 +21,8 @@ import { getFirstShiftCase } from "@/lib/cases/first-shift-cases";
 import { kareemPerformanceFeedback, projectCasePerformance, projectShiftPerformance } from "@/lib/cases/performance";
 import type { AccountingCaseAction, CaseActionResult, CaseMatchVerdict } from "@/lib/cases/model";
 import { closingWeekMetadata } from "@/lib/cases/chapter-two";
-import { firstShiftMissionProgress, markFirstShiftLedgerReviewed } from "@/lib/campaign/first-shift-hub";
+import { acceptedBuild,BuildCelebration, type BuildReceipt } from "@/components/student/build-celebration";
+import { completedFirstShiftMissionIds,firstShiftMissionProgress, markFirstShiftLedgerReviewed } from "@/lib/campaign/first-shift-hub";
 
 export function FirstDayScreen({ locale }: { locale: Locale }) {
   const ar = locale === "ar",
@@ -33,6 +34,25 @@ export function FirstDayScreen({ locale }: { locale: Locale }) {
   const [active, setActive] = useState<FirstDayDocumentId | null>(null),
     [queuedProcessed, setQueuedProcessed] = useState<FirstDayDocumentId | null>(null),
     [processedAnimation, setProcessedAnimation] = useState<FirstDayDocumentId | null>(null);
+  const [receipts,setReceipts] = useState<BuildReceipt[]>([]);
+  const previous = useRef<string[] | null>(null);
+  useEffect(()=>{
+    if(!ready) return;
+    const current=completedFirstShiftMissionIds(state);
+    const before=previous.current;
+    previous.current=current;
+    if(!before) return;
+    const accepted=[...before];
+    const additions:BuildReceipt[]=[];
+    for(const id of current){
+      if(accepted.includes(id))continue;
+      accepted.push(id);
+      const receipt=acceptedBuild(locale,id,accepted,true);
+      if(receipt) additions.push(receipt);
+    }
+    if(additions.length)setReceipts(queue=>[...queue,...additions]);
+  },[ready,state,locale]);
+  const dismissBuild=()=>setReceipts(queue=>queue.slice(1));
   const restored = useRef(false);
   const [tool, setTool] = useState<"journal" | "ledger" | "calculator" | null>(null);
   useEffect(() => {
@@ -53,7 +73,7 @@ export function FirstDayScreen({ locale }: { locale: Locale }) {
         <CinematicChapterIntro chapter={firstDayIntro} locale={locale} variant="intro" onComplete={() => change((current) => enterFirstDayDesk(completeFirstDayIntro(current)))} />
       </>
     );
-  if (progress.rewarded && firstShiftMissionProgress(state).ledgerComplete && !progress.completionSeen && !active && !processedAnimation && !tool)
+  if (progress.rewarded && firstShiftMissionProgress(state).ledgerComplete && !progress.completionSeen && !active && !processedAnimation && !tool && !receipts.length)
     return (
       <>
         <FirstShiftNavigation locale={locale} />
@@ -150,6 +170,11 @@ export function FirstDayScreen({ locale }: { locale: Locale }) {
         onOpenCalculator={() => setTool("calculator")}
       />
       {doc && <AccountingCaseWorkspace key={doc.id} locale={locale} doc={doc} caseDefinition={getFirstShiftCase(doc.id)!} runtime={casework.cases[doc.id]} performance={projectCasePerformance(state, doc.id)} completed={progress.completed.includes(doc.id)} completedIds={progress.completed} initialDraft={progress.drafts[doc.id]} initialHint={progress.draftHints[doc.id]} pendingAfter={company.pendingDocuments} ledgerErrors={company.ledgerErrors} clock={caseClock(state)} gameXp={state.xp} onClose={closeDocument} onSelectCase={openDocument} onDraftChange={(draft, hintUsed) => change((current) => saveFirstDayDraft(current, doc.id, draft, hintUsed))} onInspect={(documentId) => inspectEvidence(doc.id, documentId)} onMatch={(fieldId, verdict) => chooseFieldMatch(doc.id, fieldId, verdict)} onAction={(action) => chooseCaseAction(doc.id, action)} onHelp={() => askKareem(doc.id)} onSubmit={(draft, hints) => submit(doc.id, draft, hints)} />}
+      {receipts[0] && <BuildCelebration key={receipts[0].mission} locale={locale} receipt={receipts[0]} onClose={dismissBuild} onNext={receipts[0].earned<receipts[0].total ? ()=>{
+        dismissBuild();
+        if(active)closeDocument();
+        if(tool)setTool(null);
+      } : undefined}/>}
       {tool && <DeskTool tool={tool} locale={locale} state={state} onClose={() => setTool(null)} />}
     </div>
   );

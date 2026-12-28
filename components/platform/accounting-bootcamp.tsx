@@ -41,6 +41,7 @@ import type {
 } from "@/lib/bootcamp/model";
 import { FoundationWorldMap } from "@/components/foundations/world-map";
 import { FoundationMissionGameplay } from "@/components/foundations/mission-gameplay";
+import { FirstCompanyMission } from "@/components/foundations/first-company-mission";
 import { GuideCharacter } from "@/components/foundations/visuals";
 import { FoundationBooks } from "@/components/foundations/accounting-journey";
 import {
@@ -210,6 +211,36 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
     setFeedback(null);
     setHint(false);
   };
+  // Keep the approved company map and all other mission interfaces untouched.
+  if (screen === "mission" && mission.id === "business-world") {
+    return (
+      <>
+        {receipt && <BuildCelebration locale={locale} receipt={receipt} onClose={() => setReceipt(null)} />}
+        <FirstCompanyMission
+          locale={locale}
+          mission={mission}
+          task={task}
+          done={done}
+          draft={task ? state.drafts[`${mission.id}/${task.id}`] : undefined}
+          ready={ready}
+          completed={completed}
+          feedback={feedback}
+          storageWarning={state.storageWarning}
+          free={free}
+          standalone={standalone}
+          onDraft={(value) => {
+            if (task) repo.save({
+              ...state,
+              drafts: { ...state.drafts, [`${mission.id}/${task.id}`]: value },
+            });
+          }}
+          onSubmit={submit}
+          onContinue={continueTask}
+          onFinish={finish}
+        />
+      </>
+    );
+  }
   return (
     <>
     <PlatformNav locale={locale} />
@@ -278,9 +309,6 @@ export function AccountingBootcamp({ locale }: { locale: Locale }) {
               <h1 id="foundation-title">{mission.title[locale]}</h1>
               <p>{mission.brief[locale]}</p>
               <Link className="fdn-back" href={"/"+locale+"/academy?mission="+mission.id}>{say("Workshop","ورشة الشركة")}</Link>
-              {mission.id === "business-world" && <Link className="fdn-back" href={`/${locale}/bootcamp/accounting-reality`}>
-                {say("Try Accounting Reality · optional practice", "جرّب واقع المحاسبة · تدريب اختياري")}
-              </Link>}
               <div className="fdn-mission-meter">
                 <progress
                   max={mission.tasks.length}

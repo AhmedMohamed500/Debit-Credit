@@ -43,13 +43,8 @@ export function GuestJourney({ locale }: { locale: Locale }) {
     <div>
       <main className="bw-student-page open-access" data-guest-journey>
         <section id="free-practice">
-          <ConstructionWorld journey={journey} locale={locale} guest />
+          <ConstructionWorld journey={journey} locale={locale} guest extraActions={
           <div className="ag-journey-options">
-          <details>
-            <summary>{say("Save future work to an account", "احفظ تقدمك القادم على حسابك")}</summary>
-            <p>{say("Guest results stay on this browser as practice.", "نتائج الزائر تفضل على المتصفح كممارسة.")}</p>
-            <Link href={`/${locale}/signup?next=${encodeURIComponent(`/${locale}/journey`)}`}>{say("Create account", "اعمل حساب")}</Link>
-          </details>
           <details><summary>{say("Foundation drills", "تمارين الأساسيات الحرة")}</summary><ul>
             {bootcampMissions.map((mission) => <li key={mission.id}>
               <Link href={`/${locale}/bootcamp?mission=${mission.id}&practice=free&drill=1`}>{mission.title[locale]}</Link>
@@ -67,6 +62,7 @@ export function GuestJourney({ locale }: { locale: Locale }) {
             </li>)}
           </ul></details>
           </div>
+          } />
         </section>
       </main>
     </div>

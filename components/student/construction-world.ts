@@ -5,6 +5,7 @@ import {
   useState,
   useEffect,
   useId,
+  type ReactNode,
   type CSSProperties,
   type ChangeEvent,
 } from "react";
@@ -49,17 +50,23 @@ export function ConstructionWorld({
   journey,
   guest = false,
   owner,
+  extraActions,
 }: {
   locale: Locale;
   journey: ConstructionJourney;
   guest?: boolean;
   owner?: string;
+  extraActions?: ReactNode;
 }) {
   const t = (ar: string, en: string) => copy(locale, ar, en);
   const plots = constructionPlan(journey);
   const [selectedId, setSelected] = useState<string | null>(null);
   const [allMissions, setAllMissions] = useState(false);
-  const taskId = useId();
+  const detailsId = useId();
+  const detailsHeading = useId();
+  const detailsDialog = () => document.getElementById(detailsId) as HTMLDialogElement | null;
+  const openDetails = () => detailsDialog()?.showModal();
+  const closeDetails = () => detailsDialog()?.close();
   const [celebration, setCelebration] = useState<string | null>(null);
   const [map, setMap] = useState<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState(campusMinZoom);
@@ -96,6 +103,29 @@ export function ConstructionWorld({
     observer.observe(map);
     return () => observer.disconnect();
   }, [map, zoom, selected.id]);
+  // Size the desktop scene from its actual position, not an assumed header
+  // height. A wrapped nav or browser zoom must not turn desktop into mobile.
+  useEffect(() => {
+    const scene = map?.closest<HTMLElement>(".dc-campus-scene");
+    if (!scene) return;
+    const fit = () => {
+      const top = scene.getBoundingClientRect().top + window.scrollY;
+      scene.style.setProperty(
+        "--campus-scene-height",
+        `${Math.max(0, document.documentElement.clientHeight - top)}px`,
+      );
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    const nav = document.querySelector(".platform-nav .bw-count")?.closest(".platform-nav");
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    if (nav) observer?.observe(nav);
+    return () => {
+      window.removeEventListener("resize", fit);
+      observer?.disconnect();
+      scene.style.removeProperty("--campus-scene-height");
+    };
+  }, [map]);
   // Store visual acknowledgements only. Actual progress still comes from journey.
   const progressSnapshot = JSON.stringify(
     plots.map((plot) => ({
@@ -435,48 +465,36 @@ export function ConstructionWorld({
             "aria-label": t("تقدم المبنى", "Building progress"),
           }),
         ),
-        launch && (guest || journey.setup.done)
-          ? h(
-              Link,
-              { className: "bw-cta", href: launch },
-              level.done
-                ? t("راجع المهام", "Review missions")
-                : t("ابدأ المهمة", "Start mission"),
-            )
-          : h(
-              "button",
-              {
-                className: "bw-expand",
-                type: "button",
-                onClick: () =>
-                  document
-                    .getElementById(taskId)
-                    ?.scrollIntoView({ block: "start" }),
-              },
-              t("تفاصيل المبنى", "Plot details"),
-            ),
+        !guest && !journey.setup.done
+          ? h(Link, { className: "bw-cta", href: journey.setup.route },
+              t("أكمل بياناتك", "Complete your details"))
+          : journey.fullProgramComplete && !guest
+            ? h(Link, { className: "bw-cta", href: journey.nextRoute },
+                t("راجع نتائج تعلمك", "Review learning outcomes"))
+            : launch
+              ? h(Link, { className: "bw-cta", href: launch },
+                  level.done
+                    ? t("راجع المهام", "Review missions")
+                    : t("ابدأ المهمة", "Start mission"))
+              : h("button", {
+                  className: "bw-cta", type: "button",
+                  onClick: () => selectPlot(
+                    plots.find((p) => p.level.status === "current")?.id ?? plots[0].id,
+                  ),
+                }, t("ارجع للمهمة الحالية", "Back to current task")),
         h(
-          Link,
-          {
+          "div",
+          { className: "dc-campus-dock-actions" },
+          h("button", {
+            className: "dc-campus-details-button", type: "button",
+            "aria-haspopup": "dialog", "aria-controls": detailsId,
+            onClick: openDetails,
+          }, t("مهام المرحلة", "Stage missions")),
+          h(Link, {
             className: "v12-workshop-btn",
             href: `/${locale}/academy${launch && next ? "?mission=" + next : ""}`,
-          },
-          t("ورشة الشركة", "Company workshop"),
+          }, t("ورشة الشركة", "Workshop")),
         ),
-        level.status === "locked" &&
-          h(
-            "button",
-            {
-              type: "button",
-              className: "bw-expand",
-              onClick: () =>
-                selectPlot(
-                  plots.find((p) => p.level.status === "current")?.id ??
-                    plots[0].id,
-                ),
-            },
-            t("ارجع للمهمة الحالية", "Back to current task"),
-          ),
       ),
       h(
         "div",
@@ -502,11 +520,23 @@ export function ConstructionWorld({
       ),
     ),
     h(
+      "dialog",
+      {
+        id: detailsId, className: "dc-campus-details-dialog",
+        "aria-labelledby": detailsHeading,
+      },
+      h(
+        "header", { className: "dc-campus-details-header" },
+        h("h2", { id: detailsHeading }, t("تفاصيل المرحلة", "Stage details")),
+        h("button", { type: "button", onClick: closeDetails,
+          "aria-label": t("إغلاق", "Close") }, "×"),
+      ),
+      h(
       "div",
       { className: "bw-details" },
       h(
         "article",
-        { className: "bw-task-card", id: taskId },
+        { className: "bw-task-card" },
         h(
           "div",
           { className: "bw-task-heading" },
@@ -612,7 +642,7 @@ export function ConstructionWorld({
             {
               className: "bw-expand bw-next-building",
               type: "button",
-              onClick: () => selectPlot(nextPlot.id),
+              onClick: () => { selectPlot(nextPlot.id); closeDetails(); },
             },
             t("انتقل لقطعة الأرض التالية ←", "Open the next plot →"),
           ),
@@ -789,6 +819,8 @@ export function ConstructionWorld({
           ),
         ),
       ),
+      ),
+      extraActions && h("div", { className: "dc-campus-extra-actions" }, extraActions),
     ),
   );
 }

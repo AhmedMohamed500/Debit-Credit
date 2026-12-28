@@ -209,8 +209,8 @@ export function StudentJourneyHome({ locale }: { locale: Locale }) {
     <>
       <PlatformNav locale={locale} journey={context.journey} />
       <main className="bw-student-page" dir={locale === "ar" ? "rtl" : "ltr"}>
-        <ConstructionWorld locale={locale} journey={context.journey} owner={identity?.user.id} />
-        <StudentBetaFeedback locale={locale} />
+        <ConstructionWorld locale={locale} journey={context.journey} owner={identity?.user.id}
+          extraActions={<StudentBetaFeedback locale={locale} />} />
       </main>
     </>
   );
